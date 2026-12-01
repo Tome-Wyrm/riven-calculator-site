@@ -96,6 +96,10 @@ Needs sections 2 and 3 far enough along to trust the results.
 - [ ] **Say what "far enough" is**: which checks must pass and what score against the community, so opening
       Recommended rolls and the precomputed results have a bar to meet.
 - [ ] **QoL rules** (12d): ammo economy, beams, charge weapons and harmless curses, each with its reason shown.
+- [ ] **Two default results** (Brozime's suggestion): against a generic enemy at max armor and an unarmored one,
+      with a check that ammo holds up, since Fire Rate can look great on paper and be poor in play.
+- [ ] **Simpler damage model settings**: preset buttons (both Archimedeas, Icebind), most fine tuning collapsed, and
+      overrides for any number of slots, to always or never want a stat (Viral, say, or Heavy Attack Wind Up).
 - [ ] **Pick marks in the grader and importer** (12e), and how good a riven is for its weapon.
 - [ ] **Melee in the advisor** (12e): the sheet's melee rows lean on builds a DPS model may not capture.
 - [ ] **Open up Recommended rolls**, gated as under construction.
@@ -156,6 +160,8 @@ Damage:
 - [ ] **Weak points with Weakpoint Damage.** A head hit with an Acuity mod. The wiki's pages disagree:
   (multiplier + bonus), or (head + 1.5 x bonus) x (1 + headshot bonuses), which `weakPointMult` follows.
 - [ ] **Weak point edge cases.** Catchmoon isn't in the wiki's -2 list; does Deadhead still apply on the -2 weapons?
+- [ ] **Weakpoint Damage on Mausolon.** Does it apply to an explosive weapon, perhaps to the direct hit and not the
+  explosion? Body and head shots on a Heavy Gunner.
 - [ ] **Base damage perks elsewhere.** Soma Prime's Arsenal should show lines 24, Total 36 (needs its adapter).
   Proven on Boar Prime only.
 - [ ] **Reified Bane's +14 in form**, not modelled.
