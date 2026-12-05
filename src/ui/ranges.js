@@ -8,6 +8,7 @@ import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, 
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText } from './dom.js';
 import { loadState, saveState, pick, oneOf, num } from './state.js';
+import { partnersOf, splicedValue, splicesOf } from '../splice.js';
 
 /** @typedef {import('../data/stats.js').Stat} Stat */
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -192,10 +193,9 @@ function spliceView() {
     const r = range(stat, cls, shape, sign, rank);
     return el('p', { class: 'note warn' }, [`${format(stat, shown)} is outside ${format(stat, r.at0)} to ${format(stat, r.at1)} (${shape}, rank ${rank}).`]);
   }
-  const rows = SPLICED.filter(s => s.b[cls] !== undefined && (s.from ?? []).some(p => p.includes(stat.id))).map(s => {
-    const partners = (s.from ?? []).filter(p => p.includes(stat.id)).map(p => statName(STAT_BY_ID[/** @type {string} */ (p.find(id => id !== stat.id))], cls));
-    const [lo, hi] = [displayValue(s, cls, shape, '+', g.lo, rank), displayValue(s, cls, shape, '+', g.hi, rank)];
-    const min = Math.abs(hi - lo) < (s.unit === 'mult' ? 0.01 : 0.1) ? format(s, (lo + hi) / 2) : `${format(s, lo)} to ${format(s, hi)}`;
+  const rows = splicesOf(stat.id, cls).map(s => {
+    const partners = partnersOf(s, stat.id).map(id => statName(STAT_BY_ID[id], cls));
+    const min = splicedValue(s, cls, shape, g, rank).text;
     return el('tr', {}, [
       el('th', { scope: 'row' }, [statName(s, cls), el('span', { class: 'sub' }, [`${statName(stat, cls)} + ${partners.join(' or ')}`])]),
       el('td', { class: 'pos' }, [`At least ${min}`]),

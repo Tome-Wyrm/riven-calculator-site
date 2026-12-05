@@ -6,6 +6,7 @@ import { SHAPE_ORDER, canRoll, displayValue, evaluateGoal, format, gradeRoll, in
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText } from './dom.js';
 import { loadState, saveState, pick, oneOf, num } from './state.js';
+import { parentText } from '../splice.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 /** @typedef {import('../engine.js').Goal} Goal */
@@ -200,7 +201,7 @@ function spliceTables(stat, res) {
     const parents = pair.map(id => STAT_BY_ID[id]);
     const rows = res.results.filter(r => r.possible && r.uInterval).map(r => {
       const show = (/** @type {import('../data/stats.js').Stat} */ p, /** @type {'+' | '-'} */ sign, /** @type {number} */ u) =>
-        format(p, displayValue(p, cls, r.shape, sign, u, state.rank));
+        parentText(p, cls, r.shape, sign, u, state.rank);
       const [a, b] = /** @type {[number, number]} */ (r.uInterval);
       // Bounds by size ("or more"), not ≥ / ≤: a recoil buff and every curse show as negative numbers.
       // A curse's roll counts by its size too, so the same window applies to it.

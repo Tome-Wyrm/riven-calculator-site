@@ -4,13 +4,14 @@
 // the Kuva it's likely to cost.
 
 import { CLASSES, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
-import { SHAPE_ORDER, displayValue, format, range, solveU, rollScore } from '../engine.js';
+import { SHAPE_ORDER, format, range, rollScore } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
 import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
 import { loadState, saveState, pick, oneOf } from './state.js';
 import { picksLink } from './picks.js';
+import { classifyParents, parentRoll, parentText, parentWindowText } from '../splice.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 /** @typedef {import('../data/stats.js').Shape} Shape */
@@ -101,18 +102,14 @@ function parentRolls(shape) {
   const rollOf = (/** @type {string} */ id, /** @type {'+' | '-'} */ sign, /** @type {string} */ v) => {
     const m = magnitude(v);
     if (m === null) return 1;
-    const r = range(STAT_BY_ID[id], state.cls, shape, sign);
-    return solveU(STAT_BY_ID[id], state.cls, shape, sign, Math.sign(r.at1) * m);
+    return parentRoll(STAT_BY_ID[id], state.cls, shape, sign, m);
   };
   const on = goalParents().flatMap(id => {
     const i = state.myPos.indexOf(id);
     if (i >= 0) return [[id, magnitude(state.myVals[i]) === null ? null : rollOf(id, '+', state.myVals[i])]];
     return id === state.myNeg ? [[id, magnitude(state.myNegVal) === null ? null : rollOf(id, '-', state.myNegVal)]] : [];
   });
-  return {
-    good: on.filter(([, u]) => u === null || (u >= win.lo && u <= win.hi)).map(([id]) => /** @type {string} */ (id)),
-    high: on.filter(([, u]) => u !== null && u > win.hi).map(([id]) => /** @type {string} */ (id)),
-  };
+  return classifyParents(/** @type {[string, number | null][]} */ (on), win);
 }
 
 /** Whether a shown value meets a goal. @param {number} v @param {import('../planner.js').ValueGoal} g */
@@ -588,12 +585,9 @@ function results() {
     const g = goals[state.spliced];
     // In the parents' own numbers on this shape ("Attack Speed +9.7% or Range +1.2 m"), the
     // roll after it.
-    const at = (/** @type {number} */ u, join = ' or ') => parents.map(id => format(STAT_BY_ID[id], displayValue(STAT_BY_ID[id], state.cls, T, '+', u)) + ` ${name(id)}`).join(join);
+    const at = (/** @type {number} */ u, join = ' or ') => parents.map(id => parentText(STAT_BY_ID[id], state.cls, T, '+', u) + ` ${name(id)}`).join(join);
     /** Each parent's values for a roll window: "+67.7% to +67.8% Attack Speed", or one number when they round the same. @param {number} lo @param {number} hi */
-    const between = (lo, hi) => parents.map(id => {
-      const [x, y] = [lo, hi].map(u => format(STAT_BY_ID[id], displayValue(STAT_BY_ID[id], state.cls, T, '+', u)));
-      return `${x === y ? x : `${x} to ${y}`} ${name(id)}`;
-    }).join(' or ');
+    const between = (lo, hi) => parents.map(id => `${parentWindowText(STAT_BY_ID[id], state.cls, T, lo, hi)} ${name(id)}`).join(' or ');
     const needText = win === null ? ''
       : `, with ${g.op === 'gte' ? `one of them at least ${at(win.lo)} (roll ${rollText(win.lo)})`
         : g.op === 'lte' ? `both at most ${at(win.hi, ' and ')} (roll ${rollText(win.hi)})`

@@ -3,7 +3,8 @@
 // ±10% scale, with a letter grade.
 
 import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
-import { canRoll, displayValue, fittingShapes, weaponCanRoll, format, gradeRoll, inferSign, letterGrade, range, rollScore, shapeFor } from '../engine.js';
+import { canRoll, fittingShapes, weaponCanRoll, format, gradeRoll, inferSign, letterGrade, range, rollScore, shapeFor } from '../engine.js';
+import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
 import { loadState, saveState, pick, oneOf, num } from './state.js';
@@ -251,20 +252,18 @@ function spliceToggle(id) {
  */
 function splicesInto(stat, g, parsed, shape) {
   const { cls, rank } = state;
-  return SPLICED.filter(s => s.b[cls] !== undefined && (s.from ?? []).some(p => p.includes(stat.id))
-    && !parsed.some(p => p.stat.id === s.id)).map(s => {
-    const others = (s.from ?? []).filter(p => p.includes(stat.id)).map(p => /** @type {string} */ (p.find(id => id !== stat.id)));
+  return splicesOf(stat.id, cls).filter(s => !parsed.some(p => p.stat.id === s.id)).map(s => {
+    const others = partnersOf(s, stat.id);
     // A partner already on the riven: the better of the two rolls decides, and the value is exact.
-    let best = { ...g, from: stat }, exact = false;
+    const partners = [];
     for (const p of parsed) {
       if (!others.includes(p.stat.id) || !canRoll(p.stat, cls, shape, p.sign)) continue;
       const o = gradeRoll(p.stat, cls, shape, p.sign, /** @type {number} */ (p.shown), rank);
-      if (!o.possible) continue;
-      exact = true;
-      if (o.lo + o.hi > best.lo + best.hi) best = { ...o, from: p.stat };
+      if (o.possible) partners.push({ ...o, from: p.stat });
     }
-    const [lo, hi] = [displayValue(s, cls, shape, '+', best.lo, rank), displayValue(s, cls, shape, '+', best.hi, rank)];
-    const value = Math.abs(hi - lo) < (s.unit === 'mult' ? 0.01 : 0.1) ? format(s, (lo + hi) / 2) : `${format(s, lo)} to ${format(s, hi)}`;
+    const exact = partners.length > 0;
+    const best = betterRoll({ ...g, from: stat }, partners);
+    const { text: value } = splicedValue(s, cls, shape, best, rank);
     return el('tr', { class: 'splice-row' }, [
       el('th', { scope: 'row' }, [statName(s, cls)]),
       el('td', {}, [exact ? value : `At least ${value}`,
