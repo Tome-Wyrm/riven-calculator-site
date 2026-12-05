@@ -9,7 +9,7 @@ import { extractRivens, readInventoryFile, unwrapInventory } from '../import.js'
 import { el, statName } from './dom.js';
 import { loadIntoGrader } from './grader.js';
 import { offerShare } from './share.js';
-import { importedScore } from '../ui-math.js';
+import { averageScore, importedScore } from '../ui-math.js';
 
 /** @typedef {import('../import.js').ImportedRiven} ImportedRiven */
 /** @typedef {import('../import.js').ImportedStat} ImportedStat */
@@ -42,8 +42,8 @@ function describe(r, stats) {
 function showRivens(rivens, veiled) {
   const graded = rivens.map(r => {
     const stats = describe(r, r.stats);
-    const pos = stats.filter(d => d.s.sign === '+');
-    const avg = pos.length ? pos.reduce((a, d) => a + d.score, 0) / pos.length : -Infinity;
+    // Overall grade as the grader gives it: every stat, the curse scored by size.
+    const avg = averageScore(stats.map(d => d.score)) ?? -Infinity;
     return { r, stats, avg };
   }).sort((a, b) => b.avg - a.avg);
 
