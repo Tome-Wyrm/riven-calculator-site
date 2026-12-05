@@ -12,14 +12,22 @@ import { decodeHash, buildHash } from '../url.js';
 
 /**
  * @param {ReturnType<typeof import('./store.js').createStore>} store
- * @param {{read: () => string, write: (hash: string) => void}} bar the address bar (a test passes a fake)
+ * @param {{read: () => string, write: (hash: string) => void, defer?: (fn: () => void) => void}} bar the address bar
+ *   (a test passes a fake). Writes are batched: a change marks the bar dirty and one write follows
+ *   in a microtask, composed from everything published by then (`defer` replaces queueMicrotask).
  */
 export function createHashSync(store, bar) {
   /** @type {Partial<Record<SectionId, Fields>>} */
   let fields = {};
 
   const hash = (/** @type {SectionId} [only] */ only) => buildHash(store.snapshot(), fields, only);
-  const write = () => bar.write(hash());
+  let dirty = false;
+  const flush = () => { if (dirty) { dirty = false; bar.write(hash()); } };
+  const write = () => {
+    if (dirty) return;
+    dirty = true;
+    (bar.defer ?? queueMicrotask)(flush);
+  };
 
   return {
     /** Reads the bar once: fills the store and the sections' starting fields, then rewrites the bar as v2. Returns what was decoded. */
@@ -27,7 +35,8 @@ export function createHashSync(store, bar) {
       const decoded = decodeHash(bar.read());
       fields = { ...decoded.sections };
       store.load(decoded);
-      write();
+      dirty = true;
+      flush();                       // the first rewrite is immediate: sections read the bar's state next
       store.subscribe(write);
       return decoded;
     },
@@ -44,6 +53,12 @@ export function createHashSync(store, bar) {
     link(sec) { return hash(sec); },
     /** The current hash, without '#'. */
     current() { return hash(); },
+    /**
+     * The address changed under us (the viewer pasted or edited it; our own replaceState never fires
+     * this). True when it is not what we last wrote, so the page should start over from it.
+     * @param {string} nowHash location.hash
+     */
+    changedFromOutside(nowHash) { return nowHash.replace(/^#/, '') !== hash(); },
   };
 }
 
@@ -51,6 +66,14 @@ const sync = createHashSync(pageStore, {
   read: () => location.hash,
   write: h => history.replaceState(null, '', h ? `#${h}` : location.pathname + location.search),
 });
+
+/**
+ * A hash typed or pasted into the open tab is a freshly opened link: the page reloads on it (every
+ * section starts from the link, and the open/closed rule runs as on any load). Call once, after init.
+ */
+export function watchHash() {
+  window.addEventListener('hashchange', () => { if (sync.changedFromOutside(location.hash)) location.reload(); });
+}
 
 /** Decodes the address once; call before any section mounts. */
 export const initHash = () => sync.init();

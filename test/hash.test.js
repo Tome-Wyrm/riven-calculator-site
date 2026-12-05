@@ -6,7 +6,7 @@ import { buildHash, decodeHash, encodeV2 } from '../src/url.js';
 
 /** A hash sync over a fake address bar. */
 function page(initial) {
-  const bar = { hash: initial, read: () => bar.hash, write: h => { bar.hash = h; } };
+  const bar = { hash: initial, read: () => bar.hash, write: h => { bar.hash = h; }, defer: fn => fn() };
   const store = createStore();
   const sync = createHashSync(store, bar);
   return { bar, store, sync, decoded: sync.init() };
@@ -161,4 +161,30 @@ test('a fresh visit writes no section data, so no section opens on reload', asyn
   sync.save('r', bare(encodeRanges({ view: 'table', weapon: '', cls: 'melee', shape: '++-', rank: 8, statId: 'critChance', spStat: 'ammoMax', spValue: '' })));
   assert.equal(bar.hash, 'ver=2');
   assert.deepEqual(initialOpen({}, decodeHash(bar.hash)).open, []);
+});
+
+test('one store change with several sections publishing gives one address-bar write', async () => {
+  const writes = [];
+  const bar = { hash: '', read: () => bar.hash, write: h => { bar.hash = h; writes.push(h); } };   // the real microtask batching
+  const store = createStore();
+  const sync = createHashSync(store, bar);
+  sync.init();
+  for (const sec of ['r', 'g', 'a', 'p', 'v']) store.subscribe(() => sync.save(sec, { rank: 3 }));   // each section re-renders and publishes
+  writes.length = 0;
+  store.setGlobal('Soma', 'rifle');
+  assert.equal(writes.length, 0, 'nothing is written until the change has finished');
+  await Promise.resolve();
+  assert.equal(writes.length, 1);
+  assert.ok(writes[0].startsWith('ver=2&w=Soma') && writes[0].includes('g.rank=3') && writes[0].includes('v.rank=3'), writes[0]);
+  store.setGlobal('Soma', 'rifle');                              // no change: no write
+  await Promise.resolve();
+  assert.equal(writes.length, 1);
+});
+
+test('an address changed from outside is told apart from our own writes', () => {
+  const { bar, store, sync } = page('#ver=2&w=Soma');
+  assert.equal(sync.changedFromOutside('#' + bar.hash), false);
+  store.setGlobal('Lex', 'pistol');
+  assert.equal(sync.changedFromOutside('#ver=2&w=Soma'), true);
+  assert.equal(sync.changedFromOutside('#r.weapon=Soma&g.weapon=Lex&g.t=70'), true);
 });

@@ -9,7 +9,7 @@ import { mountImporter } from './ui/importer.js';
 import { mountOcr } from './ui/ocr.js';
 import { mountPlanner } from './ui/planner.js';
 import { mountPicks } from './ui/picks.js';
-import { initHash } from './ui/hash.js';
+import { initHash, watchHash } from './ui/hash.js';
 import { setupSections } from './ui/sections.js';
 import { mountSharedWeapon } from './ui/shared-weapon.js';
 
@@ -32,3 +32,4 @@ byId('weapons-updated').textContent = WEAPONS_UPDATED;
 // `linked.target` (for the open rule, see src/ui/sections.js) is the link's `s` (or a v1 single-prefix link's section). The bar was already rewritten
 // without `s` above: it only says where to open, so a reload or a copy of the bar doesn't repeat it.
 setupSections(linked);
+watchHash();
