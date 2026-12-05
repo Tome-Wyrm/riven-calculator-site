@@ -6,7 +6,7 @@ import {
 } from '../src/engine.js';
 import {
   rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText, factionPercent, factionPercentLine, quirkLines,
-  parseShown, readRows, chooseShape, statScore, averageScore, magnitude, meetsGoal, slotStats, valueGoalsOf, cheapestFirst,
+  parseShown, readRows, chooseShape, statScore, averageScore, magnitude, meetsGoal, slotStats, valueGoalsOf, cheapestFirst, importedScore,
 } from '../src/ui-math.js';
 
 // Phase 0.3: the pages (ui/calculator, ranges, grader, planner) carried this math inside their
@@ -226,4 +226,25 @@ test('planner: value goals, meetsGoal, slot stats and the cheapest-shape sort ma
   assert.strictEqual(cheapestFirst(tried), tried, 'sorts in place');
   assert.deepEqual(tried.map(t => t.shape), old.map(t => t.shape));
   assert.deepEqual(tried.map(t => t.shape), ['++-', '++', '+++-', '+++']);
+});
+
+test('importer: a curse is scored by its size, as the grader does by default (a deliberate change)', () => {
+  // The importer used to score a curse by mildness (rollScore(u, true)); it now matches the grader.
+  for (const u of [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]) {
+    assert.equal(importedScore(u, '+'), rollScore(u));
+    assert.equal(importedScore(u, '-'), rollScore(u));
+    assert.equal(importedScore(u, '-'), statScore({ lo: u, hi: u }, '-', 'size').mid, 'the grader\'s default curse score');
+    if (u !== 0.5) assert.notEqual(importedScore(u, '-'), rollScore(u, true), 'no longer the mildness score');
+  }
+  // End to end on real curses: the value the game shows for roll u, graded the grader's way, brackets the importer's score.
+  for (const [id, cls, shape] of [['zoom', 'rifle', '++-'], ['ammoMax', 'rifle', '++-'], ['recoil', 'pistol', '+++-'], ['critChance', 'rifle', '++-']]) {
+    const stat = S[id];
+    for (const u of [0.05, 0.3, 0.5, 0.8, 0.95]) {
+      const shown = displayValue(stat, cls, shape, '-', u, 8);
+      const g = gradeRoll(stat, cls, shape, '-', shown, 8);
+      const { lo, hi } = statScore(g, '-', 'size');
+      const imported = importedScore(u, '-');
+      assert.ok(imported >= lo - 1e-9 && imported <= hi + 1e-9, `${id} u=${u}: ${imported} not in [${lo}, ${hi}]`);
+    }
+  }
 });

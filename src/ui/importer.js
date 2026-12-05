@@ -4,11 +4,12 @@
 // the browser; the file never leaves the machine.
 
 import { STAT_BY_ID } from '../data/stats.js';
-import { displayValue, format, letterGrade, rollScore, shapeFor } from '../engine.js';
+import { displayValue, format, letterGrade, shapeFor } from '../engine.js';
 import { extractRivens, readInventoryFile, unwrapInventory } from '../import.js';
 import { el, statName } from './dom.js';
 import { loadIntoGrader } from './grader.js';
 import { offerShare } from './share.js';
+import { importedScore } from '../ui-math.js';
 
 /** @typedef {import('../import.js').ImportedRiven} ImportedRiven */
 /** @typedef {import('../import.js').ImportedStat} ImportedStat */
@@ -28,7 +29,7 @@ function describe(r, stats) {
   const shape = shapeFor(stats.filter(s => s.sign === '+').length, stats.filter(s => s.sign === '-').length);
   return stats.map(s => {
     const stat = s.statId ? STAT_BY_ID[s.statId] : null;
-    const score = rollScore(s.u, s.sign === '-');
+    const score = importedScore(s.u, s.sign);
     if (!stat || !r.cls || !shape || stat.b[r.cls] === undefined) {
       return { s, stat, text: `${s.sign}? ${s.tag}`, score, value: null };
     }

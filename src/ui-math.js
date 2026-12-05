@@ -186,3 +186,12 @@ export function valueGoalsOf(s) {
 export function cheapestFirst(tried) {
   return tried.sort((a, b) => a.plan.expectedKuva - b.plan.expectedKuva);
 }
+
+// ---- Inventory importer (ui/importer.js) ----
+
+/**
+ * An imported stat's score on the ±10% scale from its roll: a curse is scored by its size, the
+ * grader's default (a big curse splices into a big stat), not by how mild it is.
+ * @param {number} u @param {Sign} sign
+ */
+export const importedScore = (u, sign) => statScore({ lo: u, hi: u }, sign, 'size').mid;
