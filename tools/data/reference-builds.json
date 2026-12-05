@@ -913,7 +913,10 @@
   "left": 0,
   "addsUp": true,
   "note": "Tested in game 2026-12-04: the panel reads 185 with Precision Intensify and 95 without, so it counts the +90 here. Exalted Blade (his 4th) does 250 x 1.85 = 462.5 with it, 237.5 without: 185, not the 275 he says. The 95 is the general Strength; Exalted Blade's is 185.",
-  "shards": null,
+  "shards": {
+   "tau": 0,
+   "plain": 0
+  },
   "bellicose": 0,
   "guessed": [],
   "crimson": 0
