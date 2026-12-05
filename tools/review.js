@@ -114,12 +114,22 @@ function checkRows() {
 
 /** Where each image's card text is (one quick read, done in the background). @type {Map<string, Promise<any>>} */
 const located = new Map();
+/** The reads go one at a time (one OCR worker), and a read waits its turn only while its image is the
+ * current one or the next: flipping through quickly would otherwise queue a read for every image passed. */
+let reading = Promise.resolve();
 /** @param {string} file */
 function locate(file) {
   // The close-ups are cut from this same copy of the file, never from the page's <img>, which may
   // already be showing another card by the time the read finishes.
-  if (!located.has(file)) located.set(file, fetch(DIR + file).then(r => r.blob())
-    .then(async blob => ({ spot: await locateCard(blob), img: await createImageBitmap(blob) })).catch(e => { console.error(file, e); return null; }));
+  if (!located.has(file)) located.set(file, new Promise(resolve => {
+    reading = reading.then(async () => {
+      if (file !== queue[index]?.file && file !== queue[index + 1]?.file) { located.delete(file); resolve(undefined); return; }
+      try {
+        const blob = await (await fetch(DIR + file)).blob();
+        resolve({ spot: await locateCard(blob), img: await createImageBitmap(blob) });
+      } catch (e) { console.error(file, e); resolve(null); }
+    });
+  }));
   return /** @type {Promise<any>} */ (located.get(file));
 }
 
@@ -133,7 +143,7 @@ async function showZoom(file) {
   if (mode === 'all') { $('zoom').replaceChildren(); return; }
   $('zoom').replaceChildren(el('p', { class: 'sub' }, ['Finding the card…']));
   const found = await locate(file);
-  if (queue[index].file !== file) return;
+  if (found === undefined || queue[index].file !== file) return;
   const spot = found?.spot, img = found?.img;
   if (!spot?.text) { $('zoom').replaceChildren(el('p', { class: 'sub' }, ["Couldn't find a single card to zoom in on."])); return; }
   const { text } = spot;
@@ -164,7 +174,7 @@ function show() {
   showZoom(item.file);
   locate(item.file).then(found => {
     const n = found?.spot?.cards;
-    if (queue[index].file !== item.file) return;
+    if (found === undefined || queue[index].file !== item.file) return;
     $('cardCount').className = n >= 2 ? 'bad' : 'ok';
     $('cardCount').textContent = !found ? ' · card count failed (see the console)' : !found.spot ? ' · no card found'
       : n >= 2 ? ` · ${n} titles/MR bars found: several cards (two cards or a splice screen?)` : ' · one card found';
