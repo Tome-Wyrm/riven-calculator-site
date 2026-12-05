@@ -890,13 +890,15 @@
   "arrow": 0,
   "budget": false,
   "mods": [
-   "Primed Sure Footed",
-   "Primed Flow",
-   "Primed Continuity",
    "Steel Charge",
+   "Primed Sure Footed",
    "Overextended",
-   "Stretch",
+   "Primed Continuity",
+   "Augur Reach",
+   "Chromatic Blade",
    "Precision Intensify",
+   "Primed Flow",
+   "Stretch",
    "Transient Fortitude"
   ],
   "arcanes": [
@@ -907,7 +909,7 @@
   "precision": true,
   "left": 90,
   "addsUp": false,
-  "note": "Suspect: 90 more than its mods and shards give. Possibly an Arsenal or Simulacrum bug; 95 if so.",
+  "note": "Checked by eye on the Arsenal screen: 100 - 60 + 55 = 95 from the mods, no Strength shards, and the panel shows 185. The 90 over is Precision Intensify's own +90, which Exalted Blade (Excalibur's 4th) takes, so this panel seems to count it. He says 'effectively 275', adding it again. Unconfirmed in game.",
   "shards": null,
   "bellicose": 0,
   "guessed": [],

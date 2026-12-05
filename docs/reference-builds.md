@@ -162,8 +162,8 @@ Full Molt is Molt Augmented at 250 kills. Arcane Bellicose is in the Strength sh
 - **Persist (Umbra)**: 276/155/45/100, [0:32](https://www.youtube.com/watch?v=mdkYd53_r_U&t=32s)
   - Steel Charge, Umbral Intensify, Primed Sure Footed, Primed Flow, Primed Continuity, Umbral Fiber, Blind Rage, Umbral Vitality, Hunter Adrenaline, Chromatic Blade; arcanes: Arcane Persistence, Arcane Blessing
 - **Config A (Prime)**: 185/128/100/265, [6:05](https://www.youtube.com/watch?v=mdkYd53_r_U&t=365s) (Precision Intensify; Strength 90 above what its mods and shards explain)
-  - Primed Sure Footed, Primed Flow, Primed Continuity, Steel Charge, Overextended, Stretch, Precision Intensify, Transient Fortitude; arcanes: Arcane Fury, Arcane Aegis
-  - Suspect: 90 more than its mods and shards give. Possibly an Arsenal or Simulacrum bug; 95 if so.
+  - Steel Charge, Primed Sure Footed, Overextended, Primed Continuity, Augur Reach, Chromatic Blade, Precision Intensify, Primed Flow, Stretch, Transient Fortitude; arcanes: Arcane Fury, Arcane Aegis
+  - Checked by eye: Range 265 and Duration 128 add up from these mods (the earlier draft missed Augur Reach and Chromatic Blade), and Strength is 100 - 60 + 55 = 95, with no Strength shards. The 90 over is exactly Precision Intensify, which Exalted Blade, Excalibur's 4th ability, takes: the panel seems to count it here. He says "effectively 275", adding it again. Unconfirmed in game, so 95 to 185 for the general Strength.
 - **Config A (Prime)**: 185/128/100/220, [7:17](https://www.youtube.com/watch?v=mdkYd53_r_U&t=437s) (mid-video edit; only seen with an arrow; Precision Intensify; Strength 145 above what its mods and shards explain)
   - Primed Sure Footed, Steel Charge, Overextended, Precision Intensify, Primed Flow, Primed Redirection, Primed Continuity, Chromatic Blade; arcanes: Arcane Fury, Arcane Aegis
 

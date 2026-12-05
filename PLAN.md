@@ -8,7 +8,6 @@ names given in brackets here.
 
 - [ ] **Brozime reference builds** ([table](docs/reference-builds.md), drafted from the clips): check the Strength
       shards it infers, and the defaults that look off (Grendel's Nourish at 408, Equinox at 40).
-  - [ ] Excalibur: 185 on the panel, 95 from its mods. Possibly an old Arsenal or Simulacrum bug.
 - [ ] **New submissions.** Check x332–x346 against their images, then run `tools/ocr-check.html`. The weapon is
       missing on x334, x337 and x343.
 
@@ -182,6 +181,11 @@ Melee:
   clip at a fixed counter would show whether heavy slams get more crit chance than the model gives.
 - [ ] **Heavy attacks.** The recovery after one (none counted), its follow through, and its forced procs by weapon
   type (none modelled).
+
+Excalibur:
+- [ ] **Precision Intensify on the panel.** Excalibur Prime's Arsenal reads 185 Strength from mods that give 95, so
+  the panel seems to count Precision Intensify's +90 for Exalted Blade (his 4th). Hover Exalted Blade's Strength and
+  Radial Blind's, with and without the mod: is it 95 and 185, or 185 and 275? Changes Strength for the Prime build.
 
 Rivens:
 - [ ] **Splicing a curse parent.** The wiki says a curse's "true" roll is used. Predict one splice, then compare;
