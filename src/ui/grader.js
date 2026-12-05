@@ -9,6 +9,7 @@ import { averageScore, chooseShape, parseShown, readRows, statScore } from '../u
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
 import { loadState, saveState } from './state.js';
+import { fitRows } from '../choices.js';
 import { MAX_ROWS, decodeGrader, encodeGrader } from '../url-v1.js';
 import { loadIntoPlanner } from './planner.js';
 import { picksLink } from './picks.js';
@@ -62,15 +63,22 @@ function controls() {
   ]);
 }
 
+/** Rows hidden because the class can't roll their stat (src/choices.js), and the weapon and class the rows were last fitted to. */
+let hiddenRows = /** @type {{at: number, row: import('../url-v1.js').GraderRow}[]} */ ([]);
+let fitKey = '';
+
 function statRows() {
   const options = statOptions([...ORDINARY, ...SPLICED], state.cls, ipsOf(state.weapon));
+  // A row whose stat the class can't roll is hidden, not deleted: it comes back with a fitting class.
+  const key = `${state.cls}|${state.weapon}`;
+  [state.rows, hiddenRows] = fitRows(state.rows, hiddenRows, id => STAT_BY_ID[id]?.b[state.cls] !== undefined, fitKey !== '' && key !== fitKey, MAX_ROWS);
+  fitKey = key;
   const rows = state.rows.map((row, i) => {
     if (!options.some(([id]) => id === row.statId)) {
       // A stat the class can roll but our IPS data says this weapon can't: keep it (the riven is
       // better evidence than the data) and say so, rather than silently swapping it out.
       const stat = STAT_BY_ID[row.statId];
-      if (stat?.b[state.cls] !== undefined) options.push([row.statId, `${statName(stat, state.cls)} (not expected on ${state.weapon})`]);
-      else row.statId = options[0][0];
+      options.push([row.statId, `${statName(stat, state.cls)} (not expected on ${state.weapon})`]);
     }
     const input = /** @type {HTMLInputElement} */ (el('input', {
       type: 'text', inputmode: 'decimal', value: row.value, placeholder: 'e.g. +267.2', 'aria-label': `Stat ${i + 1} value`,
@@ -332,6 +340,7 @@ function restore() {
  */
 export function loadIntoGrader(riven) {
   Object.assign(state, riven);
+  hiddenRows = [];                 // the loaded riven replaces whatever was set aside
   render();
   root.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

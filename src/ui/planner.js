@@ -10,6 +10,7 @@ import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
 import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
 import { loadState, saveState } from './state.js';
+import { fitPlanner, emptyPlannerStash } from '../choices.js';
 import { decodePlanner, encodePlanner } from '../url-v1.js';
 import { cheapestFirst, magnitude, meetsGoal, rollText, slotStats, valueGoalsOf } from '../ui-math.js';
 import { picksLink } from './picks.js';
@@ -53,6 +54,11 @@ const state = {
 
 /** The target shape being planned (state.shape, or with 'any' the shape being tried). */
 let T = /** @type {Shape} */ ('+++-');
+
+/** Choices the current class can't use, kept aside until a fitting class returns (src/choices.js). */
+let stash = emptyPlannerStash();
+/** The weapon and class the choices were last fitted to. */
+let fitKey = '';
 
 /** The value goals as the planner takes them. @returns {Record<string, import('../planner.js').ValueGoal>} */
 function valueGoals() {
@@ -182,9 +188,9 @@ const name = (/** @type {string} */ id) => (id.startsWith('-')
   : statName(STAT_BY_ID[id], state.cls));
 
 /** Shapes that can hold the target. */
-function validShapes() {
-  const pos = state.want.filter(Boolean).length + (state.spliced ? 1 : 0);
-  return SHAPE_ORDER.filter(s => SHAPES[s].positives >= Math.max(2, pos) && (!state.negative || SHAPES[s].negatives > 0));
+function validShapes(/** @type {{want: string[], negative: string, spliced: string}} */ s = state) {
+  const pos = s.want.filter(Boolean).length + (s.spliced ? 1 : 0);
+  return SHAPE_ORDER.filter(sh => SHAPES[sh].positives >= Math.max(2, pos) && (!s.negative || SHAPES[sh].negatives > 0));
 }
 
 function controls() {
@@ -194,18 +200,21 @@ function controls() {
   const negOptions = /** @type {[string, string][]} */ ([[NONE, "Don't care"], ...negative.map(id => [id, name(id)])]);
   const splicedList = SPLICED.filter(s => s.b[state.cls] !== undefined);
   const splicedOptions = /** @type {[string, string][]} */ ([[NONE, 'None'], ...splicedList.map(s => [s.id, name(s.id)])]);
-  // Keep choices valid for the class.
-  state.want = state.want.map(id => (positive.includes(id) ? id : NONE));
-  state.alts = state.alts.map((a, i) => (state.want[i] ? a.filter(id => positive.includes(id)) : []));
-  if (!negative.includes(state.negative)) state.negative = NONE;
-  state.negAlts = state.negative ? state.negAlts.filter(id => negative.includes(id)) : [];
-  if (!splicedList.some(s => s.id === state.spliced)) state.spliced = NONE;
+  // Choices the class can't use are hidden (stashed), not deleted; they come back with a fitting class.
+  const key = `${state.cls}|${state.weapon}`;
+  const restore = fitKey !== '' && key !== fitKey;
+  fitKey = key;
+  const fit = fitPlanner(state, stash, {
+    positive, negative, spliced: splicedList.map(s => s.id), myPos: [...positive, ...splicedList.map(s => s.id)],
+    recipes: (sp, pos) => (sp ? /** @type {string[][]} */ (STAT_BY_ID[sp].from).filter(r => r.every(id => pos.includes(id))).map(r => r.join('+')) : []),
+    shapes: fitted => validShapes(fitted),
+  }, restore);
+  Object.assign(state, fit.fields);
+  stash = fit.stash;
   const shapes = validShapes();
-  if (state.shape !== 'any' && !shapes.includes(state.shape)) state.shape = 'any';
 
   const recipes = state.spliced ? /** @type {string[][]} */ (STAT_BY_ID[state.spliced].from).filter(r => r.every(id => positive.includes(id))) : [];
   const recipeOptions = /** @type {[string, string][]} */ ([[NONE, 'Cheapest'], ...recipes.map(r => [r.join('+'), r.map(name).join(' + ')])]);
-  if (!recipeOptions.some(([v]) => v === state.recipe)) state.recipe = NONE;
 
   const rows = [
     el('div', { class: 'controls' }, [
@@ -276,9 +285,6 @@ function controls() {
   if (state.from === 'mine') {
     // The riven you have now, stat by stat (spliced stats included, for a riven that already has one).
     const myPosOptions = /** @type {[string, string][]} */ ([...posOptions, ...splicedList.map(s => [s.id, name(s.id)])]);
-    state.myPos = state.myPos.map(id => (myPosOptions.some(([v]) => v === id) ? id : NONE));
-    if (!negative.includes(state.myNeg)) state.myNeg = NONE;
-    state.myLocks = state.myLocks.filter(id => state.myPos.includes(id) || id === state.myNeg);
     rows.push(el('h3', { class: 'plan-stage' }, ['Your riven now']));
     const goals = valueGoals();
     rows.push(...state.myPos.map((id, i) => el('div', { class: 'controls' }, [
@@ -628,6 +634,7 @@ function reveal() {
  */
 export function loadTargetIntoPlanner(target) {
   if (target.weapon !== state.weapon) state.from = 'fresh';
+  stash = emptyPlannerStash();       // a loaded target replaces whatever was set aside
   Object.assign(state, {
     weapon: target.weapon,
     cls: target.cls,
@@ -654,6 +661,7 @@ export function loadTargetIntoPlanner(target) {
  */
 export function loadIntoPlanner(riven) {
   if (riven.weapon || riven.cls !== state.cls) { state.weapon = riven.weapon; state.cls = riven.cls; }
+  stash = { ...stash, myPos: [], myNeg: undefined, myLocks: [] };   // the loaded riven replaces the one set aside
   Object.assign(state, {
     from: 'mine',
     myPos: [...riven.positives, NONE, NONE, NONE].slice(0, 3),

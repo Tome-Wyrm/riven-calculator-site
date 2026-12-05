@@ -8,6 +8,7 @@ import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, 
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText } from './dom.js';
 import { loadState, saveState } from './state.js';
+import { fitPick } from '../choices.js';
 import { decodeRanges, encodeRanges } from '../url-v1.js';
 import { partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { factionPercentLine, parseShown, quirkLines } from '../ui-math.js';
@@ -52,9 +53,20 @@ function rangeCell(stat, cls, shape, sign) {
   return el('td', { class: sign === '+' ? 'pos' : 'neg' }, kids);
 }
 
+/** Stats the class can't roll, kept aside (src/choices.js), and the weapon and class the stats were last fitted to. */
+const hidden = /** @type {{statId?: import('../choices.js').Hidden, spStat?: import('../choices.js').Hidden}} */ ({});
+let fitKey = '';
+
 function controls() {
   const set = (/** @type {Partial<typeof state>} */ patch) => { Object.assign(state, patch); render(); };
   const ranks = Array.from({ length: MAX_RANK + 1 }, (_, r) => /** @type {[string, string]} */ ([String(r), String(r)]));
+  // A stat the class can't roll is hidden, not deleted, in every view, and comes back with a fitting class.
+  const key = `${state.cls}|${state.weapon}`, restore = fitKey !== '' && key !== fitKey;
+  fitKey = key;
+  const spOpts = statOptions(ORDINARY, state.cls, ipsOf(state.weapon));
+  const statOpts = statOptions([...ORDINARY, ...SPLICED], state.cls, ipsOf(state.weapon));
+  [state.spStat, hidden.spStat] = fitPick(state.spStat, hidden.spStat, spOpts.map(o => o[0]), spOpts[0][0], restore);
+  [state.statId, hidden.statId] = fitPick(state.statId, hidden.statId, statOpts.map(o => o[0]), statOpts[0][0], restore);
   const items = [
     segmented('View', ['table', 'compare', 'splice'], state.view, v => set({ view: /** @type {any} */ (v) }),
       v => ({ table: 'All stats', compare: 'Compare shapes', splice: 'Splice lookup' }[v] ?? v)),
@@ -63,8 +75,7 @@ function controls() {
       v => CLASS_LABEL[/** @type {WeaponClass} */ (v)]),
   ];
   if (state.view === 'splice') {
-    const opts = statOptions(ORDINARY, state.cls, ipsOf(state.weapon));
-    if (!opts.some(([id]) => id === state.spStat)) state.spStat = opts[0][0];
+    const opts = spOpts;
     items.push(segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })));
     items.push(select('Stat', opts, state.spStat, v => set({ spStat: v })));
     const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', value: state.spValue, placeholder: 'e.g. -58.5', inputmode: 'decimal', 'aria-label': 'Value shown' }));
@@ -73,8 +84,7 @@ function controls() {
   } else if (state.view === 'table') {
     items.push(segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })));
   } else {
-    const opts = statOptions([...ORDINARY, ...SPLICED], state.cls, ipsOf(state.weapon));
-    if (!opts.some(([id]) => id === state.statId)) state.statId = opts[0][0];
+    const opts = statOpts;
     items.push(select('Stat', opts, state.statId, v => set({ statId: v })));
   }
   items.push(select('Rank', ranks, String(state.rank), v => set({ rank: Number(v) })));

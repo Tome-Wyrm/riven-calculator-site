@@ -6,6 +6,7 @@ import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCa
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText } from './dom.js';
 import { loadState, saveState } from './state.js';
+import { fitPick } from '../choices.js';
 import { decodeCalc, encodeCalc } from '../url-v1.js';
 import { parentText } from '../splice.js';
 import { rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText } from '../ui-math.js';
@@ -67,10 +68,16 @@ function summary(res, stat) {
   return `Best: ${best.shape} (${pct(best.probability)} of rolls). Possible on ${feasible.join(', ')}.`;
 }
 
+/** A stat the class can't roll is hidden, not deleted: it comes back with a fitting class (src/choices.js). */
+let hiddenStat = /** @type {import('../choices.js').Hidden | undefined} */ (undefined);
+let fitKey = '';
+
 function controls() {
   const set = (/** @type {Partial<typeof state>} */ patch) => { Object.assign(state, patch); render(); };
   const stats = statOptions([...ORDINARY, ...SPLICED], state.cls, ipsOf(state.weapon), false);
-  if (!stats.some(([id]) => id === state.statId)) state.statId = stats[0][0];
+  const key = `${state.cls}|${state.weapon}`;
+  [state.statId, hiddenStat] = fitPick(state.statId, hiddenStat, stats.map(s => s[0]), stats[0][0], fitKey !== '' && key !== fitKey);
+  fitKey = key;
   const stat = STAT_BY_ID[state.statId];
 
   const input = /** @type {HTMLInputElement} */ (el('input', {
