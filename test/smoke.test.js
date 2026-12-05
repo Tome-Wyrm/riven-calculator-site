@@ -25,3 +25,12 @@ test('every nav link opens a section, and every section has a nav link', async (
   }
   for (const [prefix, id] of Object.entries(SECTIONS)) assert.ok(links.some(l => l.prefix === prefix && l.id === id), `no nav link for ${id}`);
 });
+
+test('every shortcut button names a section, and the no-JS line is there for main.js to hide', async () => {
+  const html = await readFile(new URL('index.html', root), 'utf8');
+  const shortcuts = [...html.matchAll(/<button type="button" data-section="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(shortcuts.length, 5);
+  for (const p of shortcuts) assert.ok(p in SECTIONS, p);
+  assert.match(html, /id="no-js"/);
+  assert.match(await readFile(new URL('src/main.js', root), 'utf8'), /byId\('no-js'\)/);
+});

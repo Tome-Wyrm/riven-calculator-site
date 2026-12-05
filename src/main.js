@@ -17,6 +17,9 @@ import { mountSharedWeapon } from './ui/shared-weapon.js';
 
 const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
+// This module is running, so the "needs JavaScript modules" line is not true.
+byId('no-js').hidden = true;
+
 // Read the address once, before mounting: the sections start from what it held, and the bar is
 // rewritten in the v2 form (src/ui/hash.js is the only writer from here on).
 const linked = initHash();

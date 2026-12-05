@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Riven Calculator</title>
-  <meta name="description" content="Warframe riven stat ranges by weapon class and shape, a goal calculator and a riven grader.">
+  <meta name="description" content="Warframe riven tools: stat ranges, a goal calculator, recommended rolls, a Kuva build planner and a riven grader.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="src/main.js"></script>
@@ -12,7 +12,16 @@
 <body>
   <header class="site-header">
     <h1>Riven Calculator</h1>
-    <p class="tagline">Stat ranges by weapon class and shape, and the odds of hitting a target roll.</p>
+    <p class="tagline">Find the stat ranges of a riven. Grade your riven. Find the Kuva cost of the riven that you want.</p>
+    <p id="no-js" class="note">This page needs a browser with JavaScript modules.</p>
+    <p class="intro">Select a weapon in the bar below. All tools use this weapon. Start here:</p>
+    <p class="shortcuts">
+      <button type="button" data-section="v">Grade a riven</button>
+      <button type="button" data-section="g">Find the probability of a value</button>
+      <button type="button" data-section="p">Plan the Kuva cost</button>
+      <button type="button" data-section="a">Find good rolls</button>
+      <button type="button" data-section="r">Find stat ranges</button>
+    </p>
   </header>
 
   <nav class="site-nav" aria-label="Sections">
