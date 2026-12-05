@@ -124,10 +124,12 @@ function locate(file) {
 }
 
 /**
- * Close-ups for the current mode: the whole card for its rank, the text panel (title included) for the weapon and stats. Purely a view; nothing is read from them.
+ * Close-ups for the current mode: the whole card for its rank, the text panel with the title above it (a wrapped title is two lines, so a generous margin) for the weapon and stats. Purely a view; nothing is read from them.
  * @param {string} file
  */
 async function showZoom(file) {
+  // A fixed height keeps the form from jumping as the close-ups change size.
+  $('zoom').style.minHeight = mode === 'all' ? '' : '410px';
   if (mode === 'all') { $('zoom').replaceChildren(); return; }
   $('zoom').replaceChildren(el('p', { class: 'sub' }, ['Finding the card…']));
   const found = await locate(file);
@@ -141,7 +143,7 @@ async function showZoom(file) {
   // The art above the text panel is about as tall again as the panel; the drain is at its top right.
   // No title-only close-up (a wrapped title's first line was often cut off), and none in Everything mode.
   if (mode === 'rank') views.push(['Card', text.x0 - 0.2 * w, text.y0 - 1.5 * h, text.x1 + 0.2 * w, text.y1 + 0.35 * h]);
-  if (mode === 'stats' || mode === 'weapon') views.push(['Text', text.x0 - 0.06 * w, text.y0 - 0.06 * h, text.x1 + 0.06 * w, text.y1 + 0.25 * h]);
+  if (mode === 'stats' || mode === 'weapon') views.push(['Text', text.x0 - 0.06 * w, text.y0 - 0.7 * h, text.x1 + 0.06 * w, text.y1 + 0.1 * h]);
   $('zoom').replaceChildren(...views.map(([label, x0, y0, x1, y1]) => {
     [x0, y0] = [Math.max(0, x0), Math.max(0, y0)];
     [x1, y1] = [Math.min(img.width, x1), Math.min(img.height, y1)];
