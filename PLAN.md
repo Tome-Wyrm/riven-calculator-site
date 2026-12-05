@@ -6,8 +6,6 @@ names given in brackets here.
 
 ## 1. In progress
 
-- [ ] **Octavia's mid-video build** (Config B at 4:46, 252): the mods leave 45 Strength unexplained and he says
-      her shards are Duration. Find the mod the OCR missed ([table](docs/reference-builds.md)).
 - [ ] **New submissions.** Check x332–x346 against their images, then run `tools/ocr-check.html`. The weapon is
       missing on x334, x337 and x343.
 

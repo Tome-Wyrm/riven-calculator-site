@@ -2976,7 +2976,9 @@
    "Stretch",
    "Augur Secrets",
    "Primed Continuity",
-   "Corrosive Projection"
+   "Power Drift",
+   "Corrosive Projection",
+   "Augur Reach"
   ],
   "arcanes": [
    "Arcane Crepuscular",
@@ -2986,7 +2988,7 @@
   "precision": false,
   "left": 0,
   "addsUp": false,
-  "note": "he says five Tau Duration shards, so no Strength shards; the mods leave 45 of the 252 unexplained",
+  "note": "same mods as the 1:23 build (the OCR dropped Power Drift and Augur Reach), but the panel reads 30 higher (252 against 222): an Arsenal bug, so the Strength here is not explained by the mods",
   "shards": null,
   "bellicose": 0,
   "guessed": [],

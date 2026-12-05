@@ -364,7 +364,8 @@ Full Molt is Molt Augmented at 250 kills. Arcane Bellicose is in the Strength sh
 - **Config B**: 222/230/45/265, [1:23](https://www.youtube.com/watch?v=sfrBs_QWVt4&t=83s) (Molt Augmented)
   - Primed Flow, Umbral Intensify, Overextended, Blind Rage, Stretch, Augur Secrets, Primed Continuity, Power Drift, Corrosive Projection, Augur Reach; arcanes: Arcane Crepuscular, Molt Augmented
 - **Config B**: 252/230/45/265, [4:46](https://www.youtube.com/watch?v=sfrBs_QWVt4&t=286s) (mid-video edit; only seen with an arrow; Molt Augmented)
-  - Primed Flow, Umbral Intensify, Overextended, Blind Rage, Stretch, Augur Secrets, Primed Continuity, Corrosive Projection; arcanes: Arcane Crepuscular, Molt Augmented
+  - Primed Flow, Umbral Intensify, Overextended, Blind Rage, Stretch, Augur Secrets, Primed Continuity, Power Drift, Corrosive Projection, Augur Reach; arcanes: Arcane Crepuscular, Molt Augmented
+  - Same mods as the 1:23 build, but the panel reads 30 higher (252 against 222): an Arsenal bug, so don't expect the mods to explain it.
 
 ### Oraxia
 
