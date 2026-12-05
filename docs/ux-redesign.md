@@ -145,7 +145,7 @@ only if the hash had exactly one prefix. Phase 1 replaces this; see "Open and cl
   - An overridden section shows one muted line: "Only in this section · Use shared (Felarx) · Make shared".
     "Use shared" removes the override. "Make shared" copies it to the global and removes it.
   - Actions that carry a weapon (OCR, importer, grader→planner, picks→planner) set an override on their
-    destination only when the weapon differs from the global. The grader always takes the riven's weapon.
+    destination only when the weapon differs from the global. The grader always takes the riven's weapon; a screenshot with an unrecognised weapon gives a class-only grader override (owner's choice).
   - Switching weapon or class never deletes a section's choices. Choices that don't fit the class are hidden
     and ignored while computing, and come back when a fitting class returns. Hidden choices are never written
     to the URL. They live in memory only (owner's choice): a reload or a shared link starts clean.
