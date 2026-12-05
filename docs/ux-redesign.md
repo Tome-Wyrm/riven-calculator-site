@@ -32,8 +32,30 @@ This file records what Phase 0 found, and what was decided because of it.
 - ui/ranges.js: the faction percent line, the bow/heavy quirk rows, `spliceView`.
 - ui/planner.js: `valueGoals`, `parentRolls`, `meetsGoal`, `current`, `splicesNow`, the cheapest-shape choice,
   and the `p.*` codec.
-- ui/importer.js:31 scores curses by mildness (`rollScore(u, sign === '-')`). The grader and ocr.js score them by
-  size. **This inconsistency predates the redesign.**
+- ui/importer.js scored curses by mildness, while the grader and ocr.js scored them by size. This was fixed in
+  0540058 (see Decisions). One difference is still open: the importer ranks rivens by the average of the positives
+  only (importer.js:46), but the grader's average includes the curse.
+
+## Phase 0.3 — Regression protection (done, commits 1cb7cb1..0540058)
+
+- Golden tests: `gradeRoll`, `fittingShapes`, `inferSign`, `splicedRollWindow`, and the Felarx Viral `planBuild`.
+  The `steps` order is pinned where costs differ only by float noise, so expect that test to fail if summation
+  order changes.
+- `src/splice.js` holds the splice-inheritance math. The four pages differ in rank, in whether a partner's roll is
+  known, and in whether a curse is shown. Those differences were kept.
+- `src/ui-math.js` holds the page math pulled out of the UI modules. `src/url-v1.js` holds pure encode/decode for
+  each section's hash, with round trips in test/url-v1.test.js.
+- Tests went from 294 to 334. `tools/baseline.mjs` reports nothing moved. All UI modules import in Node with stub
+  globals. An independent review found no change in behaviour.
+- Bugs found and left alone:
+  - In planner `p.min`, an alternative stat in a later slot overwrites an earlier slot's goal.
+  - `nmin` sets `negOp`/`negMin` with no curse chosen.
+  - Ranges and calculator only save `spValue`/`stat` while that view is active.
+  - A grader rank outside 0–8 in a link is dropped silently.
+  - An unused `format` import in ui/planner.js.
+  - Each section decodes "class only" differently: ranges keeps the weapon, the others clear it.
+
+  The global-weapon work replaces the decode differences. The rest are candidates for Phase 1.
 
 ## Phase 0.2 — Weapon state today
 
