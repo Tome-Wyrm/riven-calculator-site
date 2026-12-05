@@ -120,3 +120,46 @@ test('the Recommended rolls section can hold its own weapon', () => {
   assert.equal(store.effective('a').weapon, 'Lex');
   assert.equal(sync.current(), 'ver=2&w=Soma&a.weapon=Lex');
 });
+
+const FULL = '#ver=2&w=Soma&r.rank=5&g.rank=2&a.weapon=Akaten&a.lvl=100&p.weapon=Lex&p.want=critChance&p.from=mine&v.cls=melee&v.rank=3';
+
+test('each section\'s Copy link: global, s, its own fields and override, every other override only', () => {
+  const expected = {
+    r: 'ver=2&w=Soma&s=r&r.rank=5&a.weapon=Akaten&p.weapon=Lex&v.cls=melee',
+    g: 'ver=2&w=Soma&s=g&g.rank=2&a.weapon=Akaten&p.weapon=Lex&v.cls=melee',
+    a: 'ver=2&w=Soma&s=a&a.weapon=Akaten&a.lvl=100&p.weapon=Lex&v.cls=melee',
+    p: 'ver=2&w=Soma&s=p&a.weapon=Akaten&p.weapon=Lex&p.want=critChance&p.from=mine&v.cls=melee',
+    v: 'ver=2&w=Soma&s=v&a.weapon=Akaten&p.weapon=Lex&v.cls=melee&v.rank=3',
+  };
+  for (const sec of ['r', 'g', 'a', 'p', 'v']) {
+    const { sync } = page(FULL);
+    assert.equal(sync.link(sec), expected[sec], sec);
+    const back = decodeHash(sync.link(sec));
+    assert.equal(back.target, sec);
+    assert.deepEqual(Object.keys(back.sections), [sec].filter(k => back.sections[k]));
+    assert.equal(Object.keys(back.overrides).length, 3);
+  }
+});
+
+test('the live address bar holds the full state and never s', () => {
+  const { bar } = page('#ver=2&w=Soma&s=p&r.rank=5&p.want=critChance');
+  assert.ok(!/(^|&)s=/.test(bar.hash), bar.hash);
+  assert.ok(bar.hash.includes('r.rank=5') && bar.hash.includes('p.want=critChance'));
+});
+
+test('decode of s: a v2 link names its section; none, or an unknown one, names nothing', () => {
+  assert.equal(decodeHash('#ver=2&w=Soma&s=a').target, 'a');
+  assert.equal(decodeHash('#ver=2&w=Soma&r.rank=5').target, undefined);
+  assert.equal(decodeHash('#ver=2&s=zz').target, undefined);
+  assert.equal(decodeHash('#v.rank=3').target, 'v');                       // v1 single prefix
+  assert.equal(decodeHash('#a.weapon=Soma').target, 'a');
+  assert.equal(decodeHash('#r.rank=5&g.rank=2').target, undefined);        // v1 multi-prefix
+});
+
+test('a copied link opens the same state on load, with a mounted section starting from its fields', () => {
+  const link = page(FULL).sync.link('p');
+  const { sync, decoded } = page(`#${link}`);
+  assert.equal(decoded.target, 'p');
+  assert.equal(sync.load('p').want, 'critChance');
+  assert.ok(!/(^|&)s=/.test(sync.current()));
+});

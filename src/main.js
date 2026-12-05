@@ -29,4 +29,6 @@ mountImporter(byId('import-body'));
 mountOcr(byId('ocr-body'));
 byId('weapons-updated').textContent = WEAPONS_UPDATED;
 
+// `linked.target` is the link's `s` (or a v1 single-prefix link's section). The bar was already rewritten
+// without `s` above: it only says where to open, so a reload or a copy of the bar doesn't repeat it.
 setupSections(linked.target);
