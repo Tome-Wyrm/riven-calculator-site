@@ -1,6 +1,6 @@
 # UX redesign — baseline, state model and URL schema
 
-The phased checklist (Phases 0–5) lives in the conversation that started this work. Open tasks go into PLAN.md.
+The phased checklist (Phases 0–5) is in docs/ux-redesign-checklist.md. Open tasks go into PLAN.md.
 This file records what Phase 0 found, and what was decided because of it.
 
 ## Phase 0.1 — Baseline (2026-12-05, commit eec75ee)
