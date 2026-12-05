@@ -24,6 +24,7 @@ const valid = cls => {
 const planner = () => ({
   want: [RIFLE_ONLY_POS[0], SHARED[0], ''], alts: [[RIFLE_ONLY_POS[1], SHARED[1]], [], []], negative: RIFLE_ONLY_NEG[0], negAlts: [RIFLE_ONLY_NEG[1] ?? ''].filter(Boolean),
   spliced: '', recipe: '', shape: 'any', myPos: [RIFLE_ONLY_POS[2], SHARED[2], ''], myNeg: RIFLE_ONLY_NEG[0], myLocks: [RIFLE_ONLY_POS[2], SHARED[2]],
+  mins: ['', '', ''], ops: ['gte', 'gte', 'gte'], splicedMin: '', splicedOp: 'gte', negMin: '', negOp: 'gte',
 });
 const full = (s, over = {}) => ({
   weapon: '', cls: 'rifle', mins: ['', '', ''], ops: ['gte', 'gte', 'gte'], negOp: 'gte', negMin: '', from: 'mine', myVals: ['', '', ''], myNegVal: '',
@@ -154,4 +155,21 @@ test('an untouched pick follows the default or the first valid option and stashe
   const [v, h] = fitUntouched('ammoMax', undefined, ['damage'], 'ammoMax', true, false);
   assert.deepEqual([v, h], ['damage', { value: 'ammoMax', auto: 'damage' }]);
   assert.deepEqual(fitUntouched('damage', h, ['ammoMax', 'damage'], 'ammoMax', true, true), ['ammoMax', undefined]);
+});
+
+test('planner: a hidden stat takes its value goal with it and gets it back', () => {
+  const start = { ...planner(), mins: ['40', '25', ''], ops: ['lte', 'gte', 'gte'], negMin: '12', negOp: 'lte' };
+  let r = fitPlanner(start, emptyPlannerStash(), valid('melee'), true);
+  assert.deepEqual(r.fields.mins, ['', '25', '']);              // slot 0's stat is rifle-only: its goal is stashed
+  assert.deepEqual(r.fields.ops, ['gte', 'gte', 'gte']);
+  assert.equal(r.fields.negMin, '');
+  // Another stat typed into the now-empty slot does not inherit the old goal.
+  r = fitPlanner({ ...r.fields, want: [SHARED[1], r.fields.want[1], ''] }, r.stash, valid('melee'), false);
+  assert.equal(r.fields.mins[0], '');
+  r = fitPlanner(start, emptyPlannerStash(), valid('melee'), true);
+  r = fitPlanner(r.fields, r.stash, valid('rifle'), true);
+  assert.deepEqual(r.fields.mins, ['40', '25', '']);
+  assert.deepEqual(r.fields.ops, ['lte', 'gte', 'gte']);
+  assert.equal(r.fields.negMin, '12');
+  assert.equal(r.fields.negOp, 'lte');
 });

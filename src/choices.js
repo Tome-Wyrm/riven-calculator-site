@@ -63,16 +63,19 @@ export function fitList(list, hidden, valid, restore, max, keepAll = false) {
   return [kept, stash];
 }
 
-/** @typedef {{want: (Hidden | undefined)[], alts: string[][], negative?: Hidden, negAlts: string[], spliced?: Hidden, recipe?: Hidden, shape?: Hidden, myPos: (Hidden | undefined)[], myNeg?: Hidden, myLocks: string[]}} PlannerStash */
+/** @typedef {{want: (Hidden | undefined)[], alts: string[][], negative?: Hidden, negAlts: string[], spliced?: Hidden, recipe?: Hidden, shape?: Hidden, myPos: (Hidden | undefined)[], myNeg?: Hidden, myLocks: string[],
+ *   mins: string[], ops: string[], splicedMin: string, splicedOp: string, negMin: string, negOp: string}} PlannerStash */
 
 /** An empty planner stash. @returns {PlannerStash} */
-export const emptyPlannerStash = () => ({ want: [], alts: [[], [], []], negAlts: [], myPos: [], myLocks: [] });
+export const emptyPlannerStash = () => ({ want: [], alts: [[], [], []], negAlts: [], myPos: [], myLocks: [],
+  mins: [], ops: [], splicedMin: '', splicedOp: 'gte', negMin: '', negOp: 'gte' });
 
 /**
  * The choice fields of the planner's working state, fitted to what the class can roll. Returns the
  * fields to assign back and the new stash. `recipes(spliced, want)` and `shapes(fitted)` are asked
  * once the choices they depend on are fitted.
- * @param {{want: string[], alts: string[][], negative: string, negAlts: string[], spliced: string, recipe: string, shape: string, myPos: string[], myNeg: string, myLocks: string[]}} s
+ * @param {{want: string[], alts: string[][], negative: string, negAlts: string[], spliced: string, recipe: string, shape: string, myPos: string[], myNeg: string, myLocks: string[],
+ *   mins: string[], ops: string[], splicedMin: string, splicedOp: string, negMin: string, negOp: string}} s
  * @param {PlannerStash} stash
  * @param {{positive: readonly string[], negative: readonly string[], spliced: readonly string[], myPos: readonly string[],
  *   recipes: (spliced: string, positive: readonly string[]) => readonly string[], shapes: (fitted: {want: string[], negative: string, spliced: string}) => readonly string[]}} valid
@@ -90,6 +93,18 @@ export function fitPlanner(s, stash, valid, restore) {
     ? fitList(s.negAlts, stash.negAlts, valid.negative, restore, 5)
     : (negHidden ? fitList(s.negAlts, stash.negAlts, valid.negative, false, 5, true) : /** @type {[string[], string[]]} */ ([[], stash.negAlts]));
   const [spliced, splicedHidden] = fitPick(s.spliced, stash.spliced, valid.spliced, '', restore);
+  // A hidden stat takes its value goal with it, and gets it back when it returns.
+  const mins = [...s.mins], ops = [...s.ops], minsStash = [...stash.mins], opsStash = [...stash.ops];
+  for (let i = 0; i < mins.length; i++) {
+    if (s.want[i] && !want[i] && wantHidden[i]) { minsStash[i] = mins[i]; opsStash[i] = ops[i]; mins[i] = ''; ops[i] = 'gte'; }
+    else if (!s.want[i] && want[i] && stash.want[i]) { mins[i] = minsStash[i] ?? ''; ops[i] = opsStash[i] ?? 'gte'; }
+  }
+  let { splicedMin, splicedOp, negMin, negOp } = s;
+  let stashSplicedMin = stash.splicedMin, stashSplicedOp = stash.splicedOp, stashNegMin = stash.negMin, stashNegOp = stash.negOp;
+  if (s.spliced && !spliced && splicedHidden) { stashSplicedMin = splicedMin; stashSplicedOp = splicedOp; splicedMin = ''; splicedOp = 'gte'; }
+  else if (!s.spliced && spliced && stash.spliced) { splicedMin = stash.splicedMin; splicedOp = stash.splicedOp; }
+  if (s.negative && !negative && negHidden) { stashNegMin = negMin; stashNegOp = negOp; negMin = ''; negOp = 'gte'; }
+  else if (!s.negative && negative && stash.negative) { negMin = stash.negMin; negOp = stash.negOp; }
   const [recipe, recipeHidden] = fitPick(s.recipe, stash.recipe, valid.recipes(spliced, valid.positive), '', restore);
   const [shape, shapeHidden] = fitPick(s.shape, stash.shape, valid.shapes({ want, negative, spliced }), 'any', restore);
   const [myPos, myPosHidden] = fitSlots(s.myPos, stash.myPos, valid.myPos, '', restore);
@@ -97,10 +112,11 @@ export function fitPlanner(s, stash, valid, restore) {
   const present = [...myPos, myNeg].filter(Boolean);
   const [myLocks, myLocksHidden] = fitList(s.myLocks, stash.myLocks, present, restore, 4);
   return {
-    fields: { want, alts: alts.map(a => a[0]), negative, negAlts, spliced, recipe, shape, myPos, myNeg, myLocks },
+    fields: { want, alts: alts.map(a => a[0]), negative, negAlts, spliced, recipe, shape, myPos, myNeg, myLocks, mins, ops, splicedMin, splicedOp, negMin, negOp },
     stash: /** @type {PlannerStash} */ ({
       want: wantHidden, alts: alts.map(a => a[1]), negative: negHidden, negAlts: negAltsHidden, spliced: splicedHidden,
       recipe: recipeHidden, shape: shapeHidden, myPos: myPosHidden, myNeg: myNegHidden, myLocks: myLocksHidden,
+      mins: minsStash, ops: opsStash, splicedMin: stashSplicedMin, splicedOp: stashSplicedOp, negMin: stashNegMin, negOp: stashNegOp,
     }),
   };
 }
