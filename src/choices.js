@@ -22,6 +22,19 @@ export function fitPick(current, hidden, valid, fallback, restore) {
 }
 
 /**
+ * A pick the viewer may never have made (a stat select that starts on its default). While untouched it
+ * follows the default (or the first valid option when the class can't use it) and nothing is stashed:
+ * it is not the viewer's choice. Once touched it behaves like `fitPick`.
+ * @param {string} current @param {Hidden | undefined} hidden @param {readonly string[]} valid @param {string} def the default ('' if none)
+ * @param {boolean} touched @param {boolean} restore
+ * @returns {[string, Hidden | undefined]}
+ */
+export function fitUntouched(current, hidden, valid, def, touched, restore) {
+  if (!touched) return [valid.includes(def) ? def : valid[0], undefined];
+  return fitPick(current, hidden, valid, valid[0], restore);
+}
+
+/**
  * Several picks side by side (the planner's three positive slots), each fitted on its own.
  * @param {string[]} values @param {(Hidden | undefined)[]} hidden @param {readonly string[]} valid @param {string} fallback @param {boolean} restore
  * @returns {[string[], (Hidden | undefined)[]]}

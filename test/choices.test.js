@@ -144,3 +144,14 @@ test('calculator and ranges stat: stored, hidden under melee, back under rifle; 
   [id, h] = fitPick(id, h, rifle.positive, rifle.positive[0], true);
   assert.equal(id, stat);
 });
+
+test('an untouched pick follows the default or the first valid option and stashes nothing', async () => {
+  const { fitUntouched } = await import('../src/choices.js');
+  assert.deepEqual(fitUntouched('', undefined, ['damage', 'critChance'], '', false, false), ['damage', undefined]);
+  assert.deepEqual(fitUntouched('damage', undefined, ['ammoMax', 'damage'], 'ammoMax', false, false), ['ammoMax', undefined]);
+  assert.deepEqual(fitUntouched('ammoMax', undefined, ['damage', 'critChance'], 'ammoMax', false, false), ['damage', undefined]);
+  // touched: behaves like fitPick (stashed and restored)
+  const [v, h] = fitUntouched('ammoMax', undefined, ['damage'], 'ammoMax', true, false);
+  assert.deepEqual([v, h], ['damage', { value: 'ammoMax', auto: 'damage' }]);
+  assert.deepEqual(fitUntouched('damage', h, ['ammoMax', 'damage'], 'ammoMax', true, true), ['ammoMax', undefined]);
+});

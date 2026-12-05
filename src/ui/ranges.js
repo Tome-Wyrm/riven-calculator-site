@@ -10,7 +10,7 @@ import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
-import { fitPick } from '../choices.js';
+import { fitUntouched } from '../choices.js';
 import { decodeRanges, encodeRanges } from '../url-v1.js';
 import { partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { factionPercentLine, parseShown, quirkLines } from '../ui-math.js';
@@ -61,6 +61,9 @@ function rangeCell(stat, cls, shape, sign) {
 /** Stats the class can't roll, kept aside (src/choices.js), and the weapon and class the stats were last fitted to. */
 const hidden = /** @type {{statId?: import('../choices.js').Hidden, spStat?: import('../choices.js').Hidden}} */ ({});
 let fitKey = '';
+/** The defaults, and whether the viewer has picked either stat. An untouched stat follows the class and is not written to the link. */
+const DEFAULT_STAT = { statId: 'critChance', spStat: 'ammoMax' };
+const touched = { statId: false, spStat: false };
 
 function controls() {
   const set = (/** @type {Partial<typeof state>} */ patch) => { Object.assign(state, patch); render(); };
@@ -70,8 +73,8 @@ function controls() {
   fitKey = key;
   const spOpts = statOptions(ORDINARY, state.cls, ipsOf(state.weapon));
   const statOpts = statOptions([...ORDINARY, ...SPLICED], state.cls, ipsOf(state.weapon));
-  [state.spStat, hidden.spStat] = fitPick(state.spStat, hidden.spStat, spOpts.map(o => o[0]), spOpts[0][0], restore);
-  [state.statId, hidden.statId] = fitPick(state.statId, hidden.statId, statOpts.map(o => o[0]), statOpts[0][0], restore);
+  [state.spStat, hidden.spStat] = fitUntouched(state.spStat, hidden.spStat, spOpts.map(o => o[0]), DEFAULT_STAT.spStat, touched.spStat, restore);
+  [state.statId, hidden.statId] = fitUntouched(state.statId, hidden.statId, statOpts.map(o => o[0]), DEFAULT_STAT.statId, touched.statId, restore);
   const items = [
     segmented('View', ['table', 'compare', 'splice'], state.view, v => set({ view: /** @type {any} */ (v) }),
       v => ({ table: 'All stats', compare: 'Compare shapes', splice: 'Splice lookup' }[v] ?? v)),
@@ -83,7 +86,7 @@ function controls() {
   if (state.view === 'splice') {
     const opts = spOpts;
     items.push(segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })));
-    items.push(select('Stat', opts, state.spStat, v => set({ spStat: v })));
+    items.push(select('Stat', opts, state.spStat, v => { touched.spStat = true; set({ spStat: v }); }));
     const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', value: state.spValue, placeholder: 'e.g. -58.5', inputmode: 'decimal', 'aria-label': 'Value shown' }));
     input.addEventListener('change', () => set({ spValue: input.value }));
     items.push(el('label', { class: 'field' }, [el('span', {}, ['Value shown']), input]));
@@ -91,7 +94,7 @@ function controls() {
     items.push(segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })));
   } else {
     const opts = statOpts;
-    items.push(select('Stat', opts, state.statId, v => set({ statId: v })));
+    items.push(select('Stat', opts, state.statId, v => { touched.statId = true; set({ statId: v }); }));
   }
   items.push(select('Rank', ranks, String(state.rank), v => set({ rank: Number(v) })));
   return el('div', { class: 'controls' }, items);
@@ -234,12 +237,14 @@ function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   const body = state.view === 'table' ? tableView() : state.view === 'splice' ? spliceView() : compareView();
   root.replaceChildren(controls(), ...[overrideLine(bind)].filter(x => x !== null), body, copyLinkButton('r'));
-  saveFields('r', encodeRanges(state));
+  saveFields('r', encodeRanges({ ...state, ...(touched.statId ? {} : { statId: DEFAULT_STAT.statId }), ...(touched.spStat ? {} : { spStat: DEFAULT_STAT.spStat }) }));
 }
 
 /** Applies the section's fields from the decoded URL. */
 function restore() {
   Object.assign(state, decodeRanges(loadFields('r'), state));
+  touched.statId = state.statId !== DEFAULT_STAT.statId;
+  touched.spStat = state.spStat !== DEFAULT_STAT.spStat;
 }
 
 /** @param {HTMLElement} container */

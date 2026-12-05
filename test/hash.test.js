@@ -163,3 +163,16 @@ test('a copied link opens the same state on load, with a mounted section startin
   assert.equal(sync.load('p').want, 'critChance');
   assert.ok(!/(^|&)s=/.test(sync.current()));
 });
+
+test('a fresh visit writes no section data, so no section opens on reload', async () => {
+  const { encodeCalc, encodeRanges } = await import('../src/url-v1.js');
+  const { initialOpen } = await import('../src/ui/sections.js');
+  // What the calculator and the ranges section publish before the viewer touches anything, on any class:
+  // the stat selects hold whatever the class fits, but untouched ones are written as the defaults.
+  const { sync, bar } = page('');
+  const bare = ({ weapon, cls, ...rest }) => rest;       // (a section on the store never publishes weapon or class)
+  sync.save('g', bare(encodeCalc({ weapon: '', cls: 'melee', statId: '', op: 'gte', target: null, rank: 8, shape: '++' })));
+  sync.save('r', bare(encodeRanges({ view: 'table', weapon: '', cls: 'melee', shape: '++-', rank: 8, statId: 'critChance', spStat: 'ammoMax', spValue: '' })));
+  assert.equal(bar.hash, 'ver=2');
+  assert.deepEqual(initialOpen({}, decodeHash(bar.hash)).open, []);
+});

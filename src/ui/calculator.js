@@ -8,7 +8,7 @@ import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
-import { fitPick } from '../choices.js';
+import { fitUntouched } from '../choices.js';
 import { decodeCalc, encodeCalc } from '../url-v1.js';
 import { parentText } from '../splice.js';
 import { rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText } from '../ui-math.js';
@@ -76,12 +76,14 @@ function summary(res, stat) {
 /** A stat the class can't roll is hidden, not deleted: it comes back with a fitting class (src/choices.js). */
 let hiddenStat = /** @type {import('../choices.js').Hidden | undefined} */ (undefined);
 let fitKey = '';
+/** Whether the viewer has picked the stat. Until then it follows the class (the first stat) and is not written to the link. */
+let statTouched = false;
 
 function controls() {
   const set = (/** @type {Partial<typeof state>} */ patch) => { Object.assign(state, patch); render(); };
   const stats = statOptions([...ORDINARY, ...SPLICED], state.cls, ipsOf(state.weapon), false);
   const key = `${state.cls}|${state.weapon}`;
-  [state.statId, hiddenStat] = fitPick(state.statId, hiddenStat, stats.map(s => s[0]), stats[0][0], fitKey !== '' && key !== fitKey);
+  [state.statId, hiddenStat] = fitUntouched(state.statId, hiddenStat, stats.map(s => s[0]), '', statTouched, fitKey !== '' && key !== fitKey);
   fitKey = key;
   const stat = STAT_BY_ID[state.statId];
 
@@ -120,7 +122,7 @@ function controls() {
     segmented('Weapon class', CLASSES, state.cls, v => bind.pick('', /** @type {WeaponClass} */ (v)),
       v => CLASS_LABEL[/** @type {WeaponClass} */ (v)]),
     onlyHereToggle(bind),
-    select('Stat', stats, state.statId, v => set({ statId: v })),
+    select('Stat', stats, state.statId, v => { statTouched = true; set({ statId: v }); }),
     segmented('Comparison', ['gte', 'lte', 'near'], state.op, v => set({ op: /** @type {Goal['op']} */ (v) }),
       v => OP_LABEL[/** @type {Goal['op']} */ (v)]),
     el('label', { class: 'field target' }, [input, el('span', {}, [UNIT_SUFFIX[stat.unit]])]),
@@ -219,7 +221,7 @@ let resultsBox;
 
 function renderResults() {
   resultsBox.replaceChildren(results());
-  saveFields('g', encodeCalc(state));
+  saveFields('g', encodeCalc(statTouched ? state : { ...state, statId: '' }));
 }
 
 function render() {
@@ -232,6 +234,7 @@ function render() {
 /** Applies the section's fields from the decoded URL. */
 function restore() {
   Object.assign(state, decodeCalc(loadFields('g'), state));
+  statTouched = state.statId !== '';
 }
 
 /** @param {HTMLElement} container */
