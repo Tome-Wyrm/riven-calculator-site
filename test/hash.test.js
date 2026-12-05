@@ -90,3 +90,33 @@ test('the calculator state survives v1 -> v2 and back to a section state', () =>
   assert.ok(!/g\.(weapon|cls)/.test(sync.current()));
   assert.ok(sync.current().startsWith('ver=2&w=Lex'));
 });
+
+test('the damage model fields round trip under v2, with the weapon shared', async () => {
+  const { defaultModel } = await import('../src/model-input.js');
+  const { encodeModel, decodeModel } = await import('../src/url-v1.js');
+  const m = { ...defaultModel(), level: 200, steelPath: true, shape: '++-', scenario: 'weak', primed: true, perks: [1, 2], perksOf: '?' };
+  const { sync, store } = page('');
+  store.setGlobal('Soma', 'rifle');
+  sync.save('a', encodeModel(m));
+  const link = sync.current();
+  assert.ok(link.startsWith('ver=2&w=Soma&a.'), link);
+  assert.ok(!/a\.(weapon|cls)/.test(link));
+  const back = decodeHash(link);
+  assert.deepEqual(back.global, { weapon: 'Soma', cls: 'rifle' });
+  assert.deepEqual(decodeModel(back.sections.a, defaultModel()), decodeModel(Object.fromEntries(Object.entries(encodeModel(m)).map(([k, v]) => [k, String(v)])), defaultModel()));
+  assert.equal(decodeModel(back.sections.a, defaultModel()).level, 200);
+});
+
+test('a v1 Recommended rolls link keeps its weapon and model settings', () => {
+  const { sync, store, decoded } = page('#a.weapon=Soma&a.lvl=200&a.sp=1');
+  assert.equal(decoded.target, 'a');
+  assert.deepEqual(store.getGlobal(), { weapon: 'Soma', cls: 'rifle' });
+  assert.equal(sync.load('a').lvl, '200');
+  assert.ok(!/a\.weapon/.test(sync.current()));
+});
+
+test('the Recommended rolls section can hold its own weapon', () => {
+  const { sync, store } = page('#ver=2&w=Soma&a.weapon=Lex');
+  assert.equal(store.effective('a').weapon, 'Lex');
+  assert.equal(sync.current(), 'ver=2&w=Soma&a.weapon=Lex');
+});

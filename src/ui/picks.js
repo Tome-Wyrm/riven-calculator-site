@@ -10,15 +10,21 @@ import { PICKS_SOURCE, PICKS_UPDATED } from '../data/picks.js';
 import { BROZIME_PICKS_SOURCE, BROZIME_PICKS_UPDATED } from '../data/brozime-picks.js';
 import { pools } from '../cycle.js';
 import { picksFor, pickFamily, brozimePick, plannable, forWeapon, topRoll, toTarget, noteText } from '../picks.js';
-import { el, statName, weaponPicker, copyLinkButton, ipsOf, recipeText } from './dom.js';
-import { loadState, saveState } from './hash.js';
+import { el, statName, weaponPicker, copyLinkButton, ipsOf, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { loadFields, saveFields } from './hash.js';
+import { store } from './store.js';
+import { sectionBinding } from './binding.js';
+import { openSection } from './sections.js';
 import { loadTargetIntoPlanner } from './planner.js';
 import { modelBlock, modelState, restoreModel } from './model.js';
-import { decodePicks, encodePicks } from '../url-v1.js';
+import { decodeModel, encodeModel } from '../url-v1.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 /** @typedef {import('../picks.js').Pick} Pick */
 /** @typedef {import('../picks.js').PickRow} PickRow */
+
+// The weapon comes from the store (shared, or this section's own with "Only here"); state keeps a copy.
+const bind = sectionBinding(store, 'a');
 
 const state = {
   weapon: '',
@@ -41,10 +47,10 @@ function current() {
   return { rows: brozime ? [...sheet, brozime.row] : sheet, sheet, brozime, pool: { positive, negative } };
 }
 
-/** Sets the weapon and starts each row on its top roll. @param {string} weapon */
-function setWeapon(weapon) {
+/** Sets the weapon and starts each row on its top roll. @param {string} weapon @param {WeaponClass} [cls] the class when there is no weapon */
+function setWeapon(weapon, cls = classOf(weapon)) {
   state.weapon = weapon;
-  state.cls = classOf(weapon);
+  state.cls = cls;
   const { rows, pool } = current();
   state.chosen = rows.map(row => {
     const top = topRoll(row, pool, state.cls, weapon);
@@ -145,7 +151,15 @@ function brozimeCard(b, r, pool) {
   ]]);
 }
 
+/** Follows the store: a new weapon starts its rows over. */
+function sync() {
+  const { weapon, cls } = bind.effective();
+  if (weapon !== state.weapon) setWeapon(weapon, cls);
+  state.cls = weapon ? classOf(weapon) : cls;
+}
+
 function render() {
+  sync();
   const { rows, sheet, brozime, pool } = current();
   const family = state.weapon ? pickFamily(state.weapon) : undefined;
   const body = !state.weapon ? [el('p', { class: 'note' }, ['Pick a weapon to see the rolls the community and Brozime recommend for its riven.'])]
@@ -162,28 +176,32 @@ function render() {
   const credit = el('p', { class: 'note' }, ['Numbered rolls from the ',
     el('a', { href: PICKS_SOURCE, target: '_blank', rel: 'noopener' }, ['Rolls & Resources sheet']),
     ` by Megrim, Valkyrial and Lia (based on the original by 44Bananas), copied ${PICKS_UPDATED}.`]);
+  const warning = el('p', { class: 'note warn picks-warning' }, [
+    'This section is unfinished. Its numbers may be wrong and their accuracy is not guaranteed: use it at your own risk.']);
   root.replaceChildren(
-    el('div', { class: 'controls' }, [weaponPicker(WEAPONS, state.weapon, weapon => { setWeapon(weapon); render(); })]),
+    warning,
+    el('div', { class: 'controls' }, [weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)), onlyHereToggle(bind)]),
+    ...[overrideLine(bind)].filter(x => x !== null),
     ...body, credit, ...(state.weapon ? modelBlock(state.weapon, state.cls, render) : []), copyLinkButton('a'));
-  saveState('a', encodePicks({ weapon: state.weapon, cls: state.cls, model: modelState }));
+  saveFields('a', state.weapon ? encodeModel(modelState) : {});
 }
 
 /** @param {HTMLElement} container */
 export function mountPicks(container) {
   root = container;
-  const decoded = decodePicks(loadState('a'), { weapon: state.weapon, cls: state.cls, model: modelState });
-  if (decoded.weapon !== state.weapon) setWeapon(decoded.weapon);
-  restoreModel(decoded.model);
+  restoreModel(decodeModel(loadFields('a'), modelState));
   render();
+  store.subscribe(render);
 }
 
-/** Shows a weapon's recommended rolls: opens the section and scrolls to it. @param {string} weapon */
+/**
+ * Shows a weapon's recommended rolls: the section takes that weapon (its own only if it differs from the
+ * shared one), then opens like any section. @param {string} weapon
+ */
 export function showPicks(weapon) {
-  setWeapon(weapon);
-  render();
-  const details = /** @type {HTMLDetailsElement | null} */ (root.closest('details'));
-  if (details) details.open = true;
-  root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (weapon === store.getGlobal().weapon) store.setOverride('a', null);
+  else store.setOverride('a', { weapon, cls: classOf(weapon) });
+  openSection('a');
 }
 
 /** A "Recommended rolls for X" link, for a weapon that has some. @param {string} weapon @returns {HTMLElement[]} */

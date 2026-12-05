@@ -10,6 +10,7 @@ import { mountOcr } from './ui/ocr.js';
 import { mountPlanner } from './ui/planner.js';
 import { mountPicks } from './ui/picks.js';
 import { initHash } from './ui/hash.js';
+import { setupSections } from './ui/sections.js';
 import { mountSharedWeapon } from './ui/shared-weapon.js';
 
 const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -28,24 +29,4 @@ mountImporter(byId('import-body'));
 mountOcr(byId('ocr-body'));
 byId('weapons-updated').textContent = WEAPONS_UPDATED;
 
-// Collapsible sections: remember which are closed (a per-viewer convenience, so failures are fine).
-// A shared link to one section opens that section and scrolls to it.
-// Recommended rolls isn't here: it's gated (src/ui/gate.js) and starts closed on every load.
-const SECTIONS = { r: 'ranges', g: 'calculator', p: 'planner', v: 'grader' };
-const CLOSED_KEY = 'closedSections';
-/** @type {string[]} */
-let closed = [];
-try { closed = JSON.parse(localStorage.getItem(CLOSED_KEY) || '[]'); } catch { /* storage unavailable */ }
-
-const target = linked.target ? SECTIONS[/** @type {keyof typeof SECTIONS} */ (linked.target)] : undefined;
-
-for (const id of Object.values(SECTIONS)) {
-  const details = /** @type {HTMLDetailsElement} */ (byId(id));
-  details.open = id === target || !closed.includes(id);
-  details.addEventListener('toggle', () => {
-    closed = Object.values(SECTIONS).filter(s => !(/** @type {HTMLDetailsElement} */ (byId(s))).open);
-    try { localStorage.setItem(CLOSED_KEY, JSON.stringify(closed)); } catch { /* storage unavailable */ }
-  });
-}
-if (target) byId(target).scrollIntoView();
-gateSection(/** @type {HTMLDetailsElement} */ (byId('advisor')));
+setupSections(linked.target);
