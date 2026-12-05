@@ -47,37 +47,7 @@ main,
   padding: 0 var(--gap);
 }
 
-.site-header { padding-top: 24px; padding-right: calc(var(--gap) + 190px); }
-
-/* Pinned to the viewport's top right, outside the main column like .share-card */
-.donate {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 100;
-  padding: 8px 14px;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--bg);
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
-}
-.donate:hover { filter: brightness(1.1); }
-/* Wide enough that the button sits clear of the column: no room needs reserving */
-.donate-dollar { display: none; }
-@media (min-width: 1520px) { .site-header { padding-right: var(--gap); } }
-/* Narrower: shrink to "☕ $", then to just the cup */
-@media (max-width: 1459px) {
-  .site-header { padding-right: calc(var(--gap) + 80px); }
-  .donate { padding: 6px 10px; font-size: 1.2rem; }
-  .donate-label { display: none; }
-  .donate-dollar { display: inline; }
-}
-@media (max-width: 699px) {
-  .site-header { padding-right: calc(var(--gap) + 48px); }
-  .donate-dollar { display: none; }
-}
+.site-header { padding-top: 24px; }
 .site-header h1 { margin: 0; color: var(--accent); }
 .tagline { margin: 4px 0 0; color: var(--muted); }
 
@@ -107,6 +77,7 @@ main {
 .panel > summary::-webkit-details-marker { display: none; }
 .panel > summary::before {
   content: '▸';
+  content: '▸' / '';          /* (a browser that knows alt text reads nothing for the arrow) */
   color: var(--accent);
   transition: transform 0.15s;
 }
@@ -191,8 +162,6 @@ table.ranges {
 .ranges td.na { color: var(--muted); text-align: center; }
 .ranges .sub { display: block; font-size: 0.8rem; opacity: 0.8; }
 
-.field.weapon input { width: 12em; }
-
 /* Goal calculator */
 .field.weapon input,
 .field.target input {
@@ -204,6 +173,7 @@ table.ranges {
   border-radius: var(--radius);
   padding: 5px 8px;
 }
+.field.weapon input { width: 12em; }   /* after the shared rule, which would make it 7em */
 
 .summary { margin: 0 0 8px; font-weight: 600; }
 .note { margin: 0 0 8px; color: var(--muted); font-size: 0.85rem; }
@@ -407,9 +377,32 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 .own-drop { padding: 0 6px; }
 
 /* The shared weapon picker above the sections, and a section's "Only here" controls */
-.shared-weapon { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px var(--gap) 0; }
-.shared-weapon .controls { margin-bottom: 12px; }
-.shared-hint { margin: 0; }
+/* The nav block: section links, Ko-fi, and the shared weapon row. Sticky at every width. */
+.site-nav {
+  --nav-h: 6.5rem;
+  position: sticky; top: 0; z-index: 30; margin-top: 12px;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+.nav-row { max-width: 1100px; margin: 0 auto; padding: 4px var(--gap); display: flex; align-items: center; gap: 8px; }
+.nav-strip { display: flex; flex: 1; min-width: 0; gap: 2px; overflow-x: auto; scrollbar-width: thin; }
+.nav-strip a {
+  flex: none; padding: 6px 10px; color: var(--muted); text-decoration: none; font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+.nav-strip a:hover { color: var(--accent); }
+.nav-strip a:focus-visible, .donate:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.donate {
+  flex: none; padding: 4px 10px; border: 1px solid var(--accent); border-radius: var(--radius);
+  color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap;
+}
+.donate:hover { background: var(--surface); }
+@media (max-width: 699px) { .donate-label { display: none; } .donate { font-size: 1.1rem; padding: 2px 8px; } }
+.nav-weapon { padding-top: 0; }
+.shared-weapon { flex: 1; min-width: 0; }
+.shared-weapon .controls { margin: 0; gap: 8px; flex-wrap: nowrap; }
+.nav-weapon .field.weapon { flex: 1 1 8em; width: auto; min-width: 0; }
+.nav-weapon .field.weapon input { width: 100%; min-width: 0; flex: 1; }
+.nav-weapon .field.weapon span, .nav-weapon .field > span { white-space: nowrap; }
 .only-here-wrap { display: inline-flex; align-items: center; gap: 4px; }
 .field.only-here { cursor: pointer; }
 

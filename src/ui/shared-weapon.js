@@ -4,7 +4,7 @@
 
 import { CLASSES } from '../data/stats.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, segmented, weaponPicker } from './dom.js';
+import { CLASS_LABEL, el, helpTip, select, weaponPicker } from './dom.js';
 import { store } from './store.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -15,9 +15,8 @@ export function mountSharedWeapon(container) {
     const { weapon, cls } = store.getGlobal();
     container.replaceChildren(el('div', { class: 'controls' }, [
       weaponPicker(WEAPONS, weapon, (name, c) => store.setGlobal(name, c)),
-      segmented('Weapon class', CLASSES, cls, v => store.setGlobal('', /** @type {WeaponClass} */ (v)),
-        v => CLASS_LABEL[/** @type {WeaponClass} */ (v)]),
-      el('span', { class: 'note shared-hint' }, ['Every section uses this weapon unless it is set to "Only here".']),
+      select('Class', CLASSES.map(c => [c, CLASS_LABEL[c]]), cls, v => store.setGlobal('', /** @type {WeaponClass} */ (v))),
+      helpTip('shared-weapon', 'the shared weapon', 'Every section uses this weapon unless it is set to "Only here".'),
     ]));
   };
   render();

@@ -13,12 +13,25 @@
   <header class="site-header">
     <h1>Riven Calculator</h1>
     <p class="tagline">Stat ranges by weapon class and shape, and the odds of hitting a target roll.</p>
-    <a class="donate" href="https://ko-fi.com/tomewyrm420666769" target="_blank" rel="noopener" aria-label="Support on Ko-fi">☕<span class="donate-dollar"> $</span><span class="donate-label"> Support on Ko-fi</span></a>
   </header>
 
-  <main>
-    <section id="shared-weapon" class="shared-weapon" aria-label="Shared weapon"></section>
+  <nav class="site-nav" aria-label="Sections">
+    <div class="nav-row nav-links">
+      <div class="nav-strip">
+        <a href="#ranges" data-section="r">Ranges</a>
+        <a href="#calculator" data-section="g">Goal</a>
+        <a href="#advisor" data-section="a">Recommended</a>
+        <a href="#planner" data-section="p">Planner</a>
+        <a href="#grader" data-section="v">Grader</a>
+      </div>
+      <a class="donate" href="https://ko-fi.com/tomewyrm420666769" target="_blank" rel="noopener" aria-label="Support on Ko-fi">☕<span class="donate-label"> Support on Ko-fi</span></a>
+    </div>
+    <div class="nav-row nav-weapon">
+      <section id="shared-weapon" class="shared-weapon" aria-label="Shared weapon"></section>
+    </div>
+  </nav>
 
+  <main>
     <details id="ranges" class="panel">
       <summary><h2 id="ranges-title">Stat ranges</h2></summary>
       <div id="ranges-body"></div>
@@ -30,7 +43,7 @@
     </details>
 
     <details id="advisor" class="panel">
-      <summary><h2 id="advisor-title">🚧 Recommended rolls 🚧</h2></summary>
+      <summary><h2 id="advisor-title"><span aria-hidden="true">🚧</span> Recommended rolls <span aria-hidden="true">🚧</span></h2></summary>
       <div id="advisor-body"></div>
     </details>
 
