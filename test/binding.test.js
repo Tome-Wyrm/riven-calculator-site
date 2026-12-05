@@ -60,3 +60,34 @@ test('the shared weapon is named, or its class when there is no weapon', () => {
   assert.equal(weaponLabel({ weapon: 'Soma', cls: 'rifle' }, labels), 'Soma');
   assert.equal(weaponLabel({ weapon: '', cls: 'melee' }, labels), 'Melee (class only)');
 });
+
+test('a carried weapon becomes an override only when it differs from the shared weapon', () => {
+  const s = createStore(); const b = sectionBinding(s, 'p');
+  s.setGlobal('Soma', 'rifle');
+  b.carry('Soma', 'rifle');
+  assert.equal(b.overridden(), false);
+  b.carry('Lex', 'pistol');
+  assert.deepEqual(b.effective(), { weapon: 'Lex', cls: 'pistol' });
+  assert.deepEqual(s.getGlobal(), { weapon: 'Soma', cls: 'rifle' });
+  b.carry('Soma', 'rifle');                           // back to the shared weapon: the override goes away
+  assert.equal(b.overridden(), false);
+});
+
+test('a carried riven with no weapon never keeps the old weapon (hazard 2)', () => {
+  const s = createStore(); const b = sectionBinding(s, 'p');
+  s.setGlobal('Soma', 'rifle');
+  b.carry('', 'rifle');                               // same class, no weapon: class only, for this section
+  assert.deepEqual(b.effective(), { weapon: '', cls: 'rifle' });
+  s.setGlobal('', 'rifle');
+  b.carry('', 'rifle');                               // matches the shared class-only state: follow
+  assert.equal(b.overridden(), false);
+});
+
+test('carrying changes neither the shared weapon nor other sections', () => {
+  const s = createStore();
+  s.setGlobal('Soma', 'rifle');
+  sectionBinding(s, 'v').carry('Akaten', 'melee');
+  assert.deepEqual(s.getGlobal(), { weapon: 'Soma', cls: 'rifle' });
+  assert.equal(s.effective('p').weapon, 'Soma');
+  assert.equal(s.effective('v').weapon, 'Akaten');
+});

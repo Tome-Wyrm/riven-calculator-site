@@ -8,8 +8,10 @@ import { SHAPE_ORDER, format, range } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
-import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
-import { loadState, saveState } from './hash.js';
+import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
+import { loadFields, saveFields } from './hash.js';
+import { store } from './store.js';
+import { sectionBinding } from './binding.js';
 import { fitPlanner, emptyPlannerStash } from '../choices.js';
 import { decodePlanner, encodePlanner } from '../url-v1.js';
 import { cheapestFirst, magnitude, meetsGoal, rollText, slotStats, valueGoalsOf } from '../ui-math.js';
@@ -27,6 +29,9 @@ const OP_TIP = { lte: 'at most', eq: 'exactly', gte: 'at least' };
 /** ≤ / = / ≥ buttons, with "at most" / "exactly" / "at least" on hover. @param {string} label @param {Op} op @param {(op: Op) => void} onChange */
 const opPicker = (label, op, onChange) => segmented(label, OPS, op, v => onChange(/** @type {Op} */ (v)),
   v => OP_TEXT[/** @type {Op} */ (v)], v => OP_TIP[/** @type {Op} */ (v)]);
+// The weapon and class come from the store (shared, or this section's own with "Only here"); state keeps a copy for rendering.
+const bind = sectionBinding(store, 'p');
+
 const state = {
   weapon: '',
   cls: /** @type {WeaponClass} */ ('rifle'),
@@ -218,11 +223,13 @@ function controls() {
 
   const rows = [
     el('div', { class: 'controls' }, [
-      weaponPicker(WEAPONS, state.weapon, (weapon, cls) => set({ weapon, cls })),
-      segmented('Weapon class', CLASSES, state.cls, v => set({ cls: /** @type {WeaponClass} */ (v), weapon: '' }),
+      weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)),
+      segmented('Weapon class', CLASSES, state.cls, v => bind.pick('', /** @type {WeaponClass} */ (v)),
         v => CLASS_LABEL[/** @type {WeaponClass} */ (v)]),
+      onlyHereToggle(bind),
       ...picksLink(state.weapon),
     ]),
+    ...[overrideLine(bind)].filter(x => x !== null),
     el('div', { class: 'controls' }, [
       select('Spliced', splicedOptions, state.spliced, v => set({ spliced: v })),
       ...(state.spliced ? [
@@ -600,17 +607,18 @@ let resultsBox;
 
 function renderResults() {
   resultsBox.replaceChildren(results());
-  saveState('p', encodePlanner(state));
+  saveFields('p', encodePlanner(state));
 }
 
 function render() {
+  ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   resultsBox = el('div', { 'aria-live': 'polite' });
   root.replaceChildren(controls(), resultsBox, copyLinkButton('p'));
   renderResults();
 }
 
 function restore() {
-  Object.assign(state, decodePlanner(loadState('p'), state));
+  Object.assign(state, decodePlanner(loadFields('p'), state));
 }
 
 /** @param {HTMLElement} container */
@@ -618,6 +626,7 @@ export function mountPlanner(container) {
   root = container;
   restore();
   render();
+  store.subscribe(render);
 }
 
 /** Opens the planner and scrolls to it. */
@@ -630,14 +639,13 @@ function reveal() {
 /**
  * Sets the target (from the recommended rolls): the weapon, positives, spliced stat and negative,
  * with no value goals and the cheapest shape. The riven you have is kept if it's the same weapon.
+ * The weapon becomes the planner's own only if it differs from the shared one.
  * @param {{weapon: string, cls: WeaponClass, positives: string[], spliced: string | null, negative: string | null}} target
  */
 export function loadTargetIntoPlanner(target) {
-  if (target.weapon !== state.weapon) state.from = 'fresh';
+  if (target.weapon !== bind.effective().weapon) state.from = 'fresh';
   stash = emptyPlannerStash();       // a loaded target replaces whatever was set aside
   Object.assign(state, {
-    weapon: target.weapon,
-    cls: target.cls,
     want: [...target.positives, NONE, NONE, NONE].slice(0, 3),
     alts: [[], [], []],
     mins: ['', '', ''],
@@ -650,17 +658,18 @@ export function loadTargetIntoPlanner(target) {
     negMin: '',
     shape: 'any',
   });
+  bind.carry(target.weapon, target.cls);
   render();
   reveal();
 }
 
 /**
  * Starts the plan from a riven the user has (from the grader): its weapon and stats. The target
- * itself is kept.
+ * itself is kept. The riven's weapon (or, with none, its class) becomes the planner's own unless it is
+ * the shared one; a riven with no weapon never keeps the planner's old weapon.
  * @param {{weapon: string, cls: WeaponClass, positives: string[], values?: string[], negative: string | null, negValue?: string, shape: Shape, locked?: string[]}} riven
  */
 export function loadIntoPlanner(riven) {
-  if (riven.weapon || riven.cls !== state.cls) { state.weapon = riven.weapon; state.cls = riven.cls; }
   stash = { ...stash, myPos: [], myNeg: undefined, myLocks: [] };   // the loaded riven replaces the one set aside
   Object.assign(state, {
     from: 'mine',
@@ -670,6 +679,7 @@ export function loadIntoPlanner(riven) {
     myNegVal: riven.negValue ?? '',
     myLocks: riven.locked ?? [],
   });
+  bind.carry(riven.weapon, riven.cls);
   render();
   reveal();
 }
