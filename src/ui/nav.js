@@ -32,10 +32,23 @@ function measure() {
   if (nav) document.documentElement.style.setProperty('--nav-h', `${nav.offsetHeight}px`);
 }
 
+/** Shows or hides a sideways-scrolling strip's edge cues (classes on its wrapper). @param {HTMLElement} strip */
+function updateCue(strip) {
+  const cue = overflowCue(strip.scrollLeft, strip.clientWidth, strip.scrollWidth);
+  strip.parentElement?.classList.toggle('cue-left', cue.left);
+  strip.parentElement?.classList.toggle('cue-right', cue.right);
+}
+
+/** Scrolls a strip sideways, by hand, until one item shows. (scrollIntoView would move the page too.) @param {HTMLElement} strip @param {HTMLElement} item */
+function showInStrip(strip, item) {
+  if (item.offsetLeft < strip.scrollLeft) strip.scrollLeft = item.offsetLeft - 8;
+  else if (item.offsetLeft + item.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = item.offsetLeft + item.offsetWidth - strip.clientWidth + 8;
+}
+
 /** Marks the link of the section in view and keeps it visible in the strip; shows the overflow cues. */
 function highlight() {
   const nav = /** @type {HTMLElement | null} */ (document.querySelector('.site-nav'));
-  const strip = /** @type {HTMLElement | null} */ (document.querySelector('.nav-strip'));
+  const strip = /** @type {HTMLElement | null} */ (document.querySelector('.nav-strip'));   // (also a .strip)
   if (!nav || !strip) return;
   const prefixes = /** @type {(keyof typeof SECTIONS)[]} */ (Object.keys(SECTIONS));
   const tops = prefixes.map(p => /** @type {HTMLElement} */ (document.getElementById(SECTIONS[p])).getBoundingClientRect().top);
@@ -44,14 +57,10 @@ function highlight() {
   for (const a of /** @type {HTMLElement[]} */ ([...strip.querySelectorAll('a[data-section]')])) {
     if (a.dataset.section === prefixes[at]) {
       a.setAttribute('aria-current', 'location');
-      // Follow it in the strip by hand (scrollIntoView would move the page too).
-      if (a.offsetLeft < strip.scrollLeft) strip.scrollLeft = a.offsetLeft - 8;
-      else if (a.offsetLeft + a.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = a.offsetLeft + a.offsetWidth - strip.clientWidth + 8;
+      showInStrip(strip, a);
     } else a.removeAttribute('aria-current');
   }
-  const cue = overflowCue(strip.scrollLeft, strip.clientWidth, strip.scrollWidth);
-  strip.parentElement?.classList.toggle('cue-left', cue.left);
-  strip.parentElement?.classList.toggle('cue-right', cue.right);
+  for (const s of /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.strip')])) updateCue(s);
 }
 
 /** Once, at load. */
@@ -67,7 +76,9 @@ export function setupNav() {
   window.addEventListener('resize', () => { measure(); later(); });
   window.addEventListener('scroll', later);
   document.addEventListener('toggle', later, true);   // a section opening or closing moves the others
-  document.querySelector('.nav-strip')?.addEventListener('scroll', later);
+  // Every sideways strip updates its cue as it scrolls. A focused item that sticks out is brought in
+  // horizontally by the browser's own focus scroll; the cue follows.
+  for (const s of document.querySelectorAll('.strip')) { s.addEventListener('scroll', later); s.addEventListener('focusin', later); }
   document.addEventListener('click', e => {
     const link = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest?.('[data-section]'));
     const prefix = link?.dataset.section;

@@ -52,8 +52,9 @@ main,
 .site-header h1 { margin: 0; color: var(--accent); }
 .tagline { margin: 4px 0 0; color: var(--muted); }
 .intro { margin: 12px 0 6px; }
-.shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
+.shortcuts { gap: 8px; padding: 3px 2px; margin: 0 0 4px; }   /* (room for the focus ring) */
 .shortcuts button {
+  flex: none; white-space: nowrap;
   font: inherit; font-size: 0.9rem; color: var(--accent); background: var(--surface); cursor: pointer;
   border: 1px solid var(--accent); border-radius: var(--radius); padding: 5px 12px;
 }
@@ -396,16 +397,17 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
   background: var(--bg); border-bottom: 1px solid var(--border);
 }
 .nav-row { max-width: 1100px; margin: 0 auto; padding: 4px var(--gap); display: flex; align-items: center; gap: 8px; }
-.nav-strip-wrap { position: relative; flex: 1; min-width: 0; }
-.nav-strip { position: relative; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; }
-/* Edge fades with an arrow while the strip scrolls sideways (no mask-image: a gradient on a pseudo-element) */
-.nav-strip-wrap::before, .nav-strip-wrap::after {
+.strip-wrap { position: relative; flex: 1; min-width: 0; }
+.strip { position: relative; display: flex; overflow-x: auto; scrollbar-width: thin; }
+.nav-strip { gap: 2px; }
+/* Edge fades with an arrow while a strip scrolls sideways (no mask-image: a gradient on a pseudo-element) */
+.strip-wrap::before, .strip-wrap::after {
   content: ''; position: absolute; top: 0; bottom: 0; width: 28px; z-index: 1; pointer-events: none; display: none;
   align-items: center; color: var(--accent); font-weight: 700;
 }
-.nav-strip-wrap::before { content: '‹'; left: 0; justify-content: flex-start; background: linear-gradient(to right, var(--bg) 40%, transparent); }
-.nav-strip-wrap::after { content: '›'; right: 0; justify-content: flex-end; background: linear-gradient(to left, var(--bg) 40%, transparent); }
-.nav-strip-wrap.cue-left::before, .nav-strip-wrap.cue-right::after { display: flex; }
+.strip-wrap::before { content: '‹'; left: 0; justify-content: flex-start; background: linear-gradient(to right, var(--bg) 40%, transparent); }
+.strip-wrap::after { content: '›'; right: 0; justify-content: flex-end; background: linear-gradient(to left, var(--bg) 40%, transparent); }
+.strip-wrap.cue-left::before, .strip-wrap.cue-right::after { display: flex; }
 .nav-strip a {
   flex: none; padding: 6px 10px; color: var(--muted); text-decoration: none; font-weight: 600;
   border-bottom: 2px solid transparent;
