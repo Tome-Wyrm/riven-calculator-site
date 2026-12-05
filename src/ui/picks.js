@@ -11,7 +11,7 @@ import { PICKS_SOURCE, PICKS_UPDATED } from '../data/picks.js';
 import { BROZIME_PICKS_SOURCE, BROZIME_PICKS_UPDATED } from '../data/brozime-picks.js';
 import { pools } from '../cycle.js';
 import { picksFor, pickFamily, brozimePick, plannable, forWeapon, topRoll, toTarget, noteText } from '../picks.js';
-import { el, blankState, statName, weaponPicker, copyLinkButton, ipsOf, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { el, blankState, rerender, statName, weaponPicker, copyLinkButton, ipsOf, recipeText, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
@@ -185,11 +185,11 @@ function render() {
   // The damage model is the costly part: build it only while the section is open (see mountPicks).
   const details = root.closest('details');
   modelFor = state.weapon && (!details || details.open) ? { weapon: state.weapon, cls: state.cls } : null;
-  root.replaceChildren(
+  rerender(root, () => [
     warning,
     el('div', { class: 'controls' }, [weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)), onlyHereToggle(bind)]),
     ...[overrideLine(bind)].filter(x => x !== null),
-    ...body, credit, ...(modelFor ? modelBlock(modelFor.weapon, modelFor.cls, render) : []), copyLinkButton('a'));
+    ...body, credit, ...(modelFor ? modelBlock(modelFor.weapon, modelFor.cls, render) : []), copyLinkButton('a')]);
   saveFields('a', state.weapon ? encodeModel(modelState) : {});
 }
 

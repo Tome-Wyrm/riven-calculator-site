@@ -170,7 +170,7 @@ export function helpTip(key, name, content) {
 export function setupHelp() {
   const opened = () => /** @type {HTMLDetailsElement[]} */ ([...document.querySelectorAll('details.help[open]')]);
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || e.defaultPrevented) return;   // (a stat search's Esc has already acted)
     for (const d of opened()) {
       d.open = false;
       /** @type {HTMLElement | null} */ (d.querySelector('summary'))?.focus();
