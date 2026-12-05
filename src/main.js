@@ -13,6 +13,7 @@ import { initHash, watchHash } from './ui/hash.js';
 import { setupSections } from './ui/sections.js';
 import { setupHelp } from './ui/dom.js';
 import { setupNav } from './ui/nav.js';
+import { setupTableScroll } from './ui/table-scroll.js';
 import { mountSharedWeapon } from './ui/shared-weapon.js';
 
 const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -39,4 +40,5 @@ byId('weapons-updated').textContent = WEAPONS_UPDATED;
 setupSections(linked);
 setupHelp();
 setupNav();
+setupTableScroll();
 watchHash();

@@ -151,6 +151,10 @@ html { scroll-padding-top: var(--nav-h); }
 
 /* Range table */
 .table-wrap { overflow-x: auto; }
+/* The proxy scrollbar for a wide table: pinned to the bottom of the window while the table is on screen */
+.scroll-proxy { position: sticky; bottom: 0; z-index: 5; overflow-x: auto; overflow-y: hidden; background: var(--surface); scrollbar-width: thin; }
+.scroll-proxy[hidden] { display: none; }
+.scroll-proxy > div { height: 1px; }
 
 table.ranges {
   width: 100%;
