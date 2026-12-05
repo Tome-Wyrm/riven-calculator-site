@@ -170,3 +170,91 @@ only if the hash had exactly one prefix. Phase 1 replaces this; see "Open and cl
 - Before step 1, Phase 0.3 moves the per-section codecs and the splice-inheritance math into pure, tested
   functions, and adds golden tests for `gradeRoll`, `fittingShapes`, `splicedRollWindow` and the Felarx Viral
   plan.
+
+## Phase 2 — Design (owner decisions, 2026-12-05)
+
+Already done before Phase 2: automatic example data was removed in 45d090f. The weapon box is a native
+datalist (dom.js), which stays.
+
+### Decisions
+
+- **Shared weapon picker: its own sticky row, at every width** (owner's choice). Row 1 holds the section
+  links and Ko-fi; row 2 holds Weapon (search box), class dropdown and a `?` with the old hint text. Both
+  rows stick together as one `<nav>` block. The 5-button class control stays inside each section.
+- **Stat selector: grouped `<select>` first, then a custom search box** (type to filter, groups, keyboard).
+- **Load example: the weapon applies to that section only**, always, through `bind.carry()`. A fresh visit
+  then shows "Only in this section · Use shared (…)", which the owner accepts. The button exists only while
+  the section is empty, so it never overwrites input.
+- **Copy: try ASD-STE100 Simplified Technical English** with the Warframe terms it needs (riven, Kuva,
+  splice, cycle, lock, shape). If the owner dislikes it, switch to plain longer wording. Drafts are below.
+- Taken with the recommended default: help is a `<details>` that floats on desktop and sits in the text flow
+  below 600px; nav labels are short (Ranges · Goal · Recommended · Planner · Grader); Impact, Puncture and
+  Slash go in Core; spliced faction stats go in Spliced.
+
+### Copy drafts (STE)
+
+- Tagline: "Find the stat ranges of a riven. Grade your riven. Find the Kuva cost of the riven that you
+  want."
+- Meta description: "Warframe riven tools: stat ranges, a goal calculator, recommended rolls, a Kuva build
+  planner and a riven grader."
+- Intro: "Select a weapon in the bar below. All tools use this weapon. Start here:"
+- Shortcuts, in this order: Grade a riven → v · Find the probability of a value → g · Plan the Kuva cost → p
+  · Find good rolls → a · Find stat ranges → r.
+- Blank states:
+  - Calculator: "Select a stat and type a target value. The calculator shows the shapes that can get this
+    value, the probability of each shape and the grade."
+  - Grader: "Drop or paste a screenshot above, or type the stats. The grader shows the roll of each stat on
+    the ±10% scale and a letter grade."
+  - Planner (not a warning any more): "Select the riven that you want. The planner finds the cheapest
+    sequence of cycles, locks and splices, and the probable Kuva cost."
+  - Ranges Splice lookup and Recommended rolls keep their sentences.
+- No-JS line (static, hidden by main.js): "This page needs a browser with JavaScript modules."
+
+### Design
+
+- **Nav markup** is static HTML after the header: `<nav class="site-nav" aria-label="Sections">`, links
+  `<a href="#ranges" data-section="r">` etc., `#shared-weapon` moves into the nav's second row (main.js mounts
+  on the same id), Ko-fi becomes a quiet outline link (accent text and border, no fill), icon only below
+  700px. Delete the fixed `.donate` rules and the header padding reserved for it (style.css ~50–80).
+- **Clicks** (new src/ui/nav.js): plain clicks call `preventDefault` — otherwise the hash changes and
+  `watchHash` (hash.js) reloads the page. Modified clicks still open a new tab. Then `openSection(prefix)`,
+  scroll with the bar height subtracted, focus the `<summary>` with `{preventScroll:true}`. Intro shortcuts
+  use the same handler via `data-section`. Never put bare `#fragment` links in help text.
+- **Scroll offset**: one `scrollToSection(details)` helper, smooth only without `prefers-reduced-motion`,
+  used by sections.js (both scroll calls). `--nav-h` is measured on load and resize;
+  `.panel{scroll-margin-top}` and `html{scroll-padding-top}` use it. No ResizeObserver.
+- **Active link**: rAF-throttled scroll/resize listener calling pure `activeSection(tops, navBottom,
+  atPageBottom)`; the active link gets `aria-current="location"` and a 2px underline. No
+  IntersectionObserver.
+- **Narrow screens**: the link strip scrolls sideways; pure `overflowCue(scrollLeft, clientWidth,
+  scrollWidth)` toggles edge fades with ‹ › (pseudo-element gradients, no `mask-image`). The strip's
+  `scrollLeft` follows the active link (no `scrollIntoView`).
+- **Keyboard**: plain links in Tab order, `:focus-visible` rings, no menu or tab roles.
+- **Help** `helpTip(key, name, content)` in dom.js: `<details class="help"><summary><span
+  aria-hidden="true">?</span><span class="visually-hidden">Help: name</span></summary><div
+  class="help-body">…</div></details>`. `setupHelp()`: Esc closes and refocuses, outside click closes, one
+  open at a time, open state kept per key across re-renders. Never inside a panel `<summary>` or inside a
+  `<label>`. First uses: the shared-weapon hint and the "Only here" toggle (title → `?`).
+- **Stat groups**: pure `statGroup`/`groupOptions` in src/stat-groups.js; `select()` gets an optional
+  `groupOf` and emits `<optgroup>`. Blank choices ("—", "Don't care", "None") come first, ungrouped.
+- **Search box** `statPicker` (WAI-ARIA editable combobox with list autocomplete): substring filter, optional
+  aliases (CC, CD, SC, MS, FR, IPS); ↓/Alt+↓ open, ↑↓ Home End move, Enter picks, Esc reverts, blur picks only
+  a single match else reverts, option clicks use mousedown+preventDefault. Pure key reducer in
+  src/ui/combo-model.js. Needs `rerender(root, build)` in dom.js, which restores focus by `data-key`. The
+  planner's "or" lists get real names ("Positive 1 alternative 1").
+- **Blank states** `blankState({lead, example?})` in dom.js, shown only while the section is empty.
+  Examples live in src/examples.js as field objects fed through the url-v1 decoders:
+  - Calculator: Tenet Agendus (melee), parryAngle ≥ 100 (`++-` best at 100%).
+  - Grader: Soma, damage +267.2, electricity +138.7, ammo maximum −31.7.
+  - Planner: Felarx, spliced Viral, positives Cold and Toxin, curse Critical Chance, any shape.
+  - Ranges Splice lookup: Felarx, `++-`, Ammo Maximum −58.5 (valid for shotgun only).
+  After loading, focus moves to the results summary.
+- **Also**: `content:'▸' / ''` on the summary marker, `aria-hidden` on the 🚧 in the Recommended heading,
+  fix `.field.weapon input` width being overridden (style.css ~194–200).
+
+### Commits
+
+C1 help control · C2 nav shell, Ko-fi, compact picker row · C3 nav clicks and scroll offset · C4 active link
+and overflow cue · C5 intro, tagline, shortcuts, no-JS line · C6 stat groups · C7 combobox logic · C8
+combobox DOM and `rerender`, calculator only · C9 combobox in ranges and grader · C10 combobox in planner ·
+C11 blank states · C12 Load example · C13 docs and docs/phase2-firefox-check.md.
