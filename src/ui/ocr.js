@@ -159,6 +159,14 @@ export function mountOcr(container) {
     const f = imageFrom(e.dataTransfer);
     if (f) showScreenshot(f);
   });
+  // A file dropped beside the zone would make the browser navigate to it (a file:/// security error
+  // from an http page). Swallow it, unless it lands on a file input, which takes drops itself.
+  for (const type of ['dragover', 'drop']) {
+    document.addEventListener(type, e => {
+      const t = /** @type {HTMLInputElement | null} */ (e.target);
+      if (e.dataTransfer?.types.includes('Files') && !(t && t.tagName === 'INPUT' && t.type === 'file')) e.preventDefault();
+    });
+  }
   // Paste anywhere on the page, unless the cursor is in a text box.
   document.addEventListener('paste', e => {
     const t = /** @type {HTMLElement | null} */ (e.target);
