@@ -170,6 +170,7 @@ function show() {
   $('status').replaceChildren(`${index + 1} / ${queue.length} · ${item.file}${item.source ? ` (${item.source})` : ''} · done in this mode ${reviewed}`,
     ...(edited === undefined ? [] : [' · ', el('span', { class: edited ? 'ok' : 'bad' }, [edited ? 'sender edited the draft' : "sender didn't edit the draft"])]),
     ...(prior ? [' · ', el('span', { class: 'done' }, [`this one: ${prior.verdict === 'ok' ? 'accepted' : prior.verdict === 'partial' ? `checked ${checkedParts(prior).join(', ')}` : prior.verdict === 'twoCards' ? 'two cards' : prior.verdict === 'splice' ? 'splice screen' : 'not usable'}`])] : []),
+    ...(item.kind ? [' · ', el('span', { class: item.kind === 'standard' ? 'ok' : 'bad' }, [`${item.kind}: ${item.why}`])] : []),
     ...(item.problems?.length ? [` · reader flagged: ${item.problems.join(', ')}`] : []));
 
   const weapon = el('input', { type: 'text', name: 'weapon', list: 'weapons', value: base(a.weapon) ?? '', placeholder: 'weapon (blank if not shown)' });
