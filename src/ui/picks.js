@@ -158,6 +158,9 @@ function sync() {
   state.cls = weapon ? classOf(weapon) : cls;
 }
 
+/** The weapon the model block was built for, or null while it is not built. @type {{weapon: string, cls: WeaponClass} | null} */
+let modelFor = null;
+
 function render() {
   sync();
   const { rows, sheet, brozime, pool } = current();
@@ -178,11 +181,14 @@ function render() {
     ` by Megrim, Valkyrial and Lia (based on the original by 44Bananas), copied ${PICKS_UPDATED}.`]);
   const warning = el('p', { class: 'note warn picks-warning' }, [
     'This section is unfinished. Its numbers may be wrong and their accuracy is not guaranteed: use it at your own risk.']);
+  // The damage model is the costly part: build it only while the section is open (see mountPicks).
+  const details = root.closest('details');
+  modelFor = state.weapon && (!details || details.open) ? { weapon: state.weapon, cls: state.cls } : null;
   root.replaceChildren(
     warning,
     el('div', { class: 'controls' }, [weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)), onlyHereToggle(bind)]),
     ...[overrideLine(bind)].filter(x => x !== null),
-    ...body, credit, ...(state.weapon ? modelBlock(state.weapon, state.cls, render) : []), copyLinkButton('a'));
+    ...body, credit, ...(modelFor ? modelBlock(modelFor.weapon, modelFor.cls, render) : []), copyLinkButton('a'));
   saveFields('a', state.weapon ? encodeModel(modelState) : {});
 }
 
@@ -192,6 +198,11 @@ export function mountPicks(container) {
   restoreModel(decodeModel(loadFields('a'), modelState));
   render();
   store.subscribe(render);
+  // Opening the section builds the model block if the weapon changed while it was closed.
+  root.closest('details')?.addEventListener('toggle', () => {
+    const details = /** @type {HTMLDetailsElement} */ (root.closest('details'));
+    if (details.open && !modelFor && state.weapon) render();
+  });
 }
 
 /**
