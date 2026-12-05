@@ -6,8 +6,10 @@
 import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, displayValue, rollScore, letterGrade } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText } from './dom.js';
-import { loadState, saveState } from './state.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { loadFields, saveFields } from './hash.js';
+import { store } from './store.js';
+import { sectionBinding } from './binding.js';
 import { fitPick } from '../choices.js';
 import { decodeRanges, encodeRanges } from '../url-v1.js';
 import { partnersOf, splicedValue, splicesOf } from '../splice.js';
@@ -17,6 +19,9 @@ import { factionPercentLine, parseShown, quirkLines } from '../ui-math.js';
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 /** @typedef {import('../data/stats.js').Shape} Shape */
 /** @typedef {import('../engine.js').Sign} Sign */
+
+// The weapon and class come from the store (shared, or this section's own with "Only here"); state keeps a copy for rendering.
+const bind = sectionBinding(store, 'r');
 
 const state = {
   view: /** @type {'table' | 'compare' | 'splice'} */ ('table'),
@@ -70,9 +75,10 @@ function controls() {
   const items = [
     segmented('View', ['table', 'compare', 'splice'], state.view, v => set({ view: /** @type {any} */ (v) }),
       v => ({ table: 'All stats', compare: 'Compare shapes', splice: 'Splice lookup' }[v] ?? v)),
-    weaponPicker(WEAPONS, state.weapon, (weapon, cls) => set({ weapon, cls })),
-    segmented('Weapon class', CLASSES, state.cls, v => set({ cls: /** @type {WeaponClass} */ (v), weapon: '' }),
+    weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)),
+    segmented('Weapon class', CLASSES, state.cls, v => bind.pick('', /** @type {WeaponClass} */ (v)),
       v => CLASS_LABEL[/** @type {WeaponClass} */ (v)]),
+    onlyHereToggle(bind),
   ];
   if (state.view === 'splice') {
     const opts = spOpts;
@@ -225,14 +231,15 @@ function spliceView() {
 let root;
 
 function render() {
+  ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   const body = state.view === 'table' ? tableView() : state.view === 'splice' ? spliceView() : compareView();
-  root.replaceChildren(controls(), body, copyLinkButton('r'));
-  saveState('r', encodeRanges(state));
+  root.replaceChildren(controls(), ...[overrideLine(bind)].filter(x => x !== null), body, copyLinkButton('r'));
+  saveFields('r', encodeRanges(state));
 }
 
-/** Applies state from the URL hash; a known weapon overrides the class. */
+/** Applies the section's fields from the decoded URL. */
 function restore() {
-  Object.assign(state, decodeRanges(loadState('r'), state));
+  Object.assign(state, decodeRanges(loadFields('r'), state));
 }
 
 /** @param {HTMLElement} container */
@@ -240,4 +247,5 @@ export function mountRanges(container) {
   root = container;
   restore();
   render();
+  store.subscribe(render);
 }

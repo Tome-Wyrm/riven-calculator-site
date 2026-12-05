@@ -9,7 +9,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
 import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
-import { loadState, saveState } from './state.js';
+import { loadState, saveState } from './hash.js';
 import { fitPlanner, emptyPlannerStash } from '../choices.js';
 import { decodePlanner, encodePlanner } from '../url-v1.js';
 import { cheapestFirst, magnitude, meetsGoal, rollText, slotStats, valueGoalsOf } from '../ui-math.js';

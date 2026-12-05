@@ -9,13 +9,16 @@ import { mountImporter } from './ui/importer.js';
 import { mountOcr } from './ui/ocr.js';
 import { mountPlanner } from './ui/planner.js';
 import { mountPicks } from './ui/picks.js';
-import { gateSection } from './ui/gate.js';
+import { initHash } from './ui/hash.js';
+import { mountSharedWeapon } from './ui/shared-weapon.js';
 
 const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
-// Read before mounting: each view writes its full state into the hash as it renders.
-const linked = new Set([...new URLSearchParams(location.hash.slice(1)).keys()].map(k => k.split('.')[0]));
+// Read the address once, before mounting: the sections start from what it held, and the bar is
+// rewritten in the v2 form (src/ui/hash.js is the only writer from here on).
+const linked = initHash();
 
+mountSharedWeapon(byId('shared-weapon'));
 mountRanges(byId('ranges-body'));
 mountCalculator(byId('calculator-body'));
 mountPicks(byId('advisor-body'));
@@ -34,7 +37,7 @@ const CLOSED_KEY = 'closedSections';
 let closed = [];
 try { closed = JSON.parse(localStorage.getItem(CLOSED_KEY) || '[]'); } catch { /* storage unavailable */ }
 
-const target = linked.size === 1 ? SECTIONS[/** @type {keyof typeof SECTIONS} */ ([...linked][0])] : undefined;
+const target = linked.target ? SECTIONS[/** @type {keyof typeof SECTIONS} */ (linked.target)] : undefined;
 
 for (const id of Object.values(SECTIONS)) {
   const details = /** @type {HTMLDetailsElement} */ (byId(id));

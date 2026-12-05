@@ -217,3 +217,31 @@ function decodeV1(text) {
   if (present.length === 1) out.target = present[0];
   return out;
 }
+
+// ---- the live address bar and copied links ----
+
+/**
+ * The hash for the page's current state. `fields` are what each section last published (its v1
+ * fields, possibly with `weapon` / `cls`). A section that publishes its own `weapon` / `cls` (one not
+ * yet bound to the store) has an override exactly when they differ from the shared ones; for the
+ * rest the store's overrides are used. With `only`, only that section's fields are written, plus the
+ * shared weapon and every override, and `s` names it (a copied section link).
+ * @param {{global: {weapon: string, cls: string}, overrides?: Partial<Record<SectionId, {weapon: string, cls: string}>>}} snapshot
+ * @param {Partial<Record<SectionId, Record<string, string | number>>>} fields
+ * @param {SectionId} [only]
+ */
+export function buildHash(snapshot, fields, only) {
+  const g = clean(snapshot.global);
+  /** @type {Partial<Record<SectionId, WeaponClassState>>} */ const overrides = {};
+  for (const sec of SECTIONS) {
+    const f = fields[sec];
+    if (f && ('weapon' in f || 'cls' in f)) {
+      const own = clean({ weapon: String(f.weapon ?? ''), cls: String(f.cls ?? 'rifle') });
+      if (own.weapon !== g.weapon || own.cls !== g.cls) overrides[sec] = own;
+    } else if (snapshot.overrides?.[sec]) {
+      overrides[sec] = clean(snapshot.overrides[sec]);
+    }
+  }
+  const sections = only ? { [only]: fields[only] } : fields;
+  return encodeV2({ global: g, overrides, sections, ...(only ? { target: only } : {}) });
+}

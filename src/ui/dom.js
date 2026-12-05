@@ -3,7 +3,8 @@
 
 import { WEAPONS } from '../data/weapons.js';
 import { weaponCanRoll } from '../engine.js';
-import { parseHash, updateHash } from './state.js';
+import { linkTo } from './hash.js';
+import { weaponLabel } from './binding.js';
 
 /** @typedef {import('../data/stats.js').Stat} Stat */
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -41,15 +42,15 @@ export function select(labelText, options, value, onChange) {
 }
 
 /**
- * Copies a link to this section only: the page URL with just this view's state in the hash.
- * @param {string} prefix  the view's hash prefix ('r', 'g' or 'v')
+ * Copies a link that opens this section: the shared weapon, this section's own fields and its
+ * override, and every other section's override (src/ui/hash.js).
+ * @param {import('./store.js').SectionId} prefix  the view's hash prefix
  */
 export function copyLinkButton(prefix) {
   const b = /** @type {HTMLButtonElement} */ (el('button', { type: 'button', class: 'copy-link' }, ['Copy link']));
   b.addEventListener('click', async () => {
     try {
-      const hash = updateHash('', prefix, parseHash(location.hash, prefix));
-      await navigator.clipboard.writeText(`${location.origin}${location.pathname}#${hash}`);
+      await navigator.clipboard.writeText(linkTo(prefix));
       b.textContent = 'Copied!';
     } catch {
       b.textContent = 'Copy failed: use the address bar';
@@ -57,6 +58,39 @@ export function copyLinkButton(prefix) {
     setTimeout(() => { b.textContent = 'Copy link'; }, 1500);
   });
   return b;
+}
+
+/**
+ * The "Only here" toggle for a section's controls: on, the section keeps its current weapon as its own
+ * and picking there stops changing the shared one.
+ * @param {ReturnType<typeof import('./binding.js').sectionBinding>} binding
+ */
+export function onlyHereToggle(binding) {
+  const box = /** @type {HTMLInputElement} */ (el('input', { type: 'checkbox', 'aria-label': 'Only here: use this weapon in this section only' }));
+  box.checked = binding.overridden();
+  box.addEventListener('change', () => binding.onlyHere(box.checked));
+  return el('label', { class: 'field only-here', title: 'Keep this weapon in this section only, instead of changing the shared weapon' }, [box, el('span', {}, ['Only here'])]);
+}
+
+/**
+ * The muted line under a section's controls while it has its own weapon, or null while it follows the
+ * shared one: "Only in this section · Use shared (Felarx) · Make shared".
+ * @param {ReturnType<typeof import('./binding.js').sectionBinding>} binding
+ */
+export function overrideLine(binding) {
+  if (!binding.overridden()) return null;
+  const button = (/** @type {string} */ text, /** @type {string} */ label, /** @type {() => void} */ fn) => {
+    const b = el('button', { type: 'button', class: 'link-button', 'aria-label': label }, [text]);
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const shared = weaponLabel(binding.shared(), CLASS_LABEL);
+  return el('p', { class: 'note override-line' }, [
+    'Only in this section · ',
+    button(`Use shared (${shared})`, `Use the shared weapon, ${shared}, in this section`, () => binding.useShared()),
+    ' · ',
+    button('Make shared', 'Make this section's weapon the shared weapon', () => binding.makeShared()),
+  ]);
 }
 
 let pickerId = 0;

@@ -418,3 +418,10 @@ dialog.gate input { width: 100%; box-sizing: border-box; }
 .own-link input { width: 16em; max-width: 100%; }
 .own-build { display: inline-flex; align-items: center; gap: 4px; font-size: 0.9rem; white-space: normal; }
 .own-drop { padding: 0 6px; }
+
+/* The shared weapon picker above the sections, and a section's "Only here" controls */
+.shared-weapon { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px var(--gap) 0; }
+.shared-weapon .controls { margin-bottom: 12px; }
+.shared-hint { margin: 0; }
+.field.only-here { cursor: pointer; }
+.override-line { margin: -8px 0 12px; }

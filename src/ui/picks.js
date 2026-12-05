@@ -11,7 +11,7 @@ import { BROZIME_PICKS_SOURCE, BROZIME_PICKS_UPDATED } from '../data/brozime-pic
 import { pools } from '../cycle.js';
 import { picksFor, pickFamily, brozimePick, plannable, forWeapon, topRoll, toTarget, noteText } from '../picks.js';
 import { el, statName, weaponPicker, copyLinkButton, ipsOf, recipeText } from './dom.js';
-import { loadState, saveState } from './state.js';
+import { loadState, saveState } from './hash.js';
 import { loadTargetIntoPlanner } from './planner.js';
 import { modelBlock, modelState, restoreModel } from './model.js';
 import { decodePicks, encodePicks } from '../url-v1.js';

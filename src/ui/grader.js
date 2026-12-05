@@ -8,7 +8,7 @@ import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
-import { loadState, saveState } from './state.js';
+import { loadState, saveState } from './hash.js';
 import { fitRows } from '../choices.js';
 import { MAX_ROWS, decodeGrader, encodeGrader } from '../url-v1.js';
 import { loadIntoPlanner } from './planner.js';
