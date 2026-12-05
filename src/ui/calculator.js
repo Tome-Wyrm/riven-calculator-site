@@ -4,8 +4,10 @@
 import { CLASSES, MAX_RANK, ORDINARY, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCanRoll } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText } from './dom.js';
-import { loadState, saveState } from './state.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { loadFields, saveFields } from './hash.js';
+import { store } from './store.js';
+import { sectionBinding } from './binding.js';
 import { fitPick } from '../choices.js';
 import { decodeCalc, encodeCalc } from '../url-v1.js';
 import { parentText } from '../splice.js';
@@ -17,6 +19,9 @@ import { rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText } 
 
 const OP_LABEL = { gte: 'At least', lte: 'At most', near: 'Closest to' };
 const UNIT_SUFFIX = { pct: '%', pctNeg: '%', mult: '×', sec: 's', m: 'm', flat: '' };
+
+// The weapon and class come from the store (shared, or this section's own with "Only here"); state keeps a copy for rendering.
+const bind = sectionBinding(store, 'g');
 
 const state = {
   weapon: '',
@@ -111,9 +116,10 @@ function controls() {
   const ranks = Array.from({ length: MAX_RANK + 1 }, (_, r) => /** @type {[string, string]} */ ([String(r), String(r)]));
 
   return el('div', { class: 'controls' }, [
-    weaponPicker(WEAPONS, state.weapon, (weapon, cls) => set({ weapon, cls })),
-    segmented('Weapon class', CLASSES, state.cls, v => set({ cls: /** @type {WeaponClass} */ (v), weapon: '' }),
+    weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)),
+    segmented('Weapon class', CLASSES, state.cls, v => bind.pick('', /** @type {WeaponClass} */ (v)),
       v => CLASS_LABEL[/** @type {WeaponClass} */ (v)]),
+    onlyHereToggle(bind),
     select('Stat', stats, state.statId, v => set({ statId: v })),
     segmented('Comparison', ['gte', 'lte', 'near'], state.op, v => set({ op: /** @type {Goal['op']} */ (v) }),
       v => OP_LABEL[/** @type {Goal['op']} */ (v)]),
@@ -213,18 +219,19 @@ let resultsBox;
 
 function renderResults() {
   resultsBox.replaceChildren(results());
-  saveState('g', encodeCalc(state));
+  saveFields('g', encodeCalc(state));
 }
 
 function render() {
+  ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   resultsBox = el('div', { 'aria-live': 'polite' });
-  root.replaceChildren(controls(), resultsBox, copyLinkButton('g'));
+  root.replaceChildren(controls(), ...[overrideLine(bind)].filter(x => x !== null), resultsBox, copyLinkButton('g'));
   renderResults();
 }
 
-/** Applies state from the URL hash; a known weapon overrides the class. */
+/** Applies the section's fields from the decoded URL. */
 function restore() {
-  Object.assign(state, decodeCalc(loadState('g'), state));
+  Object.assign(state, decodeCalc(loadFields('g'), state));
 }
 
 /** @param {HTMLElement} container */
@@ -232,4 +239,5 @@ export function mountCalculator(container) {
   root = container;
   restore();
   render();
+  store.subscribe(render);
 }

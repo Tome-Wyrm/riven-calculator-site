@@ -73,3 +73,20 @@ test('buildHash equals encodeV2 when every section is on the store', () => {
   const fields = { r: { rank: 5 } };
   assert.equal(buildHash(snap, fields), encodeV2({ global: snap.global, overrides: snap.overrides, sections: fields }));
 });
+
+test('the calculator following the shared weapon leaves g.weapon and g.cls out of the hash', () => {
+  const { store, sync, bar } = page('#ver=2&w=Soma');
+  sync.save('g', { stat: 'critChance', op: 'gte', t: 70, rank: 8 });   // what encodeCalc writes, minus weapon and class
+  assert.ok(!/g\.(weapon|cls)/.test(bar.hash), bar.hash);
+  assert.ok(bar.hash.includes('g.t=70'));
+  store.setOverride('g', { weapon: 'Lex', cls: 'pistol' });
+  assert.ok(bar.hash.includes('g.weapon=Lex'), bar.hash);
+  assert.ok(bar.hash.includes('g.t=70'));
+});
+
+test('the calculator state survives v1 -> v2 and back to a section state', () => {
+  const { sync } = page('#g.weapon=Lex&g.stat=critChance&g.op=lte&g.t=2.5&g.rank=4');
+  assert.deepEqual(sync.load('g'), { stat: 'critChance', op: 'lte', t: '2.5', rank: '4' });
+  assert.ok(!/g\.(weapon|cls)/.test(sync.current()));
+  assert.ok(sync.current().startsWith('ver=2&w=Lex'));
+});
