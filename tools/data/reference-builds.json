@@ -1905,6 +1905,48 @@
  },
  {
   "edit": false,
+  "frame": "Jade",
+  "video": "GETM5iHn3Do",
+  "at": 74,
+  "tab": "Config B",
+  "checked": true,
+  "stats": "184/128/145/190",
+  "strength": 184,
+  "reads": 1,
+  "arrow": 1,
+  "budget": false,
+  "mods": [
+   "Brief Respite",
+   "Aerodynamic",
+   "Aviator",
+   "Transient Fortitude",
+   "Primed Continuity",
+   "Overextended",
+   "Archon Vitality",
+   "Streamline",
+   "Umbral Intensify",
+   "Primed Flow",
+   "Boreal's Hatred"
+  ],
+  "arcanes": [
+   "Molt Augmented",
+   "Arcane Velocity"
+  ],
+  "molt": true,
+  "precision": false,
+  "left": 228,
+  "addsUp": null,
+  "note": "read by eye; the video says three Tau Strength shards",
+  "shards": {
+   "tau": 3,
+   "plain": 0
+  },
+  "bellicose": 0,
+  "guessed": [],
+  "crimson": 3
+ },
+ {
+  "edit": false,
   "frame": "Khora",
   "video": "j7RtQJ2gmdE",
   "at": 16,

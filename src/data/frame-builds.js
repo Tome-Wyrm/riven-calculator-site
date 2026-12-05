@@ -100,6 +100,7 @@ export const FRAME_BUILDS = {
   ],
   "Jade": [
     {"tab":"Burn the Sky","strength":228,"duration":155,"reads":42},
+    {"tab":"Config B","strength":184,"duration":128,"reads":1,"molt":1},
   ],
   "Khora": [
     {"tab":"Config A","strength":144,"duration":155,"reads":51,"molt":1},

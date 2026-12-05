@@ -35,7 +35,7 @@ Checked against the videos on 2026-11-05. Strength / Duration / Efficiency / Ran
 | Wukong | 177 | |
 | Xaku | 207 | Molt Augmented: 267 at 250 kills. |
 
-Jade's builds are inside the video's build showcase.
+Jade has two builds, Burn the Sky and Config B (1:14). The third tab, Super Murmur, is never opened in the video.
 
 ## Grabbed (44)
 

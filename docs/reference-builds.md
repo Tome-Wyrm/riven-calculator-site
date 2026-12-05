@@ -33,7 +33,7 @@ Stats are Strength / Duration / Efficiency / Range, the general totals from the 
 | Hydroid | 222 |  |  | 3 Tau | Persist |  |
 | Inaros | 271 |  |  | none | What are you |  |
 | Ivara | 244 |  |  | 2 Tau | Eclipse |  |
-| Jade | 228 |  |  | 3 Tau | Burn the Sky |  |
+| Jade | 228 | 288 |  | 3 Tau (he says) | Burn the Sky |  |
 | Khora | 144 | 204 |  | none | Config A |  |
 | Koumei | 100 | 160 | 190 | none | Copemei | Yes |
 | Kullervo | 219 |  |  | 2 Tau | Config A |  |
@@ -253,6 +253,8 @@ Full Molt is Molt Augmented at 250 kills. Arcane Bellicose is in the Strength sh
 
 - **Burn the Sky**: 228/155/45/280, [0:56](https://www.youtube.com/watch?v=GETM5iHn3Do&t=56s)
   - Primed Flow, Umbral Intensify, Stretch, Blind Rage, Primed Continuity, Overextended, Cunning Drift, Archon Vitality, Growing Power; arcanes: Arcane Sculptor, Arcane Crepuscular
+- **Config B**: 184/128/145/190, [1:14](https://www.youtube.com/watch?v=GETM5iHn3Do&t=74s) (Molt Augmented; read by eye, with an arrow from Burn the Sky)
+  - Brief Respite, Aerodynamic, Aviator, Transient Fortitude, Primed Continuity, Overextended, Archon Vitality, Streamline, Umbral Intensify, Primed Flow, Boreal's Hatred; arcanes: Molt Augmented, Arcane Velocity
 
 ### Khora
 
