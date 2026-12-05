@@ -182,22 +182,6 @@ export function decodeModel(raw, defaults) {
   return out;
 }
 
-/** @typedef {{weapon: string, cls: WeaponClass, model: ModelState}} PicksState */
-
-/** The weapon, and the model's settings once there is one. @param {PicksState} s @returns {Fields} */
-export const encodePicks = s => ({ weapon: s.weapon, ...(s.weapon ? encodeModel(s.model) : {}) });
-
-/** An unknown weapon is ignored (the weapon stays as it was). @param {Params} params @param {PicksState} defaults @returns {PicksState} */
-export function decodePicks(params, defaults) {
-  const out = { ...defaults };
-  if (params.weapon && WEAPONS.some(w => w[0] === params.weapon)) {
-    out.weapon = params.weapon;
-    out.cls = /** @type {WeaponClass} */ (classOfWeapon(params.weapon));
-  }
-  out.model = decodeModel(params, defaults.model);
-  return out;
-}
-
 // ---- p: build planner ----
 
 /**

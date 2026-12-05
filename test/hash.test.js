@@ -44,20 +44,6 @@ test('a section on the store never writes weapon or class of its own', () => {
   assert.equal(store.hasOverride('r'), false);
 });
 
-test('a section not yet on the store with a different weapon is an override', () => {
-  const { sync } = page('#ver=2&w=Soma');
-  sync.save('p', { weapon: 'Lex', cls: 'pistol' });
-  assert.equal(sync.current(), 'ver=2&w=Soma&p.weapon=Lex');
-  sync.save('p', { weapon: 'Soma', cls: 'rifle' });
-  assert.equal(sync.current(), 'ver=2&w=Soma');
-});
-
-test('a section not yet on the store starts from the weapon it effectively has', () => {
-  const { sync } = page('#ver=2&w=Soma&v.cls=melee');
-  assert.deepEqual(sync.load('p', true), { weapon: 'Soma' });
-  assert.deepEqual(sync.load('v', true), { cls: 'melee' });
-});
-
 test('a copied section link has the shared weapon, s, that section and every override', () => {
   const { sync } = page('#ver=2&w=Soma&r.rank=5&g.weapon=Lex&g.rank=2');
   const link = sync.link('r');

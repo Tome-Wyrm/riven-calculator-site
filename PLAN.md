@@ -106,7 +106,6 @@ Needs sections 2 and 3 far enough along to trust the results.
       overrides for any number of slots, to always or never want a stat (Viral, say, or Heavy Attack Wind Up).
 - [ ] **Pick marks in the grader and importer** (12e), and how good a riven is for its weapon.
 - [ ] **Melee in the advisor** (12e): the sheet's melee rows lean on builds a DPS model may not capture.
-- [ ] **Open up Recommended rolls**, gated as under construction.
 - [ ] **Precomputed results**: ship the default studies as data (then set `SHIPPED` in `src/studies.js`). Paused until the simulation is decent.
 - [ ] **GPU**: not now. Only if the above isn't fast enough.
 

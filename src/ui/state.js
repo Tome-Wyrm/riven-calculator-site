@@ -29,15 +29,6 @@ export function updateHash(hash, prefix, fields) {
   return params.toString();
 }
 
-/** @param {string} prefix */
-export const loadState = prefix => parseHash(location.hash, prefix);
-
-/** @param {string} prefix @param {Record<string, string | number>} fields */
-export function saveState(prefix, fields) {
-  const next = updateHash(location.hash, prefix, fields);
-  history.replaceState(null, '', next ? `#${next}` : location.pathname + location.search);
-}
-
 /**
  * Keeps only the fields that pass their validators, converting where needed.
  * @template T

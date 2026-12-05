@@ -5,7 +5,7 @@ import { defaultModel } from '../src/model-input.js';
 import { BUFFS } from '../src/data/buffs.js';
 import { VALENCE_TYPES } from '../src/sim.js';
 import {
-  encodeRanges, decodeRanges, encodeCalc, decodeCalc, encodeModel, decodeModel, encodePicks, decodePicks,
+  encodeRanges, decodeRanges, encodeCalc, decodeCalc, encodeModel, decodeModel,
   encodePlanner, decodePlanner, encodeRows, decodeRows, encodeGrader, decodeGrader, MAX_ROWS,
 } from '../src/url-v1.js';
 
@@ -113,15 +113,11 @@ test('a: round trips the weapon and every model setting', () => {
     valence: VALENCE_TYPES[0], valencePct: 40, incarnon: 'on', perks: [0, 2, 2, 0], perksOf: '?', arcane: '', combo: 'max', stanceCombo: 'Stance|Key|Combo',
     heavy: true, heavyAt: 9, nearby: 5, close: 12, clump: 70,
   };
-  const picks = { weapon: 'Soma', cls: 'rifle', model: m };
-  const back = decodePicks(wire('a', encodePicks(picks)), { weapon: '', cls: 'rifle', model: defaultModel() });
-  assert.deepEqual(back, picks);
-  // The defaults write nothing but the weapon and the always-written enemy / unit.
-  const plain = wire('a', encodePicks({ weapon: 'Soma', cls: 'rifle', model: defaultModel() }));
-  assert.deepEqual(plain, { weapon: 'Soma' });
-  assert.deepEqual(decodePicks(plain, { weapon: '', cls: 'rifle', model: defaultModel() }).model, defaultModel());
-  // No weapon: no model fields at all.
-  assert.deepEqual(encodePicks({ weapon: '', cls: 'rifle', model: m }), { weapon: '' });
+  assert.deepEqual(decodeModel(wire('a', encodeModel(m)), defaultModel()), m);
+  // The defaults write nothing.
+  const plain = wire('a', encodeModel(defaultModel()));
+  assert.deepEqual(plain, {});
+  assert.deepEqual(decodeModel(plain, defaultModel()), defaultModel());
 });
 
 // ---- the old and odd forms ----
@@ -154,8 +150,6 @@ test('malformed: an unknown weapon is ignored, the class and the rest still appl
     const s = decodeFrom(`${prefix}.weapon=Nope&${prefix}.cls=pistol`, prefix, decode, { ...d, weapon: 'Soma' });
     assert.deepEqual([s.weapon, s.cls], ['', 'pistol'], `${prefix}: a class alone forgets the weapon`);
   }
-  const a = decodeFrom('a.weapon=Nope', 'a', decodePicks, { weapon: '', cls: 'rifle', model: defaultModel() });
-  assert.deepEqual([a.weapon, a.cls], ['', 'rifle']);
 });
 
 test('malformed: an unknown class or view or shape or op is dropped, the default stays', () => {
@@ -219,7 +213,7 @@ test('malformed: empty links change nothing', () => {
   assert.deepEqual(decodeCalc({}, CALC), CALC);
   assert.deepEqual(decodePlanner({}, PLANNER), PLANNER);
   assert.deepEqual(decodeGrader({}, GRADER), GRADER);
-  assert.deepEqual(decodePicks({}, { weapon: '', cls: 'rifle', model: defaultModel() }).model, defaultModel());
+  assert.deepEqual(decodeModel({}, defaultModel()), defaultModel());
   // The planner is the one that resets: with any field present, from goes back to 'fresh'.
   assert.equal(decodePlanner({ shape: '++-' }, { ...PLANNER, from: 'mine' }).from, 'fresh');
   assert.equal(decodePlanner({}, { ...PLANNER, from: 'mine' }).from, 'mine');

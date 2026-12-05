@@ -66,7 +66,7 @@ its own prefix on every render, using `history.replaceState`:
 |---|---|---|---|
 | `r` | Stat ranges | ui/ranges.js | weapon + class (weapon optional) |
 | `g` | Goal calculator | ui/calculator.js | weapon + class |
-| `a` | Recommended rolls (+ damage model under `a.`) | ui/picks.js, ui/model.js | weapon only; **gated** (ui/gate.js) |
+| `a` | Recommended rolls (+ damage model under `a.`) | ui/picks.js, ui/model.js | weapon only; was **gated** before Phase 1, now open with a visible warning |
 | `p` | Build planner | ui/planner.js | weapon + class; also set by `loadTargetIntoPlanner` / `loadIntoPlanner` |
 | `v` | Grader | ui/grader.js | weapon + class; set by `loadIntoGrader` from OCR and the importer |
 

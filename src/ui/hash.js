@@ -3,9 +3,6 @@
 // migrated) into the store and into each section's starting fields. After that each section publishes
 // its fields here whenever it changes, and the bar is rewritten from the store plus everything
 // published (v2 form, via `replaceState`). Sections no longer touch `location` themselves.
-//
-// A section that has not been moved onto the store keeps its own weapon and class in its fields; it
-// reads them back through `loadState`, and `buildHash` treats a differing weapon as its override.
 
 import { store as pageStore } from './store.js';
 import { decodeHash, buildHash } from '../url.js';
@@ -34,20 +31,11 @@ export function createHashSync(store, bar) {
       store.subscribe(write);
       return decoded;
     },
-    /**
-     * A section's starting fields. With `withWeapon` (sections not yet on the store) they include the
-     * weapon, or the class when there is none, that the section works with.
-     * @param {SectionId} sec @param {boolean} [withWeapon]
-     * @returns {Record<string, string>}
-     */
-    load(sec, withWeapon = false) {
+    /** A section's starting fields (no weapon; the store has it). @param {SectionId} sec @returns {Record<string, string>} */
+    load(sec) {
       /** @type {Record<string, string>} */
       const out = {};
       for (const [k, v] of Object.entries(fields[sec] ?? {})) out[k] = String(v);
-      if (withWeapon) {
-        const { weapon, cls } = store.effective(sec);
-        if (weapon) out.weapon = weapon; else out.cls = cls;
-      }
       return out;
     },
     /** A section's fields changed. @param {SectionId} sec @param {Fields} next */
@@ -66,11 +54,6 @@ const sync = createHashSync(pageStore, {
 
 /** Decodes the address once; call before any section mounts. */
 export const initHash = () => sync.init();
-
-/** The same shape the sections' old `loadState` / `saveState` had, for sections not yet on the store. @param {string} prefix */
-export const loadState = prefix => sync.load(/** @type {SectionId} */ (prefix), true);
-/** @param {string} prefix @param {Fields} fields */
-export const saveState = (prefix, fields) => sync.save(/** @type {SectionId} */ (prefix), fields);
 
 /** For sections on the store: their starting fields (no weapon; the store has it). @param {SectionId} sec */
 export const loadFields = sec => sync.load(sec);
