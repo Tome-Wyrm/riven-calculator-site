@@ -52,7 +52,7 @@ main,
 .site-header h1 { margin: 0; color: var(--accent); }
 .tagline { margin: 4px 0 0; color: var(--muted); }
 .intro { margin: 12px 0 6px; }
-.shortcuts { gap: 8px; padding: 3px 2px; margin: 0 0 4px; }   /* (room for the focus ring) */
+.shortcuts { gap: 8px; padding: 5px 4px; margin: 0 0 4px; }   /* (room for the focus ring) */
 .shortcuts button {
   flex: none; white-space: nowrap;
   font: inherit; font-size: 0.9rem; color: var(--accent); background: var(--surface); cursor: pointer;
@@ -131,6 +131,9 @@ html { scroll-padding-top: var(--nav-h); }
 .segmented button:last-child { border-right: 0; }
 .segmented button:hover { background: var(--bg); }
 .segmented button[aria-checked="true"] { background: var(--accent); color: #fff; }
+/* The container clips (rounded corners), so the ring goes inside the button; on the filled one it takes the page colour to show */
+.segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.segmented button[aria-checked="true"]:focus-visible { outline-color: var(--bg); }
 
 .field { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); max-width: 100%; min-width: 0; }
 
