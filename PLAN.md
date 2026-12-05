@@ -6,6 +6,14 @@ names given in brackets here.
 
 ## 1. In progress
 
+- [ ] **Multi-card screens in the review page and `expected.json`.** The reader already splits an unveil, splice or
+      cycle ("roll") screen into cards (`cards` in `src/ocr-read.js`), but the review page can only flag the image as
+      `twoCards`, so those images give no answers to test. Review each card from the reader's split, store a list of
+      answers, and have `tools/ocr-check.js` compare card by card. Example: a four-card unveil (MR 16, 8, 10, 8).
+- [ ] **Sunless screenshots** (`brozime/b454.png`, common): a Discord message from the sunless bot with the card, a
+      grade panel beside it, and the weapon and rank in plain text above. Read the card (crop it out so the grade panel
+      isn't read as a second card), and take the weapon and rank from the text line. Check how the reader does on
+      several first.
 - [ ] **New submissions.** Check x332–x346 against their images, then run `tools/ocr-check.html`. The weapon is
       missing on x334, x337 and x343.
 
