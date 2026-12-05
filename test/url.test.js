@@ -143,3 +143,14 @@ test('malformed input is safe', () => {
   }
   assert.deepEqual(decodeHash(/** @type {any} */ (undefined)), { global: G0, overrides: {}, sections: {} });
 });
+
+test('a bare section id (a nav link opened in a new tab) targets that section', () => {
+  for (const [id, sec] of Object.entries({ ranges: 'r', calculator: 'g', advisor: 'a', planner: 'p', grader: 'v' })) {
+    const d = decodeHash(`#${id}`);
+    assert.equal(d.target, sec);
+    assert.deepEqual(d.sections, {});
+    assert.deepEqual(d.overrides, {});
+  }
+  assert.equal(decodeHash('#nonsense').target, undefined);
+  assert.equal(decodeHash('').target, undefined);
+});

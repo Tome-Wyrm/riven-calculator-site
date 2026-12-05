@@ -151,6 +151,9 @@ export function encodeV2({ global, overrides = {}, sections = {}, target }) {
 
 // ---- decode ----
 
+/** The section ids the page's nav links put in the address ("#ranges"), and the sections they open. @type {Record<string, SectionId>} */
+const SECTION_OF_ID = { ranges: 'r', calculator: 'g', advisor: 'a', planner: 'p', grader: 'v' };
+
 /**
  * Reads a hash, v2 or v1, into a state. Anything unrecognised is dropped; the result is always
  * valid, and `encodeV2` of it is the canonical link.
@@ -158,6 +161,8 @@ export function encodeV2({ global, overrides = {}, sections = {}, target }) {
  */
 export function decodeHash(hash) {
   const text = String(hash ?? '').replace(/^#/, '');
+  // A nav link opened in a new tab ("#ranges"): just that section, with everything else at its defaults.
+  if (Object.hasOwn(SECTION_OF_ID, text)) return { global: { ...WC }, overrides: {}, sections: {}, target: SECTION_OF_ID[text] };
   const top = new URLSearchParams(text);
   return top.has('ver') ? decodeV2(top, text) : decodeV1(text);
 }
