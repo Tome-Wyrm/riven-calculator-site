@@ -3,31 +3,35 @@ import assert from 'node:assert/strict';
 import { LEAD, isBlankCalc, isBlankGrader, isBlankPicks, isBlankPlanner, isBlankSplice } from '../src/blank.js';
 
 test('calculator: blank until a target or a hand-picked stat', () => {
-  assert.equal(isBlankCalc({ target: null, statTouched: false }), true);
-  assert.equal(isBlankCalc({ target: 0, statTouched: false }), false);
-  assert.equal(isBlankCalc({ target: null, statTouched: true }), false);
+  const d = { target: null, statTouched: false, op: 'gte', rank: 8, shape: '++' };
+  assert.equal(isBlankCalc(d), true);
+  assert.equal(isBlankCalc({ ...d, target: 0 }), false);
+  assert.equal(isBlankCalc({ ...d, statTouched: true }), false);
+  for (const change of [{ op: 'lte' }, { rank: 7 }, { shape: '++-' }]) assert.equal(isBlankCalc({ ...d, ...change }), false);
 });
 
-test('grader: blank unless a row has a value or a lock', () => {
+test('grader: blank only with no rows at all', () => {
   assert.equal(isBlankGrader([]), true);
-  assert.equal(isBlankGrader([{ value: '' }, { value: '  ', locked: false }]), true);
-  assert.equal(isBlankGrader([{ value: '' }, { value: '+5' }]), false);
+  assert.equal(isBlankGrader([{ statId: 'damage', value: '' }]), false);
+  assert.equal(isBlankGrader([{ value: '+5' }]), false);
   assert.equal(isBlankGrader([{ value: '', locked: true }]), false);
 });
 
 test('planner: blank until something is wanted or a riven is entered', () => {
-  const blank = { want: ['', '', ''], spliced: '', negative: '', from: 'fresh' };
+  const blank = { want: ['', '', ''], spliced: '', negative: '', from: 'fresh', shape: 'any' };
   assert.equal(isBlankPlanner(blank), true);
   assert.equal(isBlankPlanner({ ...blank, want: ['', 'cold', ''] }), false);
   assert.equal(isBlankPlanner({ ...blank, spliced: 'viral' }), false);
   assert.equal(isBlankPlanner({ ...blank, negative: 'recoil' }), false);
   assert.equal(isBlankPlanner({ ...blank, from: 'mine' }), false);
+  assert.equal(isBlankPlanner({ ...blank, shape: '++-' }), false);
 });
 
 test('splice lookup and picks', () => {
-  assert.equal(isBlankSplice(''), true);
-  assert.equal(isBlankSplice('  '), true);
-  assert.equal(isBlankSplice('-58.5'), false);
+  const d = { spValue: '', shape: '++-', rank: 8, spStatTouched: false };
+  assert.equal(isBlankSplice(d), true);
+  assert.equal(isBlankSplice({ ...d, spValue: '  ' }), true);
+  for (const change of [{ spValue: '-58.5' }, { shape: '++' }, { rank: 5 }, { spStatTouched: true }]) assert.equal(isBlankSplice({ ...d, ...change }), false);
   assert.equal(isBlankPicks(''), true);
   assert.equal(isBlankPicks('Felarx'), false);
 });

@@ -208,7 +208,7 @@ function spliceView() {
   const stat = STAT_BY_ID[state.spStat];
   const { cls, shape, rank } = state;
   const shown = parseShown(state.spValue);
-  if (shown === null) return isBlankSplice(state.spValue) ? blankState({ lead: LEAD.rSplice, example: loadExample }) : el('p', { class: 'note' }, [LEAD.rSplice]);
+  if (shown === null) return isBlankSplice({ spValue: state.spValue, shape: state.shape, rank: state.rank, spStatTouched: touched.spStat }) ? blankState({ lead: LEAD.rSplice, example: loadExample }) : el('p', { class: 'note' }, [LEAD.rSplice]);
   const sign = /** @type {Sign} */ (shown < 0 ? '-' : '+');
   if (!canRoll(stat, cls, shape, sign)) return el('p', { class: 'note warn' }, [`${statName(stat, cls)} can't be ${sign === '+' ? 'positive' : 'negative'} on a ${shape} riven.`]);
   const g = gradeRoll(stat, cls, shape, sign, shown, rank);
