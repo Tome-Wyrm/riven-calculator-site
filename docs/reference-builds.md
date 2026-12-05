@@ -54,7 +54,7 @@ Stats are Strength / Duration / Efficiency / Range, the general totals from the 
 | Octavia | 222 | 282 |  | none | Config B |  |
 | Oraxia | 194 | 254 |  | none | Blightbrood |  |
 | Protea | 253 |  |  | 1 Tau | Infinite Casting |  |
-| Qorvex | 147 | 207 |  | 2 Tau | Config A |  |
+| Qorvex | 147 | 207 |  | 3 plain (he says) | Config A |  |
 | Revenant | 367 | 427 |  | 2 (he says) | Fifth tab (two hearts) |  |
 | Rhino | 376 | 436 |  | 3 Tau | Buff Bot |  |
 | Saryn | 187 | 247 |  | none | GenevaSuggestion |  |

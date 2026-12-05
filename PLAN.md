@@ -6,8 +6,8 @@ names given in brackets here.
 
 ## 1. In progress
 
-- [ ] **Brozime reference builds** ([table](docs/reference-builds.md), drafted from the clips): check the Strength
-      shards it infers for the other frames. Jade, Excalibur, Grendel (408) and Equinox (40) are checked by eye.
+- [ ] **Octavia's mid-video build** (Config B at 4:46, 252): the mods leave 45 Strength unexplained and he says
+      her shards are Duration. Find the mod the OCR missed ([table](docs/reference-builds.md)).
 - [ ] **New submissions.** Check x332–x346 against their images, then run `tools/ocr-check.html`. The weapon is
       missing on x334, x337 and x343.
 

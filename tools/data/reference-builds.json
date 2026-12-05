@@ -2985,12 +2985,9 @@
   "molt": true,
   "precision": false,
   "left": 0,
-  "addsUp": true,
-  "note": null,
-  "shards": {
-   "tau": 3,
-   "plain": 0
-  },
+  "addsUp": false,
+  "note": "he says five Tau Duration shards, so no Strength shards; the mods leave 45 of the 252 unexplained",
+  "shards": null,
   "bellicose": 0,
   "guessed": [],
   "crimson": 5
@@ -3269,10 +3266,10 @@
   "precision": false,
   "left": 0,
   "addsUp": true,
-  "note": null,
+  "note": "he says two Tau shards for radiation damage and three Strength shards; three plain (+10) fit the 147 exactly",
   "shards": {
-   "tau": 2,
-   "plain": 0
+   "tau": 0,
+   "plain": 3
   },
   "bellicose": 0,
   "guessed": [],
