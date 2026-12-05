@@ -12,6 +12,7 @@
   --neg-text: #4a1210;
   --radius: 8px;
   --gap: 16px;
+  --nav-h: 6.5rem;           /* the sticky bar's height; main.js measures the real one */
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
 }
@@ -56,6 +57,9 @@ main {
   gap: var(--gap);
   margin-top: 24px;
 }
+
+html { scroll-padding-top: var(--nav-h); }
+.panel { scroll-margin-top: var(--nav-h); }
 
 .panel {
   background: var(--surface);
@@ -379,7 +383,6 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 /* The shared weapon picker above the sections, and a section's "Only here" controls */
 /* The nav block: section links, Ko-fi, and the shared weapon row. Sticky at every width. */
 .site-nav {
-  --nav-h: 6.5rem;
   position: sticky; top: 0; z-index: 30; margin-top: 12px;
   background: var(--bg); border-bottom: 1px solid var(--border);
 }

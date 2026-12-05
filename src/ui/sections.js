@@ -78,7 +78,7 @@ export function setupSections(decoded) {
       persist();
     });
   }
-  if (save) byId(open[0]).scrollIntoView();   // the first, in page order
+  if (save) scrollToSection(byId(open[0]));   // the first, in page order
 }
 
 /** Opens a section from code and scrolls to it. The viewer clicked to go there, so the open is saved. @param {keyof typeof SECTIONS} prefix */
@@ -87,5 +87,16 @@ export function openSection(prefix) {
   details.open = true;                 // (a closed one fires toggle, which saves it)
   choices = choose(choices, SECTIONS[prefix], true);
   persist();
-  details.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  scrollToSection(details);
+}
+
+/** Where to scroll so a section's top sits just under the sticky bar. @param {number} top its top in the document @param {number} navHeight @param {number} [gap] */
+export const scrollTarget = (top, navHeight, gap = 8) => Math.max(0, Math.round(top - navHeight - gap));
+
+/** Scrolls a section to just under the sticky nav; smooth unless the viewer asked for reduced motion. @param {HTMLElement} details */
+export function scrollToSection(details) {
+  const nav = document.querySelector('.site-nav');
+  const top = details.getBoundingClientRect().top + window.scrollY;
+  const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: scrollTarget(top, nav ? /** @type {HTMLElement} */ (nav).offsetHeight : 0), behavior: reduced ? 'auto' : 'smooth' });
 }

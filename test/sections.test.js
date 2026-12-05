@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { choose, initialOpen, readChoices } from '../src/ui/sections.js';
+import { choose, initialOpen, readChoices, scrollTarget } from '../src/ui/sections.js';
 
 const none = { sections: {}, overrides: {} };
 
@@ -40,4 +40,11 @@ test('a v1 link with several sections opens each one it has data for, closes the
   const r = initialOpen({ planner: 'open', calculator: 'closed' }, { targets: ['g', 'v'], sections: {}, overrides: {} });
   assert.deepEqual(r.open, ['calculator', 'grader']);                 // page order: the first one is scrolled to
   assert.deepEqual(r.save, { ranges: 'closed', calculator: 'open', advisor: 'closed', planner: 'closed', grader: 'open' });
+});
+
+test('scrollTarget puts a section just under the bar and never scrolls above the page', () => {
+  assert.equal(scrollTarget(1000, 100), 892);
+  assert.equal(scrollTarget(1000, 100, 0), 900);
+  assert.equal(scrollTarget(50, 100), 0);
+  assert.equal(scrollTarget(1000.6, 100.2), 892);
 });
