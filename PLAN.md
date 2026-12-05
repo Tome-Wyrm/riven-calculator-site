@@ -183,9 +183,9 @@ Melee:
   type (none modelled).
 
 Precision Intensify:
-- [ ] **Does the panel count it on other frames?** On Excalibur Prime it does (185 with, 95 without). Hildryn's, Sirius &
-  Orion's and Revenant's panels add up without it. Check one of them in game, panel with and without the mod, and the
-  4th ability's hover. Changes whether their Strength is read too low.
+- [ ] **Does the panel count it on other frames?** On Excalibur Prime it does (185 with, 95 without). On Hildryn Prime it
+  doesn't (40 either way), but her Aegis Storm hover does (Damage/Second 200 > 260 with, 80 without). Sirius & Orion and
+  Revenant add up without it; check one. Find what makes Excalibur's panel count it (an Exalted 4th?).
 
 Rivens:
 - [ ] **Splicing a curse parent.** The wiki says a curse's "true" roll is used. Predict one splice, then compare;
