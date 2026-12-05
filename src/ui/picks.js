@@ -199,8 +199,7 @@ export function mountPicks(container) {
  * shared one), then opens like any section. @param {string} weapon
  */
 export function showPicks(weapon) {
-  if (weapon === store.getGlobal().weapon) store.setOverride('a', null);
-  else store.setOverride('a', { weapon, cls: classOf(weapon) });
+  bind.carry(weapon, classOf(weapon));
   openSection('a');
 }
 
