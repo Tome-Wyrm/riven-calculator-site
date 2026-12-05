@@ -7,8 +7,10 @@ import { canRoll, weaponCanRoll, format, gradeRoll, letterGrade, range, rollScor
 import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
-import { loadState, saveState } from './hash.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
+import { loadFields, saveFields } from './hash.js';
+import { store } from './store.js';
+import { sectionBinding } from './binding.js';
 import { fitRows } from '../choices.js';
 import { MAX_ROWS, decodeGrader, encodeGrader } from '../url-v1.js';
 import { loadIntoPlanner } from './planner.js';
@@ -18,6 +20,8 @@ import { picksFor, brozimePick, communityFit, noteText } from '../picks.js';
 /** @typedef {import('../data/stats.js').Stat} Stat */
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 
+// The weapon and class come from the store (shared, or this section's own with "Only here"); state keeps a copy for rendering.
+const bind = sectionBinding(store, 'v');
 
 const state = {
   weapon: '',
@@ -52,9 +56,10 @@ function controls() {
   const set = (/** @type {Partial<typeof state>} */ patch) => { Object.assign(state, patch); render(); };
   const ranks = Array.from({ length: MAX_RANK + 1 }, (_, r) => /** @type {[string, string]} */ ([String(r), String(r)]));
   return el('div', { class: 'controls' }, [
-    weaponPicker(WEAPONS, state.weapon, (weapon, cls) => set({ weapon, cls })),
-    segmented('Weapon class', CLASSES, state.cls, v => set({ cls: /** @type {WeaponClass} */ (v), weapon: '' }),
+    weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)),
+    segmented('Weapon class', CLASSES, state.cls, v => bind.pick('', /** @type {WeaponClass} */ (v)),
       v => CLASS_LABEL[/** @type {WeaponClass} */ (v)]),
+    onlyHereToggle(bind),
     select('Rank', ranks, String(state.rank), v => set({ rank: Number(v) })),
     el('div', { class: 'field' }, [el('span', {}, ['Curse grading']),
       segmented('Curse grading', ['size', 'mild'], state.curse, v => set({ curse: /** @type {'size' | 'mild'} */ (v) }),
@@ -320,27 +325,30 @@ let resultsBox;
 
 function renderResults() {
   resultsBox.replaceChildren(results());
-  saveState('v', encodeGrader(state));
+  saveFields('v', encodeGrader(state));
 }
 
 function render() {
+  ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   resultsBox = el('div', { 'aria-live': 'polite' });
-  root.replaceChildren(controls(), statRows(), resultsBox, copyLinkButton('v'));
+  root.replaceChildren(controls(), ...[overrideLine(bind)].filter(x => x !== null), statRows(), resultsBox, copyLinkButton('v'));
   renderResults();
 }
 
-/** Applies state from the URL hash; a known weapon overrides the class. */
+/** Applies the section's fields from the decoded URL. */
 function restore() {
-  Object.assign(state, decodeGrader(loadState('v'), state));
+  Object.assign(state, decodeGrader(loadFields('v'), state));
 }
 
 /**
- * Fills the grader with a riven (used by the inventory importer).
+ * Fills the grader with a riven (used by OCR and the inventory importer). The riven's weapon (or, with
+ * none, its class) becomes the grader's own, with "Make shared", unless it is the shared weapon already.
  * @param {{weapon: string, cls: WeaponClass, rank: number, rows: {statId: string, value: string, locked?: boolean}[]}} riven
  */
 export function loadIntoGrader(riven) {
-  Object.assign(state, riven);
+  Object.assign(state, { rank: riven.rank, rows: riven.rows });
   hiddenRows = [];                 // the loaded riven replaces whatever was set aside
+  bind.carry(riven.weapon, riven.cls);
   render();
   root.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -355,4 +363,5 @@ export function mountGrader(container) {
   root = container;
   restore();
   render();
+  store.subscribe(render);
 }
