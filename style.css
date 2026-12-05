@@ -61,6 +61,7 @@ main,
 .shortcuts button:hover { background: var(--bg); }
 .shortcuts button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #no-js { margin-top: 8px; }
+#no-js[hidden] { display: none; }
 
 main {
   display: grid;

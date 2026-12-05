@@ -13,7 +13,10 @@
   <header class="site-header">
     <h1>Riven Calculator</h1>
     <p class="tagline">What a riven can roll, how good yours is, and what the one you want will cost.</p>
-    <p id="no-js" class="note">This page needs a browser with JavaScript modules.</p>
+    <!-- Hidden until shown: a browser without modules runs the nomodule script, one without scripts reads the noscript copy. -->
+    <p id="no-js" class="note" hidden>This page needs a browser with JavaScript modules.</p>
+    <script nomodule>document.getElementById('no-js').hidden = false;</script>
+    <noscript><p class="note">This page needs JavaScript.</p></noscript>
     <p class="intro">Pick a weapon in the bar below and every tool uses it. Start with:</p>
     <div class="strip-wrap">
     <div class="strip shortcuts">
