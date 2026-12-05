@@ -246,7 +246,7 @@ datalist (dom.js), which stays.
   - Calculator: Tenet Agendus (melee), parryAngle ≥ 100 (`++-` best at 100%).
   - Grader: Soma, damage +267.2, electricity +138.7, ammo maximum −31.7.
   - Planner: Felarx, spliced Viral, positives Cold and Toxin, curse Critical Chance, any shape.
-  - Ranges Splice lookup: Felarx, `++-`, Ammo Maximum −58.5 (valid for shotgun only).
+  - Ranges Splice lookup: Felarx, `++-`, Ammo Maximum −58.5 (in range for a shotgun, pistol and archgun, not for a rifle or melee).
   After loading, focus moves to the results summary.
 - **Also**: `content:'▸' / ''` on the summary marker, `aria-hidden` on the 🚧 in the Recommended heading,
   fix `.field.weapon input` width being overridden (style.css ~194–200).
@@ -256,4 +256,29 @@ datalist (dom.js), which stays.
 C1 help control · C2 nav shell, Ko-fi, compact picker row · C3 nav clicks and scroll offset · C4 active link
 and overflow cue · C5 intro, tagline, shortcuts, no-JS line · C6 stat groups · C7 combobox logic · C8
 combobox DOM and `rerender`, calculator only · C9 combobox in ranges and grader · C10 combobox in planner ·
-C11 blank states · C12 Load example · C13 docs and docs/phase2-firefox-check.md.
+C11 blank states · C12 Load example · C13 docs.
+
+### What was built (C6 to C13)
+
+- **Groups** (src/stat-groups.js): Core, Elements, Faction damage, Gun, Melee, Spliced. Impact, Puncture and
+  Slash sit in Core. `select()` takes an optional `groupOf` and emits optgroups; blank choices stay first
+  and ungrouped.
+- **Stat search** (src/ui/combo-model.js, src/ui/combobox.js): an editable combobox (list autocomplete) in all
+  11 stat pickers. Matching is a case-insensitive substring of the name, or an alias (CC, CD, MS, IPS and so
+  on) that is equal or a prefix. The pure key reducer is unit-tested. Options use mousedown with
+  preventDefault so the input keeps focus. Blur commits only a single non-empty match, else reverts.
+- **`rerender(root, build)`** (dom.js) restores focus (and selection) to the element with the same `data-key`.
+  Shared helpers set keys: segmented `name|opt`, select its label, `only-here`, `weapon`, `copy-link`;
+  section modules add their own (`stat-N`, `value-N`, `lock-N`, `my-value-N`...).
+- **Deferred-change rule**: a `change` handler that triggers a re-render runs on `setTimeout(0)` (numberBox,
+  weaponPicker, ranges `sp-value`), and so does the combobox blur, so a re-render does not steal focus from a
+  Tab.
+- **Blank states** (src/blank.js, `blankState` in dom.js): plain leads, pure `isBlank*` helpers with tests,
+  for the calculator, grader, planner, Splice lookup and picks.
+- **Load example** (src/examples.js, `decodeExample`): shown only while the section is empty. The weapon goes
+  through `bind.carry` (this section only), then focus moves to the `data-summary` element.
+- **Table scrollbar**: `refreshTables()` in table-scroll.js is called after OCR, importer and worker results.
+- **Correction**: the -58.5 Ammo Maximum Splice example is in range for shotgun, pistol and archgun, not
+  "shotgun only".
+- Not verified in a browser (none available to the builder): combobox DOM, list placement, focus after a pick,
+  themes, narrow widths.

@@ -1516,3 +1516,13 @@ Buffs:
 - [x] In the Build Planner section, Spliced should have the same selectors as the positive stats, as should the negative. It should go LessThanOrEqualTo, EqualTo, GreaterThanOrEqualTo. They should also have hover tips that say "at most", "exactly", and "at least" respectively.
 - [x] Ranges: a "Splice lookup" view. Give a stat and the value shown (a curse with its minus) and it lists what it
       splices into, as a minimum and a best case (-58.5% Ammo Max on ++- gives Ammo Efficiency +73.1% to +73.5%).
+
+## Phase 2 C6 to C13: stat search, blank states, Load example (2026-12-05)
+
+Stat lists are grouped (Core, Elements, Faction damage, Gun, Melee, Spliced) and every stat picker is a search
+box (combobox) with aliases; the pure filter and key reducer are tested in test/combo-model.test.js. Re-renders
+keep keyboard focus via `data-key` (`rerender` in src/ui/dom.js), and change handlers that re-render are
+deferred a tick so Tab is not undone. Empty sections show a plain lead (src/blank.js) and, for four of them, a
+Load example button (src/examples.js, section-only weapon, test/examples.test.js). The pinned table scrollbar
+now refreshes after OCR, importer and worker results. Design details: docs/ux-redesign.md, "What was built".
+Browser behaviour was checked by code review only.
