@@ -73,9 +73,9 @@ its own prefix on every render, using `history.replaceState`:
 The importer handles many weapons at once, so it does not use the shared weapon. OCR takes the weapon from the
 screenshot. Rank and shape stay with each section: each means something different there.
 
-Storage: localStorage holds `closedSections` (main.js) and `share-opt-out` (share.js). Sections are native
-`<details class="panel">`, open unless they were closed before. A link opens its section only if the hash has
-exactly one prefix.
+Storage (as it was before Phase 1): localStorage held `closedSections` (main.js) and `share-opt-out` (share.js).
+Sections are native `<details class="panel">`, open unless they were closed before. A link opened its section
+only if the hash had exactly one prefix. Phase 1 replaces this; see "Open and closed sections" below.
 
 ### Hazards to fix before a shared weapon exists
 
@@ -151,6 +151,15 @@ exactly one prefix.
     to the URL. They live in memory only (owner's choice): a reload or a shared link starts clean.
   - The Recommended rolls gate is removed. Its section shows a plain, visible warning: unfinished, accuracy not
     guaranteed, use at your own risk. It joins `SECTIONS`.
+  - **Open and closed sections** (owner, 2026-12-05; src/ui/sections.js). Every section starts closed.
+    localStorage `openSections` holds the ones the viewer opened (missing means none); the old
+    `closedSections` key is removed on load, not migrated. A plain load opens a section if it is saved open,
+    or if the decoded link / address bar has data for it (non-default fields, or its own weapon). A link
+    with a destination (`s=X`, or a v1 single-prefix link) opens only X, closes the rest, and saves that as
+    the viewer's state. A viewer's toggle saves one section at a time. A page-made open (openSection, e.g.
+    "Recommended rolls for X") counts as the viewer's action and is saved. A section opened only because
+    the address bar has data for it is not saved, so closing it lasts until the next load that still
+    carries its data.
 - **URL v2 rules:**
   - `ver=2` comes first, then `w` (the global weapon), or `c` (class) when there's no weapon, then `s`
     (destination section, only on copied section links), then each section's non-default fields.
