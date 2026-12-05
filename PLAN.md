@@ -182,10 +182,10 @@ Melee:
 - [ ] **Heavy attacks.** The recovery after one (none counted), its follow through, and its forced procs by weapon
   type (none modelled).
 
-Excalibur:
-- [ ] **Precision Intensify on the panel.** Excalibur Prime's Arsenal reads 185 Strength from mods that give 95, so
-  the panel seems to count Precision Intensify's +90 for Exalted Blade (his 4th). Hover Exalted Blade's Strength and
-  Radial Blind's, with and without the mod: is it 95 and 185, or 185 and 275? Changes Strength for the Prime build.
+Precision Intensify:
+- [ ] **Does the panel count it on other frames?** On Excalibur Prime it does (185 with, 95 without). Hildryn's, Sirius &
+  Orion's and Revenant's panels add up without it. Check one of them in game, panel with and without the mod, and the
+  4th ability's hover. Changes whether their Strength is read too low.
 
 Rivens:
 - [ ] **Splicing a curse parent.** The wiki says a curse's "true" roll is used. Predict one splice, then compare;

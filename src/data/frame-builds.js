@@ -50,7 +50,7 @@ export const FRAME_BUILDS = {
   ],
   "Excalibur": [
     {"tab":"Persist (Umbra)","strength":276,"duration":155,"reads":69},
-    {"tab":"Config A (Prime)","strength":185,"duration":128,"reads":24},
+    {"tab":"Config A (Prime)","strength":95,"duration":128,"reads":24},
   ],
   "Follie": [
     {"tab":"Roar","strength":223,"duration":185,"reads":43,"molt":1},
