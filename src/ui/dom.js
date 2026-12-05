@@ -89,7 +89,7 @@ export function overrideLine(binding) {
     'Only in this section · ',
     button(`Use shared (${shared})`, `Use the shared weapon, ${shared}, in this section`, () => binding.useShared()),
     ' · ',
-    button('Make shared', 'Make this section's weapon the shared weapon', () => binding.makeShared()),
+    button('Make shared', "Make this section's weapon the shared weapon", () => binding.makeShared()),
   ]);
 }
 
