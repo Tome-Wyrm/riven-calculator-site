@@ -7,10 +7,10 @@ import { canRoll, weaponCanRoll, format, gradeRoll, letterGrade, range, rollScor
 import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
-import { groupOfId } from '../stat-groups.js';
+import { statPicker } from './combobox.js';
 import { sectionBinding } from './binding.js';
 import { openSection } from './sections.js';
 import { fitRows } from '../choices.js';
@@ -88,26 +88,26 @@ function statRows() {
       options.push([row.statId, `${statName(stat, state.cls)} (not expected on ${state.weapon})`]);
     }
     const input = /** @type {HTMLInputElement} */ (el('input', {
-      type: 'text', inputmode: 'decimal', value: row.value, placeholder: 'e.g. +267.2', 'aria-label': `Stat ${i + 1} value`,
+      type: 'text', inputmode: 'decimal', value: row.value, placeholder: 'e.g. +267.2', 'aria-label': `Stat ${i + 1} value`, 'data-key': `value-${i}`,
     }));
     // Results update as you type without rebuilding the inputs, so focus stays put.
     input.addEventListener('input', () => { row.value = input.value; renderResults(); });
-    const remove = el('button', { type: 'button', class: 'icon-button', 'aria-label': `Remove stat ${i + 1}` }, ['×']);
+    const remove = el('button', { type: 'button', class: 'icon-button', 'aria-label': `Remove stat ${i + 1}`, 'data-key': `remove-${i}` }, ['×']);
     // Locked (padlock in game): doesn't change the grade, but the Build planner uses it.
     const lock = el('button', {
-      type: 'button', class: 'icon-button lock', 'aria-label': `Stat ${i + 1} locked`, 'aria-pressed': String(!!row.locked),
+      type: 'button', class: 'icon-button lock', 'data-key': `lock-${i}`, 'aria-label': `Stat ${i + 1} locked`, 'aria-pressed': String(!!row.locked),
       title: 'Locked in game',
     }, ['🔒']);
     lock.addEventListener('click', () => { row.locked = !row.locked; render(); });
     remove.addEventListener('click', () => { state.rows.splice(i, 1); render(); });
     return el('div', { class: 'grade-row' }, [
-      select(`Stat ${i + 1}`, options, row.statId, v => { row.statId = v; render(); }, groupOfId),
+      statPicker(`Stat ${i + 1}`, options, row.statId, v => { row.statId = v; render(); }, { key: `stat-${i}` }),
       el('label', { class: 'field target' }, [input]),
       lock,
       remove,
     ]);
   });
-  const add = el('button', { type: 'button', class: 'copy-link' }, ['Add stat']);
+  const add = el('button', { type: 'button', class: 'copy-link', 'data-key': 'add-stat' }, ['Add stat']);
   add.addEventListener('click', () => { state.rows.push({ statId: options[0][0], value: '' }); render(); });
   return el('div', { class: 'grade-rows' }, [...rows, ...(state.rows.length < MAX_ROWS ? [add] : [])]);
 }
@@ -237,7 +237,7 @@ const open = new Set();
 
 /** @param {string} id */
 function spliceToggle(id) {
-  const b = el('button', { type: 'button', class: 'splice-toggle', 'aria-expanded': String(open.has(id)) },
+  const b = el('button', { type: 'button', class: 'splice-toggle', 'data-key': `splice-${id}`, 'aria-expanded': String(open.has(id)) },
     [`${open.has(id) ? '▾' : '▸'} Splices into`]);
   b.addEventListener('click', () => { open.has(id) ? open.delete(id) : open.add(id); renderResults(); });
   return b;
@@ -326,14 +326,14 @@ let root;
 let resultsBox;
 
 function renderResults() {
-  resultsBox.replaceChildren(results());
+  rerender(resultsBox, () => [results()]);
   saveFields('v', encodeGrader(state));
 }
 
 function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   resultsBox = el('div', { 'aria-live': 'polite' });
-  root.replaceChildren(controls(), ...[overrideLine(bind)].filter(x => x !== null), statRows(), resultsBox, copyLinkButton('v'));
+  rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null), statRows(), resultsBox, copyLinkButton('v')]);
   renderResults();
 }
 
