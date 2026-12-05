@@ -184,8 +184,9 @@ Melee:
 
 Precision Intensify:
 - [ ] **Does the panel count it on other frames?** On Excalibur Prime it does (185 with, 95 without). On Hildryn Prime it
-  doesn't (40 either way), but her Aegis Storm hover does (Damage/Second 200 > 260 with, 80 without). Sirius & Orion and
-  Revenant add up without it; check one. Find what makes Excalibur's panel count it (an Exalted 4th?).
+  doesn't (40 either way), but her Aegis Storm hover does (Damage/Second 200 > 260 with, 80 without). Wukong Prime's
+  doesn't either (100 alone; Primal Fury hover 300 > 570), so an Exalted 4th isn't it. Sirius & Orion and Revenant add
+  up without it. Find what makes Excalibur's panel count it (mod slot? something else in his build?).
 
 Rivens:
 - [ ] **Splicing a curse parent.** The wiki says a curse's "true" roll is used. Predict one splice, then compare;
