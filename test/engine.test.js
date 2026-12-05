@@ -193,3 +193,75 @@ test('goal sign follows the display side: recoil buffs are negative numbers', ()
   assert.equal(evaluateGoal({ stat: S.damage, cls: 'rifle', op: 'gte', target: -100 }).sign, '-');
   assert.equal(evaluateGoal({ stat: S.corpus, cls: 'rifle', op: 'gte', target: 1.65 }).sign, '+');
 });
+
+// ---- Golden values (captured from the code on 2026-12-05, Phase 0.3): any change here is a change
+// to what the site tells people. ----
+import { fittingShapes, inferSign } from '../src/engine.js';
+
+const GRADE_GOLDEN = [
+  // stat, class, shape, sign, shown, rank, lo, hi, mid
+  ['critChance', 'rifle', '++-', '+', 211.6, 8, 0.24878731466297846, 0.25103207299163827, 0.24990969382730838],
+  ['critChance', 'rifle', '+++-', '-', -143.1, 8, 0.7983599433777481, 0.8020637945209231, 0.8002118689493356], // a curse
+  ['damage', 'pistol', '++-', '+', 326.1, 8, 0.4991413844835605, 0.5006746279394181, 0.4999080062114893],
+  ['grineer', 'rifle', '++-', '+', 1.64, 8, 0.25121580037426267, 0.3260380613269716, 0.28862693085061714], // faction multiplier
+  ['corpus', 'shotgun', '+++', '+', 1.44, 8, 0.8703698503629633, 0.9938265946996018, 0.9320982225312826],
+  ['ammoMax', 'rifle', '++-', '-', -29.1, 8, 0.3954681720019688, 0.4123200417851084, 0.4038941068935386],
+  ['multishot', 'rifle', '++-', '+', 15.4, 0, 0.6683497567148018, 0.7020197778975226, 0.6851847673061622], // rank 0
+  ['recoil', 'rifle', '++-', '+', -136.3, 8, 0.5972687572805488, 0.6010098703281852, 0.599139313804367],
+  ['critChance', 'melee', '++', '+', 192.5, 8, 0, 0.002197741133447323, 0.0010988705667236615],  // clamped at the worst roll
+  ['critChance', 'melee', '++', '+', 235.2, 8, 0.9982695342899506, 1, 0.9991347671449753],       // clamped at the best roll
+  ['critChance', 'rifle', '++-', '+', 99, 3, 0.49767449264786473, 0.5027251995631224, 0.5001998461054936],
+  ['viral', 'shotgun', '+++-', '+', 101.3, 8, 0.4999997645249821, 0.504938033571673, 0.5024688990483276],
+];
+
+test('gradeRoll golden: lo / mid / hi for a spread of stats, signs, ranks', () => {
+  for (const [id, cls, shape, sign, shown, rank, lo, hi, mid] of GRADE_GOLDEN) {
+    const g = gradeRoll(S[id], cls, shape, sign, shown, rank);
+    const tag = `${id} ${cls} ${shape} ${sign} ${shown} r${rank}`;
+    near(g.lo, lo, 1e-12, `${tag} lo`);
+    near(g.hi, hi, 1e-12, `${tag} hi`);
+    near(g.mid, mid, 1e-12, `${tag} mid`);
+    assert.equal(g.possible, true, tag);
+  }
+});
+
+test('gradeRoll golden: values no roll can show are impossible and pinned to the nearer end', () => {
+  assert.deepEqual(gradeRoll(S.critChance, 'rifle', '++-', '+', 999), { lo: 1, hi: 1, mid: 1, possible: false });
+  assert.deepEqual(gradeRoll(S.critChance, 'rifle', '++-', '+', 1), { lo: 0, hi: 0, mid: 0, possible: false });
+  assert.deepEqual(gradeRoll(S.critChance, 'rifle', '++-', '+', 150.5, 0), { lo: 1, hi: 1, mid: 1, possible: false });
+  assert.deepEqual(gradeRoll(S.critChance, 'rifle', '+++-', '-', -60), { lo: 0, hi: 0, mid: 0, possible: false });
+});
+
+test('fittingShapes golden', () => {
+  const entries = ids => ids.map(([id, shown]) => ({ stat: S[id], shown }));
+  const cc = ['critChance', 222.7], cd = ['critDamage', 178.2], zoom = ['zoom', -35.6];
+  assert.deepEqual(fittingShapes(entries([cc, cd]), 1, 'rifle'), ['++-']);
+  assert.deepEqual(fittingShapes(entries([cc, cd]), 0, 'rifle'), []);       // 222.7 is not a ++ roll
+  assert.deepEqual(fittingShapes(entries([cc, cd, zoom]), 0, 'rifle'), ['++-']);
+  assert.deepEqual(fittingShapes(entries([cc, cd, zoom]), 1, 'rifle'), []);
+  assert.deepEqual(fittingShapes(entries([cc]), 2, 'rifle'), ['++-']);
+  assert.deepEqual(fittingShapes(entries([['critChance', 999]]), 1, 'rifle'), []);
+  assert.deepEqual(fittingShapes(entries([cc, cd]), 1, 'rifle', 0), []);    // rank 0 can't reach those values
+  assert.deepEqual(fittingShapes([], 3, 'rifle'), ['+++', '++-']);
+});
+
+test('inferSign golden', () => {
+  const is = (id, cls, t) => inferSign(S[id], cls, t);
+  assert.equal(is('critChance', 'rifle', 100), '+');
+  assert.equal(is('critChance', 'rifle', -50), '-');
+  assert.equal(is('recoil', 'rifle', -120), '+');         // a recoil buff shows negative
+  assert.equal(is('recoil', 'rifle', 50), '-');
+  assert.equal(is('grineer', 'rifle', 1.5), '+');         // faction: zero is x1
+  assert.equal(is('grineer', 'rifle', 0.6), '-');
+  assert.equal(is('grineer', 'rifle', 1), '+');
+  assert.equal(is('critChance', 'melee', 0), '+');
+  assert.equal(is('zoom', 'rifle', -30), '-');
+  assert.equal(is('zoom', 'rifle', 30), '+');
+  assert.equal(is('chanceToGainCombo', 'melee', 40), '-');
+  assert.equal(is('chanceToGainCombo', 'melee', -40), '-');
+  assert.equal(is('comboDuration', 'melee', -4), '-');
+  assert.equal(is('viral', 'rifle', 50), '+');             // spliced: always positive
+  assert.equal(is('viral', 'rifle', -5), '+');
+  assert.equal(is('critChance', 'nonexistent', 5), '+');   // a class the stat can't roll on: the number's own sign
+  assert.equal(is('critChance', 'nonexistent', -5), '-');
+});

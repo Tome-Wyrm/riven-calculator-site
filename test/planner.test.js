@@ -226,3 +226,62 @@ test('a locked curse is out of the positive draw, with several wanted curses too
   const lockIt = (/** @type {string} */ curse) => planBuild(mixed, { stage: 'post', have: [curse], shape: '++-' });
   assert.ok(lockIt('-slash').expectedCycles > lockIt('-impact').expectedCycles);
 });
+
+// ---- Golden values (captured 2026-12-05, Phase 0.3) ----
+import { splicedRollWindow } from '../src/planner.js';
+
+test('splicedRollWindow golden', () => {
+  const base = { cls: 'shotgun', positives: [], negative: null, shape: '+++-' };
+  const win = (t) => splicedRollWindow({ ...base, ...t });
+  const goal = (spliced, op, value) => ({ spliced, goals: { [spliced]: { op, value } } });
+  const eq = (got, want) => { near(got.lo, want.lo, 1e-12); near(got.hi, want.hi, 1e-12); };
+  eq(win(goal('viral', 'gte', 100)), { lo: 0.4358022669179971, hi: 1 });
+  eq(win(goal('viral', 'lte', 100)), { lo: 0, hi: 0.44074053596468804 });
+  eq(win(goal('viral', 'eq', 101.3)), { lo: 0.4999997645249821, hi: 0.504938033571673 });
+  eq(win(goal('viral', 'gte', 500)), { lo: 1, hi: 1 });          // unreachable: hi <= lo
+  eq(win(goal('viral', 'gte', 1)), { lo: 0, hi: 1 });            // every roll meets it
+  eq(win({ ...goal('orokin', 'gte', 1.5), cls: 'rifle', shape: '++-' }), { lo: 0, hi: 1 });
+  eq(win({ ...goal('orokin', 'eq', 1.6), cls: 'rifle', shape: '++-' }), { lo: 0, hi: 0.026749017516130798 });
+  eq(win({ ...goal('ammoEfficiency', 'gte', 70), cls: 'rifle', shape: '+++' }), { lo: 1, hi: 1 });
+  eq(win({ ...goal('ammoEfficiency', 'lte', 70), cls: 'rifle', shape: '+++' }), { lo: 0, hi: 1 });
+  assert.equal(win({ spliced: 'viral', goals: {} }), null);                       // no goal
+  assert.equal(win({ spliced: null, goals: { viral: { op: 'gte', value: 100 } } }), null); // no spliced stat
+});
+
+test('planBuild golden: the Felarx Viral plan, number for number', () => {
+  const p = planBuild(VIRAL);
+  assert.deepEqual(p.parents, ['toxin', 'cold']);
+  assert.deepEqual(p.alternatives, []);
+  near(p.expectedKuva, 1933551.0605472615, 1e-3);
+  near(p.expectedCycles, 279.8182651610531, 1e-6);
+  assert.equal(p.median.cycles, 203);
+  near(p.median.kuva, 1402734.968230824, 1e-3);
+  assert.equal(p.likely.cycles, 609);
+  near(p.likely.kuva, 4208204.904692472, 1e-3);
+  // [stage, have, action, kuva, cycles], in the order the plan lists them (pre, then by Kuva high to low;
+  // rows tied to within float noise keep this order).
+  const STEPS = [
+    ['pre', '', '-?', 1929874.3511248413, 277.7985677437838],
+    ['pre', '-critChance', '-critChance', 1927162.385706386, 277.3057551798389],
+    ['pre', 'toxin', 'toxin', 1905453.8383250416, 274.30437627216463],
+    ['pre', 'cold', 'cold', 1905453.8383250413, 274.3043762721646],
+    ['pre', 'toxin,-critChance', 'toxin', 1905453.8383250404, 274.30437627216446],
+    ['pre', 'cold,-critChance', 'cold', 1905453.8383250404, 274.30437627216446],
+    ['pre', 'toxin,cold', 'splice', 1827951.2737875476, 263.3490638428409],
+    ['pre', 'toxin,cold,-critChance', 'splice', 1770999.999999944, 252.99999999999199],
+    ['post', '', 'cycle', 1828037.7532227845, 263.56261510128184],
+    ['post', 'toxin', 'toxin', 1826999.9999999495, 260.9999999999928],
+    ['post', 'cold', 'cold', 1826999.999999949, 260.9999999999927],
+    ['post', 'cold,toxin', 'cold', 1826999.999999949, 260.9999999999927],
+    ['post', 'toxin,-critChance', '-critChance', 1770999.9999999446, 252.9999999999921],
+    ['post', '-critChance', '-critChance', 1770999.9999999441, 252.999999999992],
+    ['post', 'cold,-critChance', '-critChance', 1770999.9999999441, 252.99999999999204],
+  ];
+  assert.equal(p.steps.length, STEPS.length);
+  STEPS.forEach(([stage, have, action, kuva, cycles], i) => {
+    const s = p.steps[i];
+    assert.deepEqual([s.stage, s.have.join(), s.action, s.shape, s.good, s.high], [stage, have, action, '+++-', [], []], `step ${i}`);
+    near(s.kuva, kuva, 1e-3);
+    near(s.cycles, cycles, 1e-8);
+  });
+});
