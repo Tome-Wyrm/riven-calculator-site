@@ -148,7 +148,7 @@ exactly one prefix.
     destination only when the weapon differs from the global. The grader always takes the riven's weapon.
   - Switching weapon or class never deletes a section's choices. Choices that don't fit the class are hidden
     and ignored while computing, and come back when a fitting class returns. Hidden choices are never written
-    to the URL. They're kept in memory, and in localStorage where that's simple.
+    to the URL. They live in memory only (owner's choice): a reload or a shared link starts clean.
   - The Recommended rolls gate is removed. Its section shows a plain, visible warning: unfinished, accuracy not
     guaranteed, use at your own risk. It joins `SECTIONS`.
 - **URL v2 rules:**
