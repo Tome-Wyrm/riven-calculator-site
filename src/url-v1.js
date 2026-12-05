@@ -221,7 +221,8 @@ const negSlotOf = s => (s.negative ? [...new Set([s.negative, ...s.negAlts.filte
 export const encodePlanner = s => ({
   weapon: s.weapon, cls: s.cls, spliced: s.spliced, recipe: s.recipe,
   want: s.want.map((id, i) => slotOf(s, i).join('|')).filter(Boolean).join(','), neg: negSlotOf(s).join('|'), shape: s.shape,
-  min: s.want.map((id, i) => (id && s.mins[i] ? `${id}:${s.ops[i]}:${s.mins[i]}` : '')).filter(Boolean).join(','),
+  // "slot:id:op:value", the slot counted among the slots that have a stat (as `want` is written).
+  min: s.want.map((id, i) => [id, i]).filter(([id]) => id).map(([id, i], j) => (s.mins[i] ? `${j}:${id}:${s.ops[i]}:${s.mins[i]}` : '')).filter(Boolean).join(','),
   smin: s.spliced && s.splicedMin ? `${s.splicedOp}:${s.splicedMin}` : '',
   nmin: s.negative && s.negMin ? `${s.negOp}:${s.negMin}` : '',
   ...(s.from === 'mine' ? {
@@ -254,11 +255,18 @@ export function decodePlanner(raw, defaults) {
     shape: oneOf(/** @type {(Shape | 'any')[]} */ ([...SHAPE_ORDER, 'any'])),
     from: oneOf(/** @type {const} */ (['fresh', 'mine'])),
     mp: v => v.split(',').filter(id => STAT_BY_ID[id]).slice(0, 3),
-    min: v => Object.fromEntries(v.split(',').map(p => {
-      const [id, ...rest] = p.split(':');
-      const [op, value] = rest.length > 1 ? rest : ['gte', rest[0]];   // old links: "id:value"
-      return [id, { op: ['gte', 'lte', 'eq'].includes(op) ? op : 'gte', value }];
-    })),
+    // "0:damage:gte:100" (slot, stat, op, value). Older links: "damage:gte:100" or "damage:100", keyed by the stat.
+    min: v => {
+      /** @type {Record<string, {op: string, value: string}>} */ const bySlot = {}, byId = {};
+      for (const p of v.split(',')) {
+        let [a, ...rest] = p.split(':');
+        const slot = /^\d$/.test(a) && rest.length === 3 ? a : null;
+        if (slot !== null) a = rest.shift() ?? '';
+        const [op, value] = rest.length > 1 ? rest : ['gte', rest[0]];
+        (slot !== null ? bySlot : byId)[slot ?? a] = { op: ['gte', 'lte', 'eq'].includes(op) ? op : 'gte', value };
+      }
+      return { bySlot, byId };
+    },
     mv: v => Object.fromEntries(v.split(',').map(p => p.split(':'))),
     smin: opValue,
     nmin: opValue,
@@ -280,8 +288,9 @@ export function decodePlanner(raw, defaults) {
   if (saved.mn !== undefined) out.myNeg = saved.mn;
   if (saved.ml) out.myLocks = saved.ml;
   if (saved.min) {
-    out.mins = out.want.map(id => saved.min[id]?.value ?? '');
-    out.ops = out.want.map(id => saved.min[id]?.op ?? 'gte');
+    const goal = (/** @type {string} */ id, /** @type {number} */ i) => saved.min.bySlot[i] ?? (id ? saved.min.byId[id] : undefined);
+    out.mins = out.want.map((id, i) => goal(id, i)?.value ?? '');
+    out.ops = out.want.map((id, i) => goal(id, i)?.op ?? 'gte');
   }
   if (saved.mv) out.myVals = out.myPos.map(id => saved.mv[id] ?? '');
   if (saved.smin) { out.splicedOp = saved.smin.op; out.splicedMin = saved.smin.value; }

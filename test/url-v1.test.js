@@ -234,3 +234,16 @@ test('decoders do not change the defaults they are given', () => {
   decodeModel({ lvl: '200', sp: '1', perks: '0.2.2.0' }, m);
   assert.deepEqual(m, defaultModel());
 });
+
+test('p: each slot keeps its own minimum, even when stats repeat across slots', () => {
+  const s = {
+    ...PLANNER, want: ['critChance', 'damage', 'critChance'], alts: [['damage'], ['critChance'], []],
+    mins: ['100', '50', '70'], ops: ['gte', 'lte', 'eq'],
+  };
+  const back = decodePlanner(wire('p', encodePlanner(s)), PLANNER);
+  assert.deepEqual([back.mins, back.ops], [s.mins, s.ops]);
+  // An empty slot in the middle: slots are counted as written in `want`.
+  const gap = { ...PLANNER, want: ['damage', '', 'multishot'], mins: ['1', '', '2'], ops: ['gte', 'gte', 'lte'] };
+  const g = decodePlanner(wire('p', encodePlanner(gap)), PLANNER);
+  assert.deepEqual([g.want.slice(0, 2), g.mins.slice(0, 2), g.ops.slice(0, 2)], [['damage', 'multishot'], ['1', '2'], ['gte', 'lte']]);
+});
