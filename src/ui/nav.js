@@ -19,6 +19,15 @@ export function activeSection(tops, navBottom, atPageBottom) {
 }
 
 /**
+ * Whether the page is scrolled to its end. A page that cannot scroll, or sits at the top, is not "at the
+ * bottom" (so the last section is not marked when everything is closed).
+ * @param {number} scrollY @param {number} viewportHeight @param {number} scrollHeight
+ */
+export function atBottom(scrollY, viewportHeight, scrollHeight) {
+  return scrollHeight > viewportHeight + 2 && scrollY > 0 && viewportHeight + scrollY >= scrollHeight - 2;
+}
+
+/**
  * Whether the sideways-scrolling strip hides links past its left or right edge.
  * @param {number} scrollLeft @param {number} clientWidth @param {number} scrollWidth @returns {{left: boolean, right: boolean}}
  */
@@ -45,6 +54,11 @@ function showInStrip(strip, item) {
   else if (item.offsetLeft + item.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = item.offsetLeft + item.offsetWidth - strip.clientWidth + 8;
 }
 
+/** The section a nav click chose, kept marked until the viewer next scrolls (wheel, touch or keys). @type {number} */
+let held = -1;
+/** The last marked section, so the strip is only moved when it changes (not on every scroll of the strip). */
+let shown = -2;
+
 /** Marks the link of the section in view and keeps it visible in the strip; shows the overflow cues. */
 function highlight() {
   const nav = /** @type {HTMLElement | null} */ (document.querySelector('.site-nav'));
@@ -53,13 +67,14 @@ function highlight() {
   const prefixes = /** @type {(keyof typeof SECTIONS)[]} */ (Object.keys(SECTIONS));
   const tops = prefixes.map(p => /** @type {HTMLElement} */ (document.getElementById(SECTIONS[p])).getBoundingClientRect().top);
   const root = document.documentElement;
-  const at = activeSection(tops, nav.getBoundingClientRect().bottom, window.innerHeight + window.scrollY >= root.scrollHeight - 2);
+  const at = held >= 0 ? held : activeSection(tops, nav.getBoundingClientRect().bottom, atBottom(window.scrollY, window.innerHeight, root.scrollHeight));
   for (const a of /** @type {HTMLElement[]} */ ([...strip.querySelectorAll('a[data-section]')])) {
     if (a.dataset.section === prefixes[at]) {
       a.setAttribute('aria-current', 'location');
-      showInStrip(strip, a);
+      if (at !== shown) showInStrip(strip, a);
     } else a.removeAttribute('aria-current');
   }
+  shown = at;
   for (const s of /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.strip')])) updateCue(s);
 }
 
@@ -74,7 +89,11 @@ export function setupNav() {
     requestAnimationFrame(() => { queued = false; highlight(); });
   };
   window.addEventListener('resize', () => { measure(); later(); });
+  // The bar's height changes when a help text opens in it or its rows wrap differently.
+  const bar = document.querySelector('.site-nav');
+  for (const t of ['toggle', 'focusin', 'click']) bar?.addEventListener(t, () => setTimeout(measure, 0), true);
   window.addEventListener('scroll', later);
+  for (const t of ['wheel', 'touchmove', 'keydown']) window.addEventListener(t, () => { if (held >= 0) { held = -1; later(); } }, { passive: true });
   document.addEventListener('toggle', later, true);   // a section opening or closing moves the others
   // Every sideways strip updates its cue as it scrolls. A focused item that sticks out is brought in
   // horizontally by the browser's own focus scroll; the cue follows.
@@ -88,6 +107,8 @@ export function setupNav() {
     e.preventDefault();
     const key = /** @type {keyof typeof SECTIONS} */ (prefix);
     openSection(key);
+    held = Object.keys(SECTIONS).indexOf(key);
+    later();
     /** @type {HTMLElement | null} */ (document.getElementById(SECTIONS[key])?.querySelector('summary'))?.focus({ preventScroll: true });
   });
 }

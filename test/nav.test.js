@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activeSection, overflowCue } from '../src/ui/nav.js';
+import { activeSection, atBottom, overflowCue } from '../src/ui/nav.js';
 
 test('activeSection: the last section whose top has reached the bar', () => {
   assert.equal(activeSection([300, 900, 1500], 100, false), -1);      // above the first section
@@ -21,4 +21,12 @@ test('overflowCue: arrows show only for links hidden past an edge', () => {
   assert.deepEqual(overflowCue(100, 300, 500), { left: true, right: true });
   assert.deepEqual(overflowCue(200, 300, 500), { left: true, right: false });
   assert.deepEqual(overflowCue(0.4, 300, 300.6), { left: false, right: false });  // sub-pixel noise
+});
+
+test('atBottom: only a page that can scroll, and has scrolled, is at its bottom', () => {
+  assert.equal(atBottom(0, 800, 800), false);      // nothing to scroll (all sections closed)
+  assert.equal(atBottom(0, 800, 1600), false);     // at the top
+  assert.equal(atBottom(800, 800, 1600), true);
+  assert.equal(atBottom(799, 800, 1600), true);    // within the slack
+  assert.equal(atBottom(500, 800, 1600), false);
 });
