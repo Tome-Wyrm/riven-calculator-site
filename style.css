@@ -308,6 +308,7 @@ table.ranges {
   padding: 12px 14px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.25); font-size: 0.9rem;
 }
 .share-card p { margin: 6px 0; }
+.share-card .share-ask { display: block; margin-top: 6px; font-size: 1.1rem; }
 .share-card .sub { color: var(--muted); font-size: 0.8rem; }
 .share-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .share-actions { display: flex; gap: 8px; flex-wrap: wrap; }

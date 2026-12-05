@@ -101,7 +101,7 @@ export function offerShare(offer) {
   card = el('aside', { class: 'share-card', 'aria-label': 'Send as test data' }, [
     el('div', { class: 'share-head' }, [el('strong', {}, ['Help improve the reader?']), close]),
     el('p', {}, [offer.kind === 'screenshot'
-      ? 'Send this screenshot and what was read as test data. Correct anything wrong in the grader first, and the fixes go too.'
+      ? ['Send this screenshot and what was read as test data. ', el('strong', { class: 'share-ask' }, ['Correct anything wrong in the grader first, and the fixes go too.'])]
       : 'Send these rivens as test data. Their exact rolls help check the odds the planner uses.']),
     el('div', { class: 'share-actions' }, [sendBtn, copyBtn]),
     status,
