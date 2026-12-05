@@ -11,6 +11,7 @@ import { mountPlanner } from './ui/planner.js';
 import { mountPicks } from './ui/picks.js';
 import { initHash, watchHash } from './ui/hash.js';
 import { setupSections } from './ui/sections.js';
+import { setupHelp } from './ui/dom.js';
 import { mountSharedWeapon } from './ui/shared-weapon.js';
 
 const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -32,4 +33,5 @@ byId('weapons-updated').textContent = WEAPONS_UPDATED;
 // `linked.target` (for the open rule, see src/ui/sections.js) is the link's `s` (or a v1 single-prefix link's section). The bar was already rewritten
 // without `s` above: it only says where to open, so a reload or a copy of the bar doesn't repeat it.
 setupSections(linked);
+setupHelp();
 watchHash();

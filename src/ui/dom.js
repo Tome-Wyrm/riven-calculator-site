@@ -69,7 +69,54 @@ export function onlyHereToggle(binding) {
   const box = /** @type {HTMLInputElement} */ (el('input', { type: 'checkbox', 'aria-label': 'Only here: use this weapon in this section only' }));
   box.checked = binding.overridden();
   box.addEventListener('change', () => binding.onlyHere(box.checked));
-  return el('label', { class: 'field only-here', title: 'Keep this weapon in this section only, instead of changing the shared weapon' }, [box, el('span', {}, ['Only here'])]);
+  // The help sits beside the label, not inside it: a click on the help must not tick the box.
+  return el('span', { class: 'only-here-wrap' }, [
+    el('label', { class: 'field only-here' }, [box, el('span', {}, ['Only here'])]),
+    helpTip(`only-here-${binding.sec}`, 'Only here', 'Use this weapon in this section only. The other sections keep the shared weapon.'),
+  ]);
+}
+
+/** Help keys left open, so a re-render of the section does not close a help the viewer has open. */
+const helpOpen = new Set();
+
+/**
+ * A small "?" that opens a help text: <details class="help">. Never put it inside a panel <summary> or a
+ * <label>. Esc, a click outside and opening another help close it (see `setupHelp`). Do not put bare
+ * "#fragment" links in the text: the page reloads on a hash it did not write.
+ * @param {string} key  one per place, so its open state survives a re-render
+ * @param {string} name  what it explains (read out as "Help: name")
+ * @param {string | Node | (string | Node)[]} content
+ */
+export function helpTip(key, name, content) {
+  const d = /** @type {HTMLDetailsElement} */ (el('details', { class: 'help', 'data-help': key }, [
+    el('summary', {}, [el('span', { 'aria-hidden': 'true' }, ['?']), el('span', { class: 'visually-hidden' }, [`Help: ${name}`])]),
+    el('div', { class: 'help-body' }, Array.isArray(content) ? content : [content]),
+  ]));
+  if (helpOpen.has(key)) d.open = true;
+  d.addEventListener('toggle', () => { if (d.open) helpOpen.add(key); else helpOpen.delete(key); });
+  return d;
+}
+
+/** Once, at load: Esc closes the open help and puts focus back on its "?", a click outside closes it, and only one is open at a time. */
+export function setupHelp() {
+  const opened = () => /** @type {HTMLDetailsElement[]} */ ([...document.querySelectorAll('details.help[open]')]);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    for (const d of opened()) {
+      d.open = false;
+      /** @type {HTMLElement | null} */ (d.querySelector('summary'))?.focus();
+    }
+  });
+  document.addEventListener('click', e => {
+    const t = /** @type {Node | null} */ (e.target);
+    for (const d of opened()) if (!t || !d.contains(t)) d.open = false;
+  });
+  // `toggle` does not bubble: listen in the capture phase.
+  document.addEventListener('toggle', e => {
+    const d = /** @type {HTMLDetailsElement} */ (e.target);
+    if (!d.matches?.('details.help') || !d.open) return;
+    for (const o of opened()) if (o !== d) o.open = false;
+  }, true);
 }
 
 /**
