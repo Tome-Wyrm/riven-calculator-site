@@ -159,14 +159,17 @@ export function mountOcr(container) {
     const f = imageFrom(e.dataTransfer);
     if (f) showScreenshot(f);
   });
-  // A file dropped beside the zone would make the browser navigate to it (a file:/// security error
-  // from an http page). Swallow it, unless it lands on a file input, which takes drops itself.
-  for (const type of ['dragover', 'drop']) {
-    document.addEventListener(type, e => {
-      const t = /** @type {HTMLInputElement | null} */ (e.target);
-      if (e.dataTransfer?.types.includes('Files') && !(t && t.tagName === 'INPUT' && t.type === 'file')) e.preventDefault();
-    });
-  }
+  // Something dropped beside the zone (a file, or an image dragged from another tab) would make the
+  // browser open it in place of the page. Swallow every drop, except on text boxes and file inputs,
+  // which take drops themselves; an image file dropped anywhere is read like a paste.
+  const ownDrop = (/** @type {EventTarget | null} */ t) => t instanceof HTMLElement && /INPUT|TEXTAREA/.test(t.tagName);
+  document.addEventListener('dragover', e => { if (!ownDrop(e.target)) e.preventDefault(); });
+  document.addEventListener('drop', e => {
+    if (e.defaultPrevented || ownDrop(e.target)) return;
+    e.preventDefault();
+    const f = imageFrom(e.dataTransfer);
+    if (f) showScreenshot(f);
+  });
   // Paste anywhere on the page, unless the cursor is in a text box.
   document.addEventListener('paste', e => {
     const t = /** @type {HTMLElement | null} */ (e.target);
