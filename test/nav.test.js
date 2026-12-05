@@ -1,0 +1,24 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { activeSection, overflowCue } from '../src/ui/nav.js';
+
+test('activeSection: the last section whose top has reached the bar', () => {
+  assert.equal(activeSection([300, 900, 1500], 100, false), -1);      // above the first section
+  assert.equal(activeSection([90, 900, 1500], 100, false), 0);
+  assert.equal(activeSection([-800, 60, 700], 100, false), 1);
+  assert.equal(activeSection([-800, -200, 110], 100, false), 2);      // within the slack of the bar
+  assert.equal(activeSection([-800, -200, 300], 100, false), 1);
+});
+
+test('activeSection: at the end of the page the last section is active, however short', () => {
+  assert.equal(activeSection([-800, -200, 300], 100, true), 2);
+  assert.equal(activeSection([], 100, true), -1);
+});
+
+test('overflowCue: arrows show only for links hidden past an edge', () => {
+  assert.deepEqual(overflowCue(0, 400, 400), { left: false, right: false });     // all fits
+  assert.deepEqual(overflowCue(0, 300, 500), { left: false, right: true });
+  assert.deepEqual(overflowCue(100, 300, 500), { left: true, right: true });
+  assert.deepEqual(overflowCue(200, 300, 500), { left: true, right: false });
+  assert.deepEqual(overflowCue(0.4, 300, 300.6), { left: false, right: false });  // sub-pixel noise
+});
