@@ -314,9 +314,10 @@ function reportLink(oddities) {
     problem: oddities.join('\n'),
   });
   const a = el('a', { href: `${ISSUES_URL}?${params}`, target: '_blank', rel: 'noopener' }, ['report it on GitHub']);
-  return el('p', { class: 'note warn' }, [
-    "If these are the real values from the game, the site's data may be wrong: please ", a,
-    ' with a screenshot of the riven. (Old rivens from before a balance change can also show values that no longer roll.)']);
+  return el('div', { class: 'note warn big' }, [
+    el('p', {}, [el('strong', {}, ['Currently invalid riven. Please check the shape and stat values.'])]),
+    el('p', {}, ['Any riven rolled before October 22nd, 2026 (The Icebind Hotfix in the Iceblade of Narin patch) will have frozen at the old disposition values, and cannot be accurately graded by this tool.']),
+    el('p', {}, ["If these are the real values from a riven rolled since then, the site's data may be wrong: please ", a, ' with a screenshot of the riven.'])]);
 }
 
 /** @type {HTMLElement} */

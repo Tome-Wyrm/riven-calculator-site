@@ -282,6 +282,9 @@ table.ranges {
 .pos-text { color: var(--text); }
 .neg-text { color: var(--neg-text); }
 .note.warn { color: var(--neg-text); background: var(--neg-bg); padding: 6px 10px; border-radius: var(--radius); }
+.note.warn.big { font-size: 1.1rem; padding: 10px 14px; }
+.note.warn.big p { margin: 0 0 8px; }
+.note.warn.big p:last-child { margin: 0; }
 
 @media (max-width: 600px) {
   .site-header h1 { font-size: 1.6rem; }
