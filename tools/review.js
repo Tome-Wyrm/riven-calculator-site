@@ -13,7 +13,7 @@ const DIR = '../test/fixtures/local/';
 const KEY = 'riven-review-v1';
 
 /** @typedef {{file: string, weapon: string | null, rank: number | null, stats: string[], locked: string[], source?: string, problems?: string[]}} Item */
-/** @typedef {{verdict: 'ok' | 'partial' | 'reject' | 'twoCards' | 'splice', checked?: Part[], weapon?: string | null, rank?: number | null, stats?: string[], locked?: string[], obstructed?: boolean}} Review */
+/** @typedef {{verdict: 'ok' | 'partial' | 'reject' | 'twoCards' | 'splice' | 'multi', checked?: Part[], weapon?: string | null, rank?: number | null, stats?: string[], locked?: string[], obstructed?: boolean}} Review */
 
 /** @type {Item[]} */
 const queue = await (await fetch(DIR + 'review-queue.json', { cache: 'no-store' })).json();
@@ -33,17 +33,19 @@ const statLabel = (/** @type {import('../src/data/stats.js').Stat} */ s) => s.na
 /** @typedef {'rank' | 'weapon' | 'stats'} Part */
 /** @type {Part[]} */
 const PARTS = ['rank', 'weapon', 'stats'];
-const MODES = /** @type {const} */ ([['rank', 'Rank'], ['weapon', 'Weapon'], ['stats', 'Stats'], ['all', 'Everything']]);
+const MODES = /** @type {const} */ ([['rank', 'Rank'], ['weapon', 'Weapon'], ['stats', 'Stats'], ['all', 'Everything'], ['multi', 'Multi-card']]);
 const MODE_KEY = 'riven-review-mode';
-/** @type {Part | 'all'} */
+/** @type {Part | 'all' | 'multi'} */
 let mode = 'all';
-try { const m = localStorage.getItem(MODE_KEY); if (MODES.some(([v]) => v === m)) mode = /** @type {Part | 'all'} */ (m); } catch { /* default */ }
+try { const m = localStorage.getItem(MODE_KEY); if (MODES.some(([v]) => v === m)) mode = /** @type {Part | 'all' | 'multi'} */ (m); } catch { /* default */ }
 
 /** Parts already checked on a card (an answer accepted before modes existed counts as all of them). @param {Review | undefined} r */
 const checkedParts = r => r?.verdict === 'ok' ? r.checked ?? PARTS : r?.verdict === 'partial' ? r.checked ?? [] : [];
 /** Whether the card needs nothing more in the current mode. @param {string} file */
 function done(file) {
   const r = saved[file];
+  // The multi-card view is just the parked images: everything else counts as done there.
+  if (mode === 'multi') return r?.verdict !== 'multi';
   if (!r) return false;
   if (r.verdict !== 'ok' && r.verdict !== 'partial') return true;
   return mode === 'all' ? r.verdict === 'ok' : checkedParts(r).includes(mode);
@@ -139,8 +141,8 @@ function locate(file) {
  */
 async function showZoom(file) {
   // A fixed height keeps the form from jumping as the close-ups change size.
-  $('zoom').style.minHeight = mode === 'all' ? '' : '410px';
-  if (mode === 'all') { $('zoom').replaceChildren(); return; }
+  $('zoom').style.minHeight = mode === 'all' || mode === 'multi' ? '' : '410px';
+  if (mode === 'all' || mode === 'multi') { $('zoom').replaceChildren(); return; }
   $('zoom').replaceChildren(el('p', { class: 'sub' }, ['Finding the card…']));
   const found = await locate(file);
   if (found === undefined || queue[index].file !== file) return;
@@ -175,6 +177,9 @@ function show() {
   locate(item.file).then(found => {
     const n = found?.spot?.cards;
     if (found === undefined || queue[index].file !== item.file) return;
+    // Several cards don't go through this review (the card splitter needs its own mode): park the
+    // image for the Multi-card view and move on. "Not several cards" there puts it back.
+    if (n >= 2 && !saved[item.file] && mode !== 'multi') { saved[item.file] = { verdict: 'multi' }; store(); nextUndone(); return; }
     $('cardCount').className = n >= 2 ? 'bad' : 'ok';
     $('cardCount').textContent = !found ? ' · card count failed (see the console)' : !found.spot ? ' · no card found'
       : n >= 2 ? ` · ${n} titles/MR bars found: several cards (two cards or a splice screen?)` : ' · one card found';
@@ -186,7 +191,7 @@ function show() {
   const edited = expected[item.file]?.edited;
   $('status').replaceChildren(`${index + 1} / ${queue.length} · ${item.file}${item.source ? ` (${item.source})` : ''} · done in this mode ${reviewed}`,
     ...(edited === undefined ? [] : [' · ', el('span', { class: edited ? 'ok' : 'bad' }, [edited ? 'sender edited the draft' : "sender didn't edit the draft"])]),
-    ...(prior ? [' · ', el('span', { class: 'done' }, [`this one: ${prior.verdict === 'ok' ? 'accepted' : prior.verdict === 'partial' ? `checked ${checkedParts(prior).join(', ')}` : prior.verdict === 'twoCards' ? 'two cards' : prior.verdict === 'splice' ? 'splice screen' : 'not usable'}`])] : []),
+    ...(prior ? [' · ', el('span', { class: 'done' }, [`this one: ${prior.verdict === 'ok' ? 'accepted' : prior.verdict === 'partial' ? `checked ${checkedParts(prior).join(', ')}` : prior.verdict === 'twoCards' ? 'two cards' : prior.verdict === 'splice' ? 'splice screen' : prior.verdict === 'multi' ? 'parked: several cards' : 'not usable'}`])] : []),
     el('span', { id: 'cardCount' }, [' · counting cards…']),
     ...(item.kind ? [' · ', el('span', { class: item.kind === 'standard' ? 'ok' : 'bad' }, [`${item.kind}: ${item.why}`])] : []),
     ...(item.problems?.length ? [` · reader flagged: ${item.problems.join(', ')}`] : []));
@@ -207,7 +212,8 @@ function show() {
   /** Hidden outside its own mode (its value still saves). @param {Part} part @param {HTMLElement} e */
   const only = (part, e) => { if (mode !== 'all' && mode !== part) e.hidden = true; return e; };
   const modes = el('div', { class: 'buttons modes' }, MODES.map(([m, label], i) => {
-    const b = btn(label, m === mode ? 'accept' : '', () => setMode(m));
+    const parked = queue.filter(q => saved[q.file]?.verdict === 'multi').length;
+    const b = btn(m === 'multi' ? `${label} (${parked})` : label, m === mode ? 'accept' : '', () => setMode(m));
     b.title = `Alt+${i + 1}`;
     return b;
   }));
@@ -226,10 +232,11 @@ function show() {
       ' Obstructed (cursor or overlay over some text)'])),
     ...rows.map(row => only('stats', row)),
     el('div', { class: 'buttons' }, [
-      btn('Accept ✓', 'accept', accept),
+      ...(mode === 'multi' ? [] : [btn('Accept ✓', 'accept', accept)]),
       btn('Not usable', '', () => decide('reject')),
       btn('Two cards', '', () => decide('twoCards')),
       btn('Splice screen', '', () => decide('splice')),
+      ...(prior?.verdict === 'multi' ? [btn('Not several cards', '', unpark)] : []),
     ]),
     el('div', { class: 'buttons' }, [
       btn('← Back', '', () => go(-1)),
@@ -257,7 +264,7 @@ function moveBtn(/** @type {string} */ text, /** @type {number} */ dir) {
   return b;
 }
 
-/** @param {Part | 'all'} m */
+/** @param {Part | 'all' | 'multi'} m */
 function setMode(m) {
   mode = m;
   try { localStorage.setItem(MODE_KEY, m); } catch { /* not remembered */ }
@@ -267,14 +274,21 @@ function setMode(m) {
 function nextUndone() {
   const n = queue.findIndex((q, i) => i > index && !done(q.file));
   const wrap = n >= 0 ? n : queue.findIndex(q => !done(q.file));
-  if (wrap >= 0 && wrap !== index) { index = wrap; show(); } else go(1);
+  if (wrap >= 0 && wrap !== index) { index = wrap; show(); } else if (mode === 'multi') show(); else go(1);
 }
 
 /** Saves the whole form, marking this mode's part (or every part) as checked. */
 function accept() {
+  if (mode === 'multi') return;
   const file = queue[index].file;
   const checked = mode === 'all' ? PARTS : PARTS.filter(p => p === mode || checkedParts(saved[file]).includes(p));
   saved[file] = { ...current(), verdict: checked.length === PARTS.length ? 'ok' : 'partial', checked };
+  store();
+  nextUndone();
+}
+/** Back into the ordinary review. */
+function unpark() {
+  delete saved[queue[index].file];
   store();
   nextUndone();
 }
@@ -296,7 +310,7 @@ function download() {
   const out = {};
   for (const item of queue) {
     const r = saved[item.file];
-    if (!r || r.verdict === 'partial') continue;   // not every part checked yet
+    if (!r || r.verdict === 'partial' || r.verdict === 'multi') continue;   // not every part checked yet, or parked
     out[item.file] = r.verdict === 'ok'
       ? { weapon: r.weapon, rank: r.rank, stats: r.stats, locked: r.locked, ...(r.obstructed ? { obstructed: true } : {}), source: item.source }
       : r.verdict === 'twoCards' ? { twoCards: true, source: item.source }
@@ -324,7 +338,7 @@ document.addEventListener('keydown', e => {
     const box = /** @type {HTMLInputElement} */ ($('form').querySelector('[name=obstructed]'));
     box.checked = !box.checked;
   }
-  else if (e.altKey && /^[1-4]$/.test(e.key)) { e.preventDefault(); setMode(MODES[Number(e.key) - 1][0]); }
+  else if (e.altKey && /^[1-5]$/.test(e.key)) { e.preventDefault(); setMode(MODES[Number(e.key) - 1][0]); }
   else if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
   else if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); go(1); }
 });
