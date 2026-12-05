@@ -119,7 +119,7 @@ function locate(file) {
   // The close-ups are cut from this same copy of the file, never from the page's <img>, which may
   // already be showing another card by the time the read finishes.
   if (!located.has(file)) located.set(file, fetch(DIR + file).then(r => r.blob())
-    .then(async blob => ({ spot: await locateCard(blob), img: await createImageBitmap(blob) })).catch(() => null));
+    .then(async blob => ({ spot: await locateCard(blob), img: await createImageBitmap(blob) })).catch(e => { console.error(file, e); return null; }));
   return /** @type {Promise<any>} */ (located.get(file));
 }
 
@@ -164,9 +164,10 @@ function show() {
   showZoom(item.file);
   locate(item.file).then(found => {
     const n = found?.spot?.cards;
-    if (queue[index].file !== item.file || !n) return;
+    if (queue[index].file !== item.file) return;
     $('cardCount').className = n >= 2 ? 'bad' : 'ok';
-    $('cardCount').textContent = n >= 2 ? `${n} titles/MR bars found: several cards (two cards or a splice screen?)` : 'one card found';
+    $('cardCount').textContent = !found ? ' · card count failed (see the console)' : !found.spot ? ' · no card found'
+      : n >= 2 ? ` · ${n} titles/MR bars found: several cards (two cards or a splice screen?)` : ' · one card found';
   });
   // Have the next card's close-up ready.
   if (queue[index + 1]) locate(queue[index + 1].file);
@@ -176,7 +177,7 @@ function show() {
   $('status').replaceChildren(`${index + 1} / ${queue.length} · ${item.file}${item.source ? ` (${item.source})` : ''} · done in this mode ${reviewed}`,
     ...(edited === undefined ? [] : [' · ', el('span', { class: edited ? 'ok' : 'bad' }, [edited ? 'sender edited the draft' : "sender didn't edit the draft"])]),
     ...(prior ? [' · ', el('span', { class: 'done' }, [`this one: ${prior.verdict === 'ok' ? 'accepted' : prior.verdict === 'partial' ? `checked ${checkedParts(prior).join(', ')}` : prior.verdict === 'twoCards' ? 'two cards' : prior.verdict === 'splice' ? 'splice screen' : 'not usable'}`])] : []),
-    ' · ', el('span', { id: 'cardCount' }),
+    el('span', { id: 'cardCount' }, [' · counting cards…']),
     ...(item.kind ? [' · ', el('span', { class: item.kind === 'standard' ? 'ok' : 'bad' }, [`${item.kind}: ${item.why}`])] : []),
     ...(item.problems?.length ? [` · reader flagged: ${item.problems.join(', ')}`] : []));
 
