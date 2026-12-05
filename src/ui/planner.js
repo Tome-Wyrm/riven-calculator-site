@@ -8,10 +8,10 @@ import { SHAPE_ORDER, format, range } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
-import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
-import { groupOfId } from '../stat-groups.js';
+import { statPicker } from './combobox.js';
 import { sectionBinding } from './binding.js';
 import { openSection } from './sections.js';
 import { fitPlanner, emptyPlannerStash } from '../choices.js';
@@ -115,7 +115,7 @@ function parentRolls(shape) {
 /** A padlock toggle for one of your riven's stats. @param {string} id */
 function lockToggle(id) {
   const on = state.myLocks.includes(id);
-  const b = el('button', { type: 'button', class: 'icon-button lock', 'aria-pressed': String(on), 'aria-label': `${name(id)} locked`, title: 'Locked now' }, ['🔒']);
+  const b = el('button', { type: 'button', class: 'icon-button lock', 'data-key': `lock-${id}`, 'aria-pressed': String(on), 'aria-label': `${name(id)} locked`, title: 'Locked now' }, ['🔒']);
   b.addEventListener('click', () => {
     state.myLocks = on ? state.myLocks.filter(x => x !== id) : [...state.myLocks, id];
     render();
@@ -143,10 +143,12 @@ function nextMove(action, parents, spliced) {
  * A number box that updates on change (not every keystroke, so re-rendering doesn't steal focus).
  * @param {string} labelText @param {string} value @param {string} placeholder @param {(v: string) => void} onChange
  * @param {string} [shown]  the visible label, if different ('' for none: labelText stays as the accessible name)
+ * @param {string} [key]  data-key, unique in the section (default: labelText)
  */
-function numberBox(labelText, value, placeholder, onChange, shown = labelText) {
-  const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', inputmode: 'decimal', value, placeholder, 'aria-label': labelText }));
-  input.addEventListener('change', () => onChange(input.value.trim()));
+function numberBox(labelText, value, placeholder, onChange, shown = labelText, key = labelText) {
+  const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', inputmode: 'decimal', value, placeholder, 'aria-label': labelText, 'data-key': key }));
+  // After the focus has moved on: with Tab, `change` comes before the next control has focus, and the re-render must not take it back.
+  input.addEventListener('change', () => { const v = input.value.trim(); setTimeout(() => onChange(v), 0); });
   return el('label', { class: 'field target' }, [...(shown ? [el('span', {}, [shown])] : []), input]);
 }
 
@@ -233,7 +235,7 @@ function controls() {
     ]),
     ...[overrideLine(bind)].filter(x => x !== null),
     el('div', { class: 'controls' }, [
-      select('Spliced', splicedOptions, state.spliced, v => set({ spliced: v }), groupOfId),
+      statPicker('Spliced', splicedOptions, state.spliced, v => set({ spliced: v })),
       ...(state.spliced ? [
         opPicker('Spliced value', state.splicedOp, v => set({ splicedOp: v })),
         numberBox('Spliced value', state.splicedMin, 'any value', v => set({ splicedMin: v }), ''),
@@ -241,17 +243,17 @@ function controls() {
       ...(recipes.length > 1 ? [select('From', recipeOptions, state.recipe, v => set({ recipe: v }))] : []),
     ]),
     ...state.want.map((id, i) => el('div', { class: 'controls' }, [
-      select(`Positive ${i + 1}`, posOptions, id, v => {
+      statPicker(`Positive ${i + 1}`, posOptions, id, v => {
         const want = [...state.want];
         want[i] = v;
         set({ want });
-      }, groupOfId),
+      }),
       // Other stats that would do for this slot ("Cold or Toxin"): any one of them counts.
-      ...(id ? state.alts[i].map((alt, j) => select('or', [[NONE, '(none)'], ...posOptions.slice(1)], alt, v => {
+      ...(id ? state.alts[i].map((alt, j) => statPicker(`Positive ${i + 1} alternative ${j + 1}`, [[NONE, '(none)'], ...posOptions.slice(1)], alt, v => {
         const alts = state.alts.map(a => [...a]);
         if (v) alts[i][j] = v; else alts[i].splice(j, 1);
         set({ alts });
-      }, groupOfId)) : []),
+      })) : []),
       ...(id && state.alts[i].length < 3 ? [orButton(i, positive, set)] : []),
       ...(id ? [
         opPicker(`Positive ${i + 1} value`, state.ops[i], v => {
@@ -267,13 +269,13 @@ function controls() {
       ] : []),
     ])),
     el('div', { class: 'controls' }, [
-      select('Negative', negOptions, state.negative, v => set({ negative: v }), groupOfId),
+      statPicker('Negative', negOptions, state.negative, v => set({ negative: v })),
       // Other curses that would do: any one of them counts.
-      ...(state.negative ? state.negAlts.map((alt, j) => select('or', [[NONE, '(none)'], ...negOptions.slice(1)], alt, v => {
+      ...(state.negative ? state.negAlts.map((alt, j) => statPicker(`Negative alternative ${j + 1}`, [[NONE, '(none)'], ...negOptions.slice(1)], alt, v => {
         const negAlts = [...state.negAlts];
         if (v) negAlts[j] = v; else negAlts.splice(j, 1);
         set({ negAlts });
-      }, groupOfId)) : []),
+      })) : []),
       ...(state.negative && state.negAlts.length < 5 ? [orButton(-1, negative, set)] : []),
       // The curse's size: "≤ 30" = no worse than -30%.
       ...(state.negative ? [
@@ -297,24 +299,24 @@ function controls() {
     rows.push(el('h3', { class: 'plan-stage' }, ['Your riven now']));
     const goals = valueGoals();
     rows.push(...state.myPos.map((id, i) => el('div', { class: 'controls' }, [
-      select(`Its positive ${i + 1}`, myPosOptions, id, v => {
+      statPicker(`Its positive ${i + 1}`, myPosOptions, id, v => {
         const myPos = [...state.myPos];
         myPos[i] = v;
         set({ myPos });
-      }, groupOfId),
+      }),
       // Only asked when there's a value goal for that stat, or it's a parent of a spliced stat with one.
       ...(id ? [lockToggle(id)] : []),
       ...(id && (goals[id] || goalParents().includes(id)) ? [numberBox('value', state.myVals[i], 'meets it', v => {
         const myVals = [...state.myVals];
         myVals[i] = v;
         set({ myVals });
-      })] : []),
+      }, 'value', `my-value-${i}`)] : []),
     ])));
     rows.push(el('div', { class: 'controls' }, [
-      select('Its negative', [[NONE, 'None'], ...negOptions.slice(1)], state.myNeg, v => set({ myNeg: v }), groupOfId),
+      statPicker('Its negative', [[NONE, 'None'], ...negOptions.slice(1)], state.myNeg, v => set({ myNeg: v })),
       ...(state.myNeg ? [lockToggle(state.myNeg)] : []),
       ...(state.myNeg && (goalParents().includes(state.myNeg) || (negSlot().includes(state.myNeg) && negGoal()))
-        ? [numberBox('value', state.myNegVal, 'meets it', v => set({ myNegVal: v }))] : []),
+        ? [numberBox('value', state.myNegVal, 'meets it', v => set({ myNegVal: v }), 'value', 'my-neg-value')] : []),
     ]));
     const now = splicesNow(positive);
     if (now.length) rows.push(el('p', { class: 'note next' }, [`It can splice now: ${now.join('; ')}.`]));
@@ -354,7 +356,7 @@ function actionText(action, parents, have = [], spliced = false) {
  * @param {number} i @param {string[]} pool @param {(patch: Partial<typeof state>) => void} set
  */
 function orButton(i, pool, set) {
-  const b = el('button', { type: 'button', class: 'copy-link', title: 'Another stat that would do just as well here: the plan takes whichever comes first' }, ['+ or']);
+  const b = el('button', { type: 'button', class: 'copy-link', 'data-key': `or-${i}`, title: 'Another stat that would do just as well here: the plan takes whichever comes first' }, ['+ or']);
   b.addEventListener('click', () => {
     const taken = new Set([...state.want.flatMap((_, k) => slot(k)), ...negSlot()]);
     const next = pool.find(id => !taken.has(id));
@@ -615,7 +617,7 @@ function renderResults() {
 function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   resultsBox = el('div', { 'aria-live': 'polite' });
-  root.replaceChildren(controls(), resultsBox, copyLinkButton('p'));
+  rerender(root, () => [controls(), resultsBox, copyLinkButton('p')]);
   renderResults();
 }
 

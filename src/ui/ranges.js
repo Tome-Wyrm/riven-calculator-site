@@ -89,7 +89,8 @@ function controls() {
     items.push(segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })));
     items.push(statPicker('Stat', opts, state.spStat, v => { touched.spStat = true; set({ spStat: v }); }));
     const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', value: state.spValue, placeholder: 'e.g. -58.5', inputmode: 'decimal', 'aria-label': 'Value shown', 'data-key': 'sp-value' }));
-    input.addEventListener('change', () => set({ spValue: input.value }));
+    // After the focus has moved on (with Tab, `change` comes first, and the re-render must not take the focus back).
+    input.addEventListener('change', () => { const v = input.value; setTimeout(() => set({ spValue: v }), 0); });
     items.push(el('label', { class: 'field' }, [el('span', {}, ['Value shown']), input]));
   } else if (state.view === 'table') {
     items.push(segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })));

@@ -183,7 +183,8 @@ export function weaponPicker(weapons, value, onPick) {
   const byName = new Map(weapons.map(w => [w[0].toLowerCase(), w]));
   input.addEventListener('change', () => {
     const w = byName.get(input.value.trim().toLowerCase());
-    if (w) onPick(w[0], w[1]);
+    // After the focus has moved on: with Tab, `change` comes first, and a re-render must not take the focus back.
+    if (w) setTimeout(() => onPick(w[0], w[1]), 0);
   });
   const list = el('datalist', { id }, weapons.map(w => el('option', { value: w[0] })));
   return el('label', { class: 'field weapon' }, [el('span', {}, ['Weapon']), input, list]);
