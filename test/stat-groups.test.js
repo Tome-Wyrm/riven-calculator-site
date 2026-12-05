@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CLASSES, STATS, statsFor } from '../src/data/stats.js';
-import { GROUPS, groupOfId, groupOptions, statGroup } from '../src/stat-groups.js';
+import { GROUPS, aliasesOfId, groupOfId, groupOptions, statGroup } from '../src/stat-groups.js';
 
 test('every stat is in exactly one known group', () => {
   for (const s of STATS) {
@@ -42,4 +42,11 @@ test('per class: each stat appears once, groups follow GROUPS order, order is st
 test('groupOptions leaves empty groups out and puts unknown labels last', () => {
   const g = groupOptions([['a', 'A'], ['b', 'B']], v => (v === 'a' ? 'Zed' : 'Melee'));
   assert.deepEqual(g.map(x => x.label), ['Melee', 'Zed']);
+});
+
+test('aliases: the usual short names', () => {
+  assert.deepEqual(aliasesOfId('critChance'), ['CC']);
+  assert.ok(aliasesOfId('impact').includes('IPS') && aliasesOfId('slash').includes('IPS'));
+  assert.deepEqual(aliasesOfId(''), []);
+  for (const id of ['critDamage', 'statusChance', 'multishot', 'fireRate']) assert.ok(aliasesOfId(id).length);
 });

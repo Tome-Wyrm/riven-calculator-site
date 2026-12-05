@@ -466,3 +466,44 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 
 /* Recommended rolls is unfinished: the warning at the top of its body */
 .picks-warning { margin-bottom: 12px; }
+
+/* Stat search box (combobox) */
+.field.combo { align-items: center; }
+.combo-box { position: relative; display: inline-block; min-width: 0; }
+.combo-box input {
+  font: inherit;
+  width: 16em;
+  max-width: 100%;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px 8px;
+}
+.combo-list {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  top: calc(100% + 2px);
+  min-width: 100%;
+  width: max-content;
+  max-width: min(24em, 90vw);
+  max-height: 18em;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  padding: 4px 0;
+  font-size: 0.9rem;
+}
+.combo-list[hidden] { display: none; }
+.combo-group { padding: 6px 10px 2px; color: var(--accent); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.combo-option { padding: 4px 10px 4px 16px; cursor: pointer; }
+.combo-option.chosen { font-weight: 600; }
+.combo-option[aria-selected="true"] { background: var(--accent); color: var(--bg); }
+.combo-option:hover { background: var(--border); }
+.combo-option[aria-selected="true"]:hover { background: var(--accent); }
+.combo-empty { padding: 6px 10px; color: var(--muted); font-style: italic; }
+@media (max-width: 600px) { .field.combo { flex: 1; } .combo-box { flex: 1; } .combo-box input { width: 100%; } }

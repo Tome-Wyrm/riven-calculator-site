@@ -28,7 +28,7 @@ export const statName = (stat, cls) => (cls === 'melee' && stat.meleeName) || st
 export function segmented(name, options, value, onChange, label = v => v, tip) {
   return el('div', { class: 'segmented', role: 'radiogroup', 'aria-label': name },
     options.map(opt => {
-      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(opt === value), ...(tip ? { title: tip(opt) } : {}) }, [label(opt)]);
+      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(opt === value), 'data-key': `${name}|${opt}`, ...(tip ? { title: tip(opt) } : {}) }, [label(opt)]);
       b.addEventListener('click', () => onChange(opt));
       return b;
     }));
@@ -41,9 +41,32 @@ export function select(labelText, options, value, onChange, groupOf) {
   const kids = groupOf
     ? groupOptions(options, groupOf).flatMap(g => (g.label === null ? g.options.map(opt) : [el('optgroup', { label: g.label }, g.options.map(opt))]))
     : options.map(opt);
-  const s = /** @type {HTMLSelectElement} */ (el('select', {}, kids));
+  const s = /** @type {HTMLSelectElement} */ (el('select', { 'data-key': labelText }, kids));
   s.addEventListener('change', () => onChange(s.value));
   return el('label', { class: 'field' }, [el('span', {}, [labelText]), s]);
+}
+
+/**
+ * Replaces a section's contents with `build()` and puts focus back where it was: on the element with the
+ * same `data-key` (and the same text selection), so keyboard use survives a re-render. Elements that
+ * should keep focus need a `data-key` unique inside `root`. Focus is restored without scrolling.
+ * @param {HTMLElement} root @param {() => (Node | string)[]} build
+ */
+export function rerender(root, build) {
+  const active = /** @type {HTMLElement | null} */ (document.activeElement);
+  const key = active && root.contains(active) ? active.getAttribute('data-key') : null;
+  const sel = key && active instanceof HTMLInputElement ? selectionOf(active) : null;
+  root.replaceChildren(...build());
+  if (!key) return;
+  const next = /** @type {HTMLElement | null} */ ([...root.querySelectorAll('[data-key]')].find(e => e.getAttribute('data-key') === key) ?? null);
+  if (!next) return;
+  next.focus({ preventScroll: true });
+  if (sel && next instanceof HTMLInputElement) { try { next.setSelectionRange(sel[0], sel[1]); } catch { /* number inputs have no selection */ } }
+}
+
+/** @param {HTMLInputElement} input @returns {[number, number] | null} */
+function selectionOf(input) {
+  try { return input.selectionStart === null || input.selectionEnd === null ? null : [input.selectionStart, input.selectionEnd]; } catch { return null; }
 }
 
 /**
@@ -52,7 +75,7 @@ export function select(labelText, options, value, onChange, groupOf) {
  * @param {import('./store.js').SectionId} prefix  the view's hash prefix
  */
 export function copyLinkButton(prefix) {
-  const b = /** @type {HTMLButtonElement} */ (el('button', { type: 'button', class: 'copy-link' }, ['Copy link']));
+  const b = /** @type {HTMLButtonElement} */ (el('button', { type: 'button', class: 'copy-link', 'data-key': 'copy-link' }, ['Copy link']));
   b.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(linkTo(prefix));
@@ -71,7 +94,7 @@ export function copyLinkButton(prefix) {
  * @param {ReturnType<typeof import('./binding.js').sectionBinding>} binding
  */
 export function onlyHereToggle(binding) {
-  const box = /** @type {HTMLInputElement} */ (el('input', { type: 'checkbox', 'aria-label': 'Only here: use this weapon in this section only' }));
+  const box = /** @type {HTMLInputElement} */ (el('input', { type: 'checkbox', 'data-key': 'only-here', 'aria-label': 'Only here: use this weapon in this section only' }));
   box.checked = binding.overridden();
   box.addEventListener('change', () => binding.onlyHere(box.checked));
   // The help sits beside the label, not inside it: a click on the help must not tick the box.
@@ -155,7 +178,7 @@ let pickerId = 0;
 export function weaponPicker(weapons, value, onPick) {
   const id = `weapons-${++pickerId}`;
   const input = /** @type {HTMLInputElement} */ (el('input', {
-    type: 'search', list: id, value, placeholder: 'e.g. Felarx', autocomplete: 'off', 'aria-label': 'Weapon',
+    type: 'search', list: id, value, placeholder: 'e.g. Felarx', autocomplete: 'off', 'aria-label': 'Weapon', 'data-key': 'weapon',
   }));
   const byName = new Map(weapons.map(w => [w[0].toLowerCase(), w]));
   input.addEventListener('change', () => {

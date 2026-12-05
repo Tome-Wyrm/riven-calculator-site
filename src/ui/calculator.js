@@ -4,10 +4,10 @@
 import { CLASSES, MAX_RANK, ORDINARY, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCanRoll } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
-import { groupOfId } from '../stat-groups.js';
+import { statPicker } from './combobox.js';
 import { sectionBinding } from './binding.js';
 import { fitUntouched } from '../choices.js';
 import { decodeCalc, encodeCalc } from '../url-v1.js';
@@ -89,12 +89,12 @@ function controls() {
   const stat = STAT_BY_ID[state.statId];
 
   const input = /** @type {HTMLInputElement} */ (el('input', {
-    type: 'number', step: 'any', inputmode: 'decimal', value: state.target === null ? '' : String(state.target), 'aria-label': 'Target value',
+    type: 'number', step: 'any', inputmode: 'decimal', value: state.target === null ? '' : String(state.target), 'aria-label': 'Target value', 'data-key': 'target',
   }));
   // The same target as a roll on the ±10% scale: type in either box and the other fills in.
   const u0 = state.target === null ? null : rollOf(stat, state.target);
   const rollInput = /** @type {HTMLInputElement} */ (el('input', {
-    type: 'number', step: 'any', inputmode: 'decimal', min: '-10', max: '10', 'aria-label': 'Target roll (±10%)',
+    type: 'number', step: 'any', inputmode: 'decimal', min: '-10', max: '10', 'aria-label': 'Target roll (±10%)', 'data-key': 'roll',
     value: u0 === null ? '' : rollScore(u0).toFixed(2), placeholder: '−10 to +10',
   }));
   // Update results without re-rendering the controls, so the input keeps focus while typing.
@@ -123,7 +123,7 @@ function controls() {
     segmented('Weapon class', CLASSES, state.cls, v => bind.pick('', /** @type {WeaponClass} */ (v)),
       v => CLASS_LABEL[/** @type {WeaponClass} */ (v)]),
     onlyHereToggle(bind),
-    select('Stat', stats, state.statId, v => { statTouched = true; set({ statId: v }); }, groupOfId),
+    statPicker('Stat', stats, state.statId, v => { statTouched = true; set({ statId: v }); }),
     segmented('Comparison', ['gte', 'lte', 'near'], state.op, v => set({ op: /** @type {Goal['op']} */ (v) }),
       v => OP_LABEL[/** @type {Goal['op']} */ (v)]),
     el('label', { class: 'field target' }, [input, el('span', {}, [UNIT_SUFFIX[stat.unit]])]),
@@ -228,7 +228,7 @@ function renderResults() {
 function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   resultsBox = el('div', { 'aria-live': 'polite' });
-  root.replaceChildren(controls(), ...[overrideLine(bind)].filter(x => x !== null), resultsBox, copyLinkButton('g'));
+  rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null), resultsBox, copyLinkButton('g')]);
   renderResults();
 }
 

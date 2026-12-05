@@ -23,6 +23,17 @@ export const statGroup = stat => (stat.spliced ? 'Spliced' : GROUP_OF[stat.id]);
 /** The group of a stat id, or undefined for a blank choice ("—", "Don't care", "None"). @param {string} id */
 export const groupOfId = id => (STAT_BY_ID[id] ? statGroup(STAT_BY_ID[id]) : undefined);
 
+/** @type {Record<string, string[]>} short names players use, so "CC" finds Critical Chance */
+const ALIASES = {
+  critChance: ['CC'], critDamage: ['CD'], statusChance: ['SC'], statusDuration: ['SD'], multishot: ['MS'],
+  fireRate: ['FR', 'Attack Speed'], impact: ['IPS'], puncture: ['IPS'], slash: ['IPS'],
+  damage: ['Dmg'], reloadSpeed: ['RS'], magazine: ['Mag'], ammoMax: ['Ammo'], recoil: ['Recoil'],
+  corpus: ['Faction'], grineer: ['Faction'], infested: ['Faction'],
+};
+
+/** Aliases for a stat id (none for a blank choice). @param {string} id */
+export const aliasesOfId = id => ALIASES[id] ?? [];
+
 /** Every stat id the table lists, for tests. */
 export const ALL_IDS = STATS.map(s => s.id);
 
