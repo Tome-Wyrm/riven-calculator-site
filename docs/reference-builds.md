@@ -19,14 +19,14 @@ Stats are Strength / Duration / Efficiency / Range, the general totals from the 
 | Dagath | 244 | 304 |  | 3 Tau | Hot Glue Factory |  |
 | Dante | 214 | 274 |  | none | Config A |  |
 | Ember | 229 | 289 |  | 2 Tau | Stars > Ember |  |
-| Equinox | 40 |  |  | none | Config A |  |
+| Equinox | 40 |  |  | none | Config A | Yes |
 | Excalibur | 276 |  |  | none | Persist (Umbra) |  |
 | Follie | 223 | 283 | 313 | none | Roar |  |
 | Frost | 267 | 327 |  | 4 Tau | Xata |  |
 | Gara | 262 | 322 |  | none | Shield Bombs |  |
 | Garuda | 238 | 298 |  | none | Ballin' |  |
 | Gauss | 168 | 228 |  | none | Classic |  |
-| Grendel | 408 |  |  | 3 Tau | Likely Nerf |  |
+| Grendel | 408 |  |  | 3 Tau | Likely Nerf | Yes |
 | Gyre | 238 | 298 |  | none | Sculpt |  |
 | Harrow | 144 |  |  | none | Covenant |  |
 | Hildryn | 100 |  | 190 | 4 Tau (he says) | Greed |  |
@@ -155,7 +155,8 @@ Full Molt is Molt Augmented at 250 kills. Arcane Bellicose is in the Strength sh
 ### Equinox
 
 - **Config A**: 40/155/130/265, [0:20](https://www.youtube.com/watch?v=z2IHndnQBLw&t=20s)
-  - Energy Transfer, Primed Continuity, Stretch, Overextended, Primed Sure Footed, Rolling Guard, Streamline; arcanes: Arcane Circumvent, Arcane Aegis
+  - Energy Transfer, Primed Continuity, Stretch, Overextended, Primed Sure Footed, Rolling Guard, Streamline, Corrosive Projection, Catalyzing Shields, Augur Reach; arcanes: Arcane Circumvent, Arcane Aegis
+  - Adds up: 100 - 60 (Overextended) = 40 Strength, Range 100 + 90 + 45 + 30 = 265, Duration 155. No Strength mods or shards, so 40 is real.
 
 ### Excalibur
 
@@ -212,6 +213,7 @@ Full Molt is Molt Augmented at 250 kills. Arcane Bellicose is in the Strength sh
 
 - **Likely Nerf**: 408/155/45/100, [13:05](https://www.youtube.com/watch?v=_OQpA9r2j9k&t=785s) (Arcane Bellicose 72 on the panel, up to 72 in play)
   - Power Drift, Blind Rage, Umbral Vitality, Primed Continuity, Corrosive Projection, Hunter Adrenaline, Gastroparesis, Umbral Intensify, Primed Flow, Umbral Fiber; arcanes: Arcane Bellicose, Arcane Persistence
+  - Adds up exactly: 100 + 99 (Blind Rage) + 15 (Power Drift) + 77 (Umbral Intensify, 44 x 1.75 with the full set) + 72 (Bellicose at 3,626 Health) + 45 (3 Tau shards) = 408.
 - **Rollin' Rollin'**: 234/100/100/235, [11:04](https://www.youtube.com/watch?v=_OQpA9r2j9k&t=664s) (Arcane Bellicose 72 on the panel, up to 72 in play)
   - Primed Flow, Umbral Vitality, Umbral Intensify, Catapult, Stretch, Ready Steel, Gastro, Overextended, Hunter Adrenaline, Umbral Fiber; arcanes: Arcane Bellicose, Arcane Persistence
 - **0 Forma**: 234/100/100/190, [0:32](https://www.youtube.com/watch?v=_OQpA9r2j9k&t=32s) (budget; Molt Augmented; Arcane Bellicose 72 on the panel, up to 72 in play)

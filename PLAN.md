@@ -7,7 +7,7 @@ names given in brackets here.
 ## 1. In progress
 
 - [ ] **Brozime reference builds** ([table](docs/reference-builds.md), drafted from the clips): check the Strength
-      shards it infers, and the defaults that look off (Grendel's Nourish at 408, Equinox at 40).
+      shards it infers for the other frames. Jade, Excalibur, Grendel (408) and Equinox (40) are checked by eye.
 - [ ] **New submissions.** Check x332–x346 against their images, then run `tools/ocr-check.html`. The weapon is
       missing on x334, x337 and x343.
 
