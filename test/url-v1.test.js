@@ -128,7 +128,7 @@ test('a: round trips the weapon and every model setting', () => {
 // ---- the old and odd forms ----
 
 test('p: the old "id:value" min form means "at least"', () => {
-  const s = decodeFrom('p.want=damage,multishot&p.min=damage:100,multishot:lte:30&p.smin=70&p.nmin=lte:20', 'p', decodePlanner, PLANNER);
+  const s = decodeFrom('p.want=damage,multishot&p.min=damage:100,multishot:lte:30&p.neg=zoom&p.smin=70&p.nmin=lte:20', 'p', decodePlanner, PLANNER);
   assert.deepEqual(s.mins, ['100', '30', '']);
   assert.deepEqual(s.ops, ['gte', 'lte', 'gte']);
   assert.deepEqual([s.splicedOp, s.splicedMin], ['gte', '70'], 'a bare smin is "at least"');
@@ -246,4 +246,16 @@ test('p: each slot keeps its own minimum, even when stats repeat across slots', 
   const gap = { ...PLANNER, want: ['damage', '', 'multishot'], mins: ['1', '', '2'], ops: ['gte', 'gte', 'lte'] };
   const g = decodePlanner(wire('p', encodePlanner(gap)), PLANNER);
   assert.deepEqual([g.want.slice(0, 2), g.mins.slice(0, 2), g.ops.slice(0, 2)], [['damage', 'multishot'], ['1', '2'], ['gte', 'lte']]);
+});
+
+test('p: a curse minimum is neither written nor read without a curse', () => {
+  const s = { ...PLANNER, want: ['damage', '', ''], negative: '', negOp: 'lte', negMin: '20' };
+  assert.equal(encodePlanner(s).nmin, '');
+  const back = decodePlanner(wire('p', encodePlanner(s)), PLANNER);
+  assert.deepEqual([back.negOp, back.negMin], ['gte', '']);
+  // An old link that carries one anyway: ignored.
+  const old = decodeFrom('p.want=damage&p.nmin=lte:20', 'p', decodePlanner, PLANNER);
+  assert.deepEqual([old.negOp, old.negMin], ['gte', '']);
+  const withCurse = decodeFrom('p.want=damage&p.neg=zoom&p.nmin=lte:20', 'p', decodePlanner, PLANNER);
+  assert.deepEqual([withCurse.negOp, withCurse.negMin], ['lte', '20']);
 });

@@ -294,7 +294,7 @@ export function decodePlanner(raw, defaults) {
   }
   if (saved.mv) out.myVals = out.myPos.map(id => saved.mv[id] ?? '');
   if (saved.smin) { out.splicedOp = saved.smin.op; out.splicedMin = saved.smin.value; }
-  if (saved.nmin) { out.negOp = saved.nmin.op; out.negMin = saved.nmin.value; }
+  if (saved.nmin && out.negative) { out.negOp = saved.nmin.op; out.negMin = saved.nmin.value; }
   if (saved.mnv !== undefined) out.myNegVal = saved.mnv;
   return out;
 }
