@@ -4,10 +4,11 @@
 import { CLASSES, MAX_RANK, ORDINARY, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCanRoll } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
+import { LEAD, isBlankCalc } from '../blank.js';
 import { sectionBinding } from './binding.js';
 import { fitUntouched } from '../choices.js';
 import { decodeCalc, encodeCalc } from '../url-v1.js';
@@ -134,7 +135,7 @@ function controls() {
 }
 
 function results() {
-  if (state.target === null) return el('p', { class: 'note' }, ['Enter a target value.']);
+  if (state.target === null) return isBlankCalc({ target: state.target, statTouched }) ? blankState({ lead: LEAD.g }) : el('p', { class: 'note' }, ['Enter a target value.']);
   const stat = STAT_BY_ID[state.statId];
   const res = evaluateGoal({ stat, cls: state.cls, op: state.op, target: state.target, rank: state.rank });
   const rows = res.results.map(r => el('tr', r.best ? { class: 'best' } : {}, [

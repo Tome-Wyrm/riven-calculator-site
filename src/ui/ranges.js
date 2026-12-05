@@ -6,12 +6,13 @@
 import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, displayValue, rollScore, letterGrade } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
 import { fitUntouched } from '../choices.js';
 import { statPicker } from './combobox.js';
+import { LEAD, isBlankSplice } from '../blank.js';
 import { decodeRanges, encodeRanges } from '../url-v1.js';
 import { partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { factionPercentLine, parseShown, quirkLines } from '../ui-math.js';
@@ -206,7 +207,7 @@ function spliceView() {
   const stat = STAT_BY_ID[state.spStat];
   const { cls, shape, rank } = state;
   const shown = parseShown(state.spValue);
-  if (shown === null) return el('p', { class: 'note' }, ['Enter the value the game shows (a curse with its minus sign, e.g. -58.5) to see what it splices into.']);
+  if (shown === null) return isBlankSplice(state.spValue) ? blankState({ lead: LEAD.rSplice }) : el('p', { class: 'note' }, [LEAD.rSplice]);
   const sign = /** @type {Sign} */ (shown < 0 ? '-' : '+');
   if (!canRoll(stat, cls, shape, sign)) return el('p', { class: 'note warn' }, [`${statName(stat, cls)} can't be ${sign === '+' ? 'positive' : 'negative'} on a ${shape} riven.`]);
   const g = gradeRoll(stat, cls, shape, sign, shown, rank);

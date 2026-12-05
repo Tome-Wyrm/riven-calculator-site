@@ -47,6 +47,21 @@ export function select(labelText, options, value, onChange, groupOf) {
 }
 
 /**
+ * What a section shows while it is empty: a lead sentence and, when it has one, a "Load example" button.
+ * `example` runs when the button is pressed; leave it out for no button.
+ * @param {{lead: string, example?: () => void}} o
+ */
+export function blankState({ lead, example }) {
+  const kids = [el('p', { class: 'blank-lead' }, [lead])];
+  if (example) {
+    const b = el('button', { type: 'button', class: 'copy-link', 'data-key': 'load-example' }, ['Load example']);
+    b.addEventListener('click', example);
+    kids.push(b);
+  }
+  return el('div', { class: 'blank-state' }, kids);
+}
+
+/**
  * Replaces a section's contents with `build()` and puts focus back where it was: on the element with the
  * same `data-key` (and the same text selection), so keyboard use survives a re-render. Elements that
  * should keep focus need a `data-key` unique inside `root`. Focus is restored without scrolling.

@@ -6,11 +6,12 @@
 
 import { STAT_BY_ID } from '../data/stats.js';
 import { WEAPONS } from '../data/weapons.js';
+import { LEAD, isBlankPicks } from '../blank.js';
 import { PICKS_SOURCE, PICKS_UPDATED } from '../data/picks.js';
 import { BROZIME_PICKS_SOURCE, BROZIME_PICKS_UPDATED } from '../data/brozime-picks.js';
 import { pools } from '../cycle.js';
 import { picksFor, pickFamily, brozimePick, plannable, forWeapon, topRoll, toTarget, noteText } from '../picks.js';
-import { el, statName, weaponPicker, copyLinkButton, ipsOf, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { el, blankState, statName, weaponPicker, copyLinkButton, ipsOf, recipeText, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
@@ -165,7 +166,7 @@ function render() {
   sync();
   const { rows, sheet, brozime, pool } = current();
   const family = state.weapon ? pickFamily(state.weapon) : undefined;
-  const body = !state.weapon ? [el('p', { class: 'note' }, ['Pick a weapon to see the rolls the community and Brozime recommend for its riven.'])]
+  const body = isBlankPicks(state.weapon) ? [blankState({ lead: LEAD.a })]
     : !rows.length ? [el('p', { class: 'note' }, [`No recommendations for ${state.weapon} yet.`])]
       : [
         el('p', { class: 'note' }, [

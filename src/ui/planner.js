@@ -8,10 +8,11 @@ import { SHAPE_ORDER, format, range } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
-import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
+import { LEAD, isBlankPlanner } from '../blank.js';
 import { sectionBinding } from './binding.js';
 import { openSection } from './sections.js';
 import { fitPlanner, emptyPlannerStash } from '../choices.js';
@@ -411,6 +412,7 @@ function results() {
   const want = state.want.filter(Boolean);
   // One entry per slot: a stat, or the list of stats that would do.
   const slots = state.want.flatMap((id, i) => (!id ? [] : slot(i).length > 1 ? [slot(i)] : [id]));
+  if (isBlankPlanner(state)) return blankState({ lead: LEAD.p });
   const problems = [];
   const single = slots.filter(x => typeof x === 'string');
   if (new Set(single).size !== single.length) problems.push('The same positive is picked twice.');

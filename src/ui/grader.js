@@ -7,10 +7,11 @@ import { canRoll, weaponCanRoll, format, gradeRoll, letterGrade, range, rollScor
 import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
+import { LEAD, isBlankGrader } from '../blank.js';
 import { sectionBinding } from './binding.js';
 import { openSection } from './sections.js';
 import { fitRows } from '../choices.js';
@@ -128,7 +129,7 @@ function results() {
   if (!shape || problems.length) {
     return el('div', {}, problems.length
       ? problems.map(p => el('p', { class: 'note warn' }, [p]))
-      : [el('p', { class: 'note' }, ['Enter the values shown on the riven.'])]);
+      : [isBlankGrader(state.rows) ? blankState({ lead: LEAD.v }) : el('p', { class: 'note' }, ['Enter the values shown on the riven.'])]);
   }
 
   /** @type {number[]} */

@@ -507,3 +507,8 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 .combo-option[aria-selected="true"]:hover { background: var(--accent); }
 .combo-empty { padding: 6px 10px; color: var(--muted); font-style: italic; }
 @media (max-width: 600px) { .field.combo { flex: 1; } .combo-box { flex: 1; } .combo-box input { width: 100%; } }
+
+/* Blank state: what a section shows while it is empty */
+.blank-state { margin: 4px 0 var(--gap); padding: 12px 14px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
+.blank-lead { margin: 0; }
+.blank-state .copy-link { margin-top: 10px; }
