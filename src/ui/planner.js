@@ -8,11 +8,12 @@ import { SHAPE_ORDER, format, range } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
-import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
 import { LEAD, isBlankPlanner } from '../blank.js';
+import { decodeExample } from '../examples.js';
 import { sectionBinding } from './binding.js';
 import { openSection } from './sections.js';
 import { fitPlanner, emptyPlannerStash } from '../choices.js';
@@ -412,7 +413,7 @@ function results() {
   const want = state.want.filter(Boolean);
   // One entry per slot: a stat, or the list of stats that would do.
   const slots = state.want.flatMap((id, i) => (!id ? [] : slot(i).length > 1 ? [slot(i)] : [id]));
-  if (isBlankPlanner(state)) return blankState({ lead: LEAD.p });
+  if (isBlankPlanner(state)) return blankState({ lead: LEAD.p, example: loadExample });
   const problems = [];
   const single = slots.filter(x => typeof x === 'string');
   if (new Set(single).size !== single.length) problems.push('The same positive is picked twice.');
@@ -481,7 +482,7 @@ function results() {
     : [];
   const out = [
     ...trivial.map(t => el('p', { class: 'note warn' }, [t])),
-    el('p', { class: 'summary' }, [
+    el('p', { class: 'summary', 'data-summary': '' }, [
       plan.expectedCycles < 0.005
         ? 'From your riven: no Kuva needed.'
         : `${state.from === 'mine' ? 'From your riven' : 'From a fresh riven'}: about ${kuva(plan.expectedKuva)} (${cyc(plan.expectedCycles)}) on average.`]),
@@ -621,6 +622,14 @@ function render() {
   resultsBox = el('div', { 'aria-live': 'polite' });
   rerender(root, () => [controls(), resultsBox, copyLinkButton('p')]);
   renderResults();
+}
+
+/** "Load example": fills the empty section; the weapon is this section's own (`carry`), and focus goes to the result. */
+function loadExample() {
+  stash = emptyPlannerStash();
+  Object.assign(state, decodeExample('p', state));
+  if (!bind.carry(state.weapon, state.cls)) render();
+  focusSummary(root);
 }
 
 function restore() {

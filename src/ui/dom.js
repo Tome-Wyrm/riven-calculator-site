@@ -62,6 +62,18 @@ export function blankState({ lead, example }) {
 }
 
 /**
+ * Moves focus to the results summary of a section (the element marked `data-summary`), e.g. after
+ * "Load example" has removed the button that had it. Scrolls it into view.
+ * @param {HTMLElement} root
+ */
+export function focusSummary(root) {
+  const s = /** @type {HTMLElement | null} */ (root.querySelector('[data-summary]'));
+  if (!s) return;
+  s.setAttribute('tabindex', '-1');
+  s.focus();
+}
+
+/**
  * Replaces a section's contents with `build()` and puts focus back where it was: on the element with the
  * same `data-key` (and the same text selection), so keyboard use survives a re-render. Elements that
  * should keep focus need a `data-key` unique inside `root`. Focus is restored without scrolling.

@@ -6,13 +6,14 @@
 import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, displayValue, rollScore, letterGrade } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
 import { fitUntouched } from '../choices.js';
 import { statPicker } from './combobox.js';
 import { LEAD, isBlankSplice } from '../blank.js';
+import { decodeExample } from '../examples.js';
 import { decodeRanges, encodeRanges } from '../url-v1.js';
 import { partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { factionPercentLine, parseShown, quirkLines } from '../ui-math.js';
@@ -207,7 +208,7 @@ function spliceView() {
   const stat = STAT_BY_ID[state.spStat];
   const { cls, shape, rank } = state;
   const shown = parseShown(state.spValue);
-  if (shown === null) return isBlankSplice(state.spValue) ? blankState({ lead: LEAD.rSplice }) : el('p', { class: 'note' }, [LEAD.rSplice]);
+  if (shown === null) return isBlankSplice(state.spValue) ? blankState({ lead: LEAD.rSplice, example: loadExample }) : el('p', { class: 'note' }, [LEAD.rSplice]);
   const sign = /** @type {Sign} */ (shown < 0 ? '-' : '+');
   if (!canRoll(stat, cls, shape, sign)) return el('p', { class: 'note warn' }, [`${statName(stat, cls)} can't be ${sign === '+' ? 'positive' : 'negative'} on a ${shape} riven.`]);
   const g = gradeRoll(stat, cls, shape, sign, shown, rank);
@@ -228,7 +229,7 @@ function spliceView() {
   if (!rows.length) return el('p', { class: 'note' }, [`${statName(stat, cls)} doesn't splice into anything.`]);
   const head = el('thead', {}, [el('tr', {}, ['Splices into', 'If nothing better is on the riven', 'Best case', 'Grade of this roll'].map(h => el('th', { scope: 'col' }, [h])))]);
   return el('div', {}, [
-    el('p', { class: 'note' }, [`${format(stat, shown)} ${statName(stat, cls)} on a ${shape} riven is a ${letterGrade(rollScore((g.lo + g.hi) / 2))} roll. A curse counts by its size: a big curse splices into a big stat. The other parent could roll higher, so these are minimums.`]),
+    el('p', { class: 'note', 'data-summary': '' }, [`${format(stat, shown)} ${statName(stat, cls)} on a ${shape} riven is a ${letterGrade(rollScore((g.lo + g.hi) / 2))} roll. A curse counts by its size: a big curse splices into a big stat. The other parent could roll higher, so these are minimums.`]),
     el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges compact' }, [head, el('tbody', {}, rows)])]),
   ]);
 }
@@ -241,6 +242,14 @@ function render() {
   const body = state.view === 'table' ? tableView() : state.view === 'splice' ? spliceView() : compareView();
   rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null), body, copyLinkButton('r')]);
   saveFields('r', encodeRanges({ ...state, ...(touched.statId ? {} : { statId: DEFAULT_STAT.statId }), ...(touched.spStat ? {} : { spStat: DEFAULT_STAT.spStat }) }));
+}
+
+/** "Load example" in the Splice lookup: fills the empty lookup; the weapon is this section's own (`carry`), and focus goes to the result. */
+function loadExample() {
+  Object.assign(state, decodeExample('rSplice', state));
+  hidden.spStat = undefined;
+  if (!bind.carry(state.weapon, state.cls)) render();
+  focusSummary(root);
 }
 
 /** Applies the section's fields from the decoded URL. */

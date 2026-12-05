@@ -7,11 +7,12 @@ import { canRoll, weaponCanRoll, format, gradeRoll, letterGrade, range, rollScor
 import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
 import { LEAD, isBlankGrader } from '../blank.js';
+import { decodeExample } from '../examples.js';
 import { sectionBinding } from './binding.js';
 import { openSection } from './sections.js';
 import { fitRows } from '../choices.js';
@@ -129,7 +130,7 @@ function results() {
   if (!shape || problems.length) {
     return el('div', {}, problems.length
       ? problems.map(p => el('p', { class: 'note warn' }, [p]))
-      : [isBlankGrader(state.rows) ? blankState({ lead: LEAD.v }) : el('p', { class: 'note' }, ['Enter the values shown on the riven.'])]);
+      : [isBlankGrader(state.rows) ? blankState({ lead: LEAD.v, example: loadExample }) : el('p', { class: 'note' }, ['Enter the values shown on the riven.'])]);
   }
 
   /** @type {number[]} */
@@ -176,7 +177,7 @@ function results() {
     .map(h => el('th', { scope: 'col' }, [h])))]);
   const avg = averageScore(scores);
   return el('div', {}, [
-    el('p', { class: 'summary' }, [`Shape ${shape}` + (avg === null ? '' : ` · average roll ${signed(avg)}% (${letterGrade(avg)})`)]),
+    el('p', { class: 'summary', 'data-summary': '' }, [`Shape ${shape}` + (avg === null ? '' : ` · average roll ${signed(avg)}% (${letterGrade(avg)})`)]),
     planButton(parsed, shape),
     ...(blanks ? [el('p', { class: 'note' }, [`${blanks} stat${blanks > 1 ? "s have" : " has"} no value yet: it still counts toward the shape (as whichever sign fits the other values), but isn't graded.`])] : []),
     el('p', { class: 'note' }, [
@@ -336,6 +337,14 @@ function render() {
   resultsBox = el('div', { 'aria-live': 'polite' });
   rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null), statRows(), resultsBox, copyLinkButton('v')]);
   renderResults();
+}
+
+/** "Load example": fills the empty section; the weapon is this section's own (`carry`), and focus goes to the result. */
+function loadExample() {
+  Object.assign(state, decodeExample('v', state));
+  hiddenRows = [];
+  if (!bind.carry(state.weapon, state.cls)) render();
+  focusSummary(root);
 }
 
 /** Applies the section's fields from the decoded URL. */

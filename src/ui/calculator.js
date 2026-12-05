@@ -4,11 +4,12 @@
 import { CLASSES, MAX_RANK, ORDINARY, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCanRoll } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
 import { LEAD, isBlankCalc } from '../blank.js';
+import { decodeExample } from '../examples.js';
 import { sectionBinding } from './binding.js';
 import { fitUntouched } from '../choices.js';
 import { decodeCalc, encodeCalc } from '../url-v1.js';
@@ -135,7 +136,7 @@ function controls() {
 }
 
 function results() {
-  if (state.target === null) return isBlankCalc({ target: state.target, statTouched }) ? blankState({ lead: LEAD.g }) : el('p', { class: 'note' }, ['Enter a target value.']);
+  if (state.target === null) return isBlankCalc({ target: state.target, statTouched }) ? blankState({ lead: LEAD.g, example: loadExample }) : el('p', { class: 'note' }, ['Enter a target value.']);
   const stat = STAT_BY_ID[state.statId];
   const res = evaluateGoal({ stat, cls: state.cls, op: state.op, target: state.target, rank: state.rank });
   const rows = res.results.map(r => el('tr', r.best ? { class: 'best' } : {}, [
@@ -150,7 +151,7 @@ function results() {
   const head = el('thead', {}, [el('tr', {}, ['Shape', 'Range', 'Meets goal', 'Roll needed (±10%)', chanceHead, `${format(stat, state.target)} grades as`]
     .map(h => el('th', { scope: 'col' }, [h])))]);
 
-  const notes = [el('p', { class: 'summary' }, [summary(res, stat)])];
+  const notes = [el('p', { class: 'summary', 'data-summary': '' }, [summary(res, stat)])];
   if (stat.spliced) {
     notes.push(el('p', { class: 'note' }, [
       `Spliced from ${recipeText(stat, state.cls, STAT_BY_ID)}. It keeps the better roll of its two parents, so the chances assume max-of-two rolls.`]));
@@ -231,6 +232,15 @@ function render() {
   resultsBox = el('div', { 'aria-live': 'polite' });
   rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null), resultsBox, copyLinkButton('g')]);
   renderResults();
+}
+
+/** "Load example": fills the empty section; the weapon is this section's own (`carry`), and focus goes to the result. */
+function loadExample() {
+  Object.assign(state, decodeExample('g', state));
+  statTouched = true;
+  hiddenStat = undefined;
+  if (!bind.carry(state.weapon, state.cls)) render();
+  focusSummary(root);
 }
 
 /** Applies the section's fields from the decoded URL. */
