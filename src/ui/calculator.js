@@ -5,7 +5,8 @@ import { CLASSES, MAX_RANK, ORDINARY, SHAPES, SPLICED, STAT_BY_ID } from '../dat
 import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCanRoll } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText } from './dom.js';
-import { loadState, saveState, pick, oneOf, num } from './state.js';
+import { loadState, saveState } from './state.js';
+import { decodeCalc, encodeCalc } from '../url-v1.js';
 import { parentText } from '../splice.js';
 import { rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText } from '../ui-math.js';
 
@@ -205,7 +206,7 @@ let resultsBox;
 
 function renderResults() {
   resultsBox.replaceChildren(results());
-  saveState('g', { weapon: state.weapon, cls: state.cls, stat: state.statId, op: state.op, t: state.target ?? '', rank: state.rank, ...(state.shape !== '++' ? { sh: state.shape } : {}) });
+  saveState('g', encodeCalc(state));
 }
 
 function render() {
@@ -216,27 +217,7 @@ function render() {
 
 /** Applies state from the URL hash; a known weapon overrides the class. */
 function restore() {
-  const saved = pick(loadState('g'), {
-    weapon: v => WEAPONS.find(w => w[0] === v)?.[0],
-    cls: oneOf(CLASSES),
-    stat: v => (STAT_BY_ID[v] ? v : undefined),
-    op: oneOf(/** @type {const} */ (['gte', 'lte', 'near'])),
-    t: num(),
-    rank: num(0, MAX_RANK),
-    sh: oneOf(SHAPE_ORDER),
-  });
-  if (saved.weapon !== undefined) {
-    state.weapon = saved.weapon;
-    state.cls = /** @type {WeaponClass} */ (WEAPONS.find(w => w[0] === saved.weapon)?.[1]);
-  } else if (saved.cls) {
-    state.weapon = '';
-    state.cls = saved.cls;
-  }
-  if (saved.sh) state.shape = saved.sh;
-  if (saved.stat) state.statId = saved.stat;
-  if (saved.op) state.op = saved.op;
-  if (saved.t !== undefined) state.target = saved.t;
-  if (saved.rank !== undefined) state.rank = Math.round(saved.rank);
+  Object.assign(state, decodeCalc(loadState('g'), state));
 }
 
 /** @param {HTMLElement} container */

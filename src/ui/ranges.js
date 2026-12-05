@@ -7,7 +7,8 @@ import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.
 import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, displayValue, rollScore, letterGrade } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText } from './dom.js';
-import { loadState, saveState, pick, oneOf, num } from './state.js';
+import { loadState, saveState } from './state.js';
+import { decodeRanges, encodeRanges } from '../url-v1.js';
 import { partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { factionPercentLine, parseShown, quirkLines } from '../ui-math.js';
 
@@ -216,37 +217,12 @@ let root;
 function render() {
   const body = state.view === 'table' ? tableView() : state.view === 'splice' ? spliceView() : compareView();
   root.replaceChildren(controls(), body, copyLinkButton('r'));
-  saveState('r', {
-    view: state.view, weapon: state.weapon, cls: state.cls, rank: state.rank,
-    ...(state.view === 'table' ? { shape: state.shape }
-      : state.view === 'splice' ? { shape: state.shape, sstat: state.spStat, sval: state.spValue } : { stat: state.statId }),
-  });
+  saveState('r', encodeRanges(state));
 }
 
 /** Applies state from the URL hash; a known weapon overrides the class. */
 function restore() {
-  const saved = pick(loadState('r'), {
-    view: oneOf(/** @type {const} */ (['table', 'compare', 'splice'])),
-    sstat: v => (STAT_BY_ID[v] ? v : undefined),
-    sval: v => String(v).slice(0, 12),
-    weapon: v => WEAPONS.find(w => w[0] === v)?.[0],
-    cls: oneOf(CLASSES),
-    shape: oneOf(SHAPE_ORDER),
-    stat: v => (STAT_BY_ID[v] ? v : undefined),
-    rank: num(0, MAX_RANK),
-  });
-  if (saved.view) state.view = saved.view;
-  if (saved.weapon !== undefined) {
-    state.weapon = saved.weapon;
-    state.cls = /** @type {WeaponClass} */ (WEAPONS.find(w => w[0] === saved.weapon)?.[1]);
-  } else if (saved.cls) {
-    state.cls = saved.cls;
-  }
-  if (saved.shape) state.shape = saved.shape;
-  if (saved.stat) state.statId = saved.stat;
-  if (saved.sstat) state.spStat = saved.sstat;
-  if (saved.sval !== undefined) state.spValue = saved.sval;
-  if (saved.rank !== undefined) state.rank = Math.round(saved.rank);
+  Object.assign(state, decodeRanges(loadState('r'), state));
 }
 
 /** @param {HTMLElement} container */

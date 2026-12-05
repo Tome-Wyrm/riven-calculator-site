@@ -14,10 +14,9 @@ import { studiesOf, studyKey } from '../studies.js';
 import { VALENCE_PICKS } from '../data/valence-picks.js';
 import { crowdRadius } from '../crowd.js';
 import { BUFFS, BUFF_GROUPS } from '../data/buffs.js';
-import { buildOf, buildSlug, buildsFor, ownFromText, ownText } from '../buffs.js';
+import { buildOf, buildSlug, buildsFor } from '../buffs.js';
 import { picksFor, communityFit } from '../picks.js';
 import { el, statName, segmented, select } from './dom.js';
-import { oneOf } from './state.js';
 import { loadTargetIntoPlanner } from './planner.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -32,67 +31,10 @@ const typeName = id => id[0].toUpperCase() + id.slice(1);
 
 export const modelState = defaultModel();
 
-/** The URL fields for the model's settings (defaults left out). */
-export function modelFields() {
-  const s = modelState;
-  return {
-    shape: s.shape === '+++-' ? '' : s.shape, mode: s.mode < 0 ? '' : s.mode, sc: s.scenario === 'room' ? '' : s.scenario,
-    enemy: s.enemy, unit: s.unit, lvl: s.level !== 150 ? s.level : '', sp: s.steelPath ? 1 : '',
-    armor: s.armor || '', primed: s.primed ? 1 : '', burst: s.burst ? 1 : '', spread: s.spread ? 1 : '', en: s.energy || '', shd: s.shields || '', up: s.uptime === defaultModel().uptime ? '' : s.uptime, xp: s.exposure ? '' : '0',
-    buffs: s.buffs.join('.'), bb: Object.entries(s.builds).filter(([id]) => s.buffs.includes(id)).map(e => e.join(':')).join('.'), own: ownText(s.own), str: s.strength === 100 ? '' : s.strength, dur: s.duration === 100 ? '' : s.duration, pz: s.panzer === 5 ? '' : s.panzer, ex: s.eximus === 5 ? '' : s.eximus, hd: s.heads === 90 ? '' : s.heads,
-    val: s.valence === 'best' ? '' : s.valence, valp: s.valencePct === 60 ? '' : s.valencePct,
-    inc: s.incarnon === 'off' ? '' : s.incarnon, perks: s.perks ? s.perks.join('.') : '',
-    arc: s.arcane === null ? '' : s.arcane || '-', combo: s.combo === 'build' ? '' : s.combo, sc2: s.stanceCombo,
-    hv: s.heavy ? 1 : '', hvat: s.heavyAt === 6 ? '' : s.heavyAt,
-    near: s.nearby === 3 ? '' : s.nearby, close: s.close === 6 ? '' : s.close, clump: s.clump === 50 ? '' : s.clump,
-  };
-}
 
-/** @param {Record<string, string>} raw  the section's URL fields */
-export function restoreModel(raw) {
-  const shape = oneOf(SHAPE_ORDER)(raw.shape ?? '');
-  if (shape) modelState.shape = shape;
-  if (raw.mode && Number.isInteger(Number(raw.mode))) modelState.mode = Number(raw.mode);
-  if (raw.sc === 'single' || raw.sc === 'weak' || raw.sc === 'slam') modelState.scenario = raw.sc;
-  if (/^[a-z]+$/.test(raw.enemy ?? '')) modelState.enemy = raw.enemy;      // checked against the groups when they're in
-  if (raw.armor) modelState.armor = Number(raw.armor) > 0 ? 2700 : 0;
-  modelState.unit = raw.unit ?? '';                        // checked against the faction's units when they're in
-  const level = Number(raw.lvl);
-  if (Number.isInteger(level) && level >= 1 && level <= 9999) modelState.level = level;
-  modelState.steelPath = raw.sp === '1';
-  modelState.primed = raw.primed === '1';
-  modelState.burst = raw.burst === '1';
-  modelState.spread = raw.spread === '1';
-  if (VALENCE_TYPES.includes(raw.val ?? '')) modelState.valence = raw.val;
-  const pct = Number(raw.valp);
-  if (raw.valp && pct >= 25 && pct <= 60) modelState.valencePct = pct;
-  if (raw.inc === 'normal' || raw.inc === 'on') modelState.incarnon = raw.inc;
-  // "0.2.2.0": checked against the weapon's evolutions when it's shown.
-  if (/^-?\d(\.-?\d){0,3}$/.test(raw.perks ?? '')) { modelState.perks = raw.perks.split('.').map(Number); modelState.perksOf = '?'; }
-  // The arcane is checked against the weapon's slot when it's shown ('-': none).
-  if (raw.arc) modelState.arcane = raw.arc === '-' ? '' : raw.arc;
-  if (raw.combo === 'initial' || raw.combo === 'max') modelState.combo = raw.combo;
-  if (raw.sc2) modelState.stanceCombo = raw.sc2;
-  if (raw.hv === '1') modelState.heavy = true;
-  const count = (/** @type {string | undefined} */ v, /** @type {number} */ max) => (v && Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) <= max ? Number(v) : null);
-  modelState.energy = count(raw.en, 9999) ?? 0;
-  modelState.shields = count(raw.shd, 9999) ?? 0;
-  modelState.uptime = count(raw.up, 100) ?? modelState.uptime;
-  modelState.exposure = raw.xp !== '0';
-  modelState.buffs = (raw.buffs ?? '').split('.').filter(id => BUFFS.some(b => b.id === id));
-  modelState.builds = Object.fromEntries((raw.bb ?? '').split('.').map(e => e.split(':')).filter(e => e.length === 2));
-  // A link from before buffs had builds keeps its numbers.
-  if ((raw.str || raw.dur) && !raw.bb) modelState.builds = Object.fromEntries(modelState.buffs.map(id => [id, 'x']));
-  modelState.own = ownFromText(raw.own ?? '');
-  modelState.strength = count(raw.str, 999) ?? 100;
-  modelState.duration = count(raw.dur, 999) ?? 100;
-  modelState.panzer = count(raw.pz, 10) ?? 5;
-  modelState.eximus = count(raw.ex, 20) ?? 5;
-  modelState.heads = count(raw.hd, 100) ?? 90;
-  modelState.nearby = count(raw.near, 20) || modelState.nearby;
-  modelState.heavyAt = count(raw.hvat, 12) || modelState.heavyAt;
-  modelState.close = count(raw.close, 40) ?? modelState.close;
-  modelState.clump = count(raw.clump, 100) ?? modelState.clump;
+/** Takes the settings decoded from the URL (src/url-v1.js decodeModel). @param {import('../model-input.js').ModelState} decoded */
+export function restoreModel(decoded) {
+  Object.assign(modelState, decoded);
 }
 
 /** @type {Record<string, import('../data/weapon-stats.js').WeaponStats> | null} */

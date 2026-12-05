@@ -13,7 +13,8 @@ import { picksFor, pickFamily, brozimePick, plannable, forWeapon, topRoll, toTar
 import { el, statName, weaponPicker, copyLinkButton, ipsOf, recipeText } from './dom.js';
 import { loadState, saveState } from './state.js';
 import { loadTargetIntoPlanner } from './planner.js';
-import { modelBlock, modelFields, restoreModel } from './model.js';
+import { modelBlock, modelState, restoreModel } from './model.js';
+import { decodePicks, encodePicks } from '../url-v1.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 /** @typedef {import('../picks.js').Pick} Pick */
@@ -164,15 +165,15 @@ function render() {
   root.replaceChildren(
     el('div', { class: 'controls' }, [weaponPicker(WEAPONS, state.weapon, weapon => { setWeapon(weapon); render(); })]),
     ...body, credit, ...(state.weapon ? modelBlock(state.weapon, state.cls, render) : []), copyLinkButton('a'));
-  saveState('a', { weapon: state.weapon, ...(state.weapon ? modelFields() : {}) });
+  saveState('a', encodePicks({ weapon: state.weapon, cls: state.cls, model: modelState }));
 }
 
 /** @param {HTMLElement} container */
 export function mountPicks(container) {
   root = container;
-  const raw = loadState('a');
-  if (raw.weapon && WEAPONS.some(w => w[0] === raw.weapon)) setWeapon(raw.weapon);
-  restoreModel(raw);
+  const decoded = decodePicks(loadState('a'), { weapon: state.weapon, cls: state.cls, model: modelState });
+  if (decoded.weapon !== state.weapon) setWeapon(decoded.weapon);
+  restoreModel(decoded.model);
   render();
 }
 

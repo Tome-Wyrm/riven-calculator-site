@@ -8,7 +8,8 @@ import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
-import { loadState, saveState, pick, oneOf, num } from './state.js';
+import { loadState, saveState } from './state.js';
+import { MAX_ROWS, decodeGrader, encodeGrader } from '../url-v1.js';
 import { loadIntoPlanner } from './planner.js';
 import { picksLink } from './picks.js';
 import { picksFor, brozimePick, communityFit, noteText } from '../picks.js';
@@ -16,7 +17,6 @@ import { picksFor, brozimePick, communityFit, noteText } from '../picks.js';
 /** @typedef {import('../data/stats.js').Stat} Stat */
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 
-const MAX_ROWS = 4;
 
 const state = {
   weapon: '',
@@ -312,11 +312,7 @@ let resultsBox;
 
 function renderResults() {
   resultsBox.replaceChildren(results());
-  saveState('v', {
-    weapon: state.weapon, cls: state.cls, rank: state.rank,
-    rows: state.rows.map(r => `${r.statId}:${r.value}${r.locked ? ':l' : ''}`).join(';'),
-    ...(state.curse === 'mild' ? { curse: 'mild' } : {}),
-  });
+  saveState('v', encodeGrader(state));
 }
 
 function render() {
@@ -327,30 +323,7 @@ function render() {
 
 /** Applies state from the URL hash; a known weapon overrides the class. */
 function restore() {
-  const saved = pick(loadState('v'), {
-    weapon: v => WEAPONS.find(w => w[0] === v)?.[0],
-    cls: oneOf(CLASSES),
-    rank: num(0, MAX_RANK),
-    curse: oneOf(/** @type {const} */ (['size', 'mild'])),
-    rows: v => {
-      const rows = v.split(';').slice(0, MAX_ROWS).map(p => {
-        const [statId, value = '', lock] = p.split(':');
-        return { statId, value, ...(lock === 'l' ? { locked: true } : {}) };
-      }).filter(r => STAT_BY_ID[r.statId]);
-      return rows.length ? rows : undefined;
-    },
-  });
-  if (saved.weapon !== undefined) {
-    state.weapon = saved.weapon;
-    state.cls = /** @type {WeaponClass} */ (WEAPONS.find(w => w[0] === saved.weapon)?.[1]);
-  } else if (saved.cls) {
-    state.weapon = '';
-    state.cls = saved.cls;
-  }
-  if (saved.rank !== undefined) state.rank = Math.round(saved.rank);
-  if (saved.rows) state.rows = saved.rows;
-  if (saved.curse) state.curse = saved.curse;
-
+  Object.assign(state, decodeGrader(loadState('v'), state));
 }
 
 /**

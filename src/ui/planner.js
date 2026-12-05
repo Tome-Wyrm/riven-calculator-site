@@ -9,7 +9,8 @@ import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
 import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
-import { loadState, saveState, pick, oneOf } from './state.js';
+import { loadState, saveState } from './state.js';
+import { decodePlanner, encodePlanner } from '../url-v1.js';
 import { cheapestFirst, magnitude, meetsGoal, rollText, slotStats, valueGoalsOf } from '../ui-math.js';
 import { picksLink } from './picks.js';
 import { classifyParents, parentRoll, parentText, parentWindowText } from '../splice.js';
@@ -593,19 +594,7 @@ let resultsBox;
 
 function renderResults() {
   resultsBox.replaceChildren(results());
-  saveState('p', {
-    weapon: state.weapon, cls: state.cls, spliced: state.spliced, recipe: state.recipe,
-    want: state.want.map((id, i) => slot(i).join('|')).filter(Boolean).join(','), neg: negSlot().join('|'), shape: state.shape,
-    min: state.want.map((id, i) => (id && state.mins[i] ? `${id}:${state.ops[i]}:${state.mins[i]}` : '')).filter(Boolean).join(','),
-    smin: state.spliced && state.splicedMin ? `${state.splicedOp}:${state.splicedMin}` : '',
-    nmin: state.negative && state.negMin ? `${state.negOp}:${state.negMin}` : '',
-    ...(state.from === 'mine' ? {
-      from: 'mine', mp: state.myPos.filter(Boolean).join(','), mn: state.myNeg,
-      ml: state.myLocks.join(','),
-      mv: state.myPos.map((id, i) => (id && state.myVals[i] ? `${id}:${state.myVals[i]}` : '')).filter(Boolean).join(','),
-      mnv: state.myNeg ? state.myNegVal : '',
-    } : {}),
-  });
+  saveState('p', encodePlanner(state));
 }
 
 function render() {
@@ -614,62 +603,8 @@ function render() {
   renderResults();
 }
 
-/** "lte:30" → {op, value}; a bare "30" (older links) is "at least". @param {string} v */
-const opValue = v => {
-  const [op, value] = v.includes(':') ? v.split(':') : ['gte', v];
-  return { op: /** @type {Op} */ (OPS.includes(/** @type {Op} */ (op)) ? op : 'gte'), value };
-};
-
 function restore() {
-  const raw = loadState('p');
-  if (!Object.keys(raw).length) return;
-  const saved = pick(raw, {
-    weapon: v => WEAPONS.find(w => w[0] === v)?.[0],
-    cls: oneOf(CLASSES),
-    spliced: v => (v === '' || STAT_BY_ID[v]?.spliced ? v : undefined),
-    recipe: v => v,
-    // "cold|toxin,range": a slot's alternatives after its pick.
-    want: v => v.split(',').map(x => x.split('|').filter(id => STAT_BY_ID[id])).filter(x => x.length).slice(0, 3),
-    neg: v => (v === '' ? [] : v.split('|').every(id => STAT_BY_ID[id]) ? v.split('|') : undefined),
-    shape: oneOf(/** @type {(Shape | 'any')[]} */ ([...SHAPE_ORDER, 'any'])),
-    from: oneOf(/** @type {const} */ (['fresh', 'mine'])),
-    mp: v => v.split(',').filter(id => STAT_BY_ID[id]).slice(0, 3),
-    min: v => Object.fromEntries(v.split(',').map(p => {
-      const [id, ...rest] = p.split(':');
-      const [op, value] = rest.length > 1 ? rest : ['gte', rest[0]];   // old links: "id:value"
-      return [id, { op: ['gte', 'lte', 'eq'].includes(op) ? op : 'gte', value }];
-    })),
-    mv: v => Object.fromEntries(v.split(',').map(p => p.split(':'))),
-    smin: opValue,
-    nmin: opValue,
-    mnv: v => v,
-    mn: v => (v === '' || STAT_BY_ID[v] ? v : undefined),
-    ml: v => v.split(',').filter(id => STAT_BY_ID[id]),
-  });
-  if (saved.weapon !== undefined) {
-    state.weapon = saved.weapon;
-    state.cls = /** @type {WeaponClass} */ (WEAPONS.find(w => w[0] === saved.weapon)?.[1]);
-  } else if (saved.cls) { state.weapon = ''; state.cls = saved.cls; }
-  if (saved.spliced !== undefined) state.spliced = saved.spliced;
-  if (saved.recipe !== undefined) state.recipe = saved.recipe;
-  if (saved.want) {
-    state.want = [...saved.want.map(x => x[0]), NONE, NONE, NONE].slice(0, 3);
-    state.alts = [...saved.want.map(x => x.slice(1)), [], [], []].slice(0, 3);
-  }
-  if (saved.neg !== undefined) { state.negative = saved.neg[0] ?? NONE; state.negAlts = saved.neg.slice(1); }
-  if (saved.shape) state.shape = saved.shape;
-  state.from = saved.from ?? 'fresh';
-  if (saved.mp) state.myPos = [...saved.mp, NONE, NONE, NONE].slice(0, 3);
-  if (saved.mn !== undefined) state.myNeg = saved.mn;
-  if (saved.ml) state.myLocks = saved.ml;
-  if (saved.min) {
-    state.mins = state.want.map(id => saved.min[id]?.value ?? '');
-    state.ops = state.want.map(id => saved.min[id]?.op ?? 'gte');
-  }
-  if (saved.mv) state.myVals = state.myPos.map(id => saved.mv[id] ?? '');
-  if (saved.smin) { state.splicedOp = saved.smin.op; state.splicedMin = saved.smin.value; }
-  if (saved.nmin) { state.negOp = saved.nmin.op; state.negMin = saved.nmin.value; }
-  if (saved.mnv !== undefined) state.myNegVal = saved.mnv;
+  Object.assign(state, decodePlanner(loadState('p'), state));
 }
 
 /** @param {HTMLElement} container */
