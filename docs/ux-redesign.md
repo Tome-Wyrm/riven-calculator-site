@@ -102,6 +102,27 @@ exactly one prefix.
 - Defaults taken without asking: rank stays per section; a fresh visit doesn't remember the last weapon;
   multi-prefix v1 links follow the page-order rule below.
 
+### Follow-ups decided after the Phase 0 review
+
+- Fixed: planner `p.min` is now keyed by slot (`slot:id:op:value`; older forms decode as before). A curse minimum
+  is ignored when there's no curse. Stat ranges writes every view's fields, whichever view is showing.
+- Fixed: the inventory table's overall grade and sort now average every stat, curse included (by size), like
+  the grader.
+- A grader rank outside 0–8 in a hand-edited link is dropped without comment, which is intended. The page can't
+  produce one, because Rank is a 0–8 select.
+- The Felarx Viral `steps` golden is fragile, and the owner accepts that: the simulation is still unfinished.
+- Open bug: planner `want` drops empty slots when written, so a gap in the middle shifts later slots on reload.
+  Fix it with the Phase 1 codec.
+
+### Phase 3.3 direction: planner result (owner approved the mockup)
+
+- Three summary figures: average, half of runs within, 9 in 10 within. Each shows Kuva with cycles under it.
+  The cheapest-shape note goes on one small line.
+- "The route": short numbered steps in plain words. Exact roll thresholds go in a muted clause or in help.
+- "Where are you now?": the rule table's mirror-image rows (the same case with the other stat as the curse)
+  merge into a few situations, with cost ranges. The full table stays folded behind "Show all N cases".
+- The assumptions paragraph moves behind a `?`. The form becomes staged: target, then starting point.
+
 ## Phase 1 — Proposed model
 
 - **Store** `src/ui/store.js` (DOM-free leaf): `global {weapon, cls}`, `overrides {r|g|a|p|v → {weapon, cls}}`,
