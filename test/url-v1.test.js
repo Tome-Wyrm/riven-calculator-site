@@ -61,12 +61,11 @@ test('r: round trips, for each view', () => {
   assert.deepEqual(decodeRanges(wire('r', encodeRanges(table)), RANGES), table);
   const splice = { ...table, view: 'splice', spStat: 'multishot', spValue: '+120.5%' };
   assert.deepEqual(decodeRanges(wire('r', encodeRanges(splice)), RANGES), splice);
-  // The compare view does not write its shape: it comes back as the default.
-  const compare = { ...table, view: 'compare', statId: 'damage' };
-  assert.deepEqual(decodeRanges(wire('r', encodeRanges(compare)), RANGES), { ...compare, shape: RANGES.shape });
-  // The table view writes only what it shows.
-  assert.deepEqual(Object.keys(encodeRanges(table)), ['view', 'weapon', 'cls', 'rank', 'shape']);
-  assert.deepEqual(Object.keys(encodeRanges(compare)), ['view', 'weapon', 'cls', 'rank', 'stat']);
+  // Every view's fields persist while another view shows.
+  const compare = { ...table, view: 'compare', statId: 'damage', shape: '++', spStat: 'multishot', spValue: '+9%' };
+  assert.deepEqual(decodeRanges(wire('r', encodeRanges(compare)), RANGES), compare);
+  const tableView = { ...table, spStat: 'multishot', spValue: '+9%', statId: 'damage' };
+  assert.deepEqual(decodeRanges(wire('r', encodeRanges(tableView)), RANGES), tableView);
 });
 
 test('g: round trips, with and without a target and a shape', () => {

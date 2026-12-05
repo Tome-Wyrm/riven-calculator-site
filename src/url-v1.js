@@ -52,11 +52,10 @@ function applyWeapon(out, saved, dropWeapon) {
 
 /** @typedef {{view: 'table' | 'compare' | 'splice', weapon: string, cls: WeaponClass, shape: Shape, rank: number, statId: string, spStat: string, spValue: string}} RangesState */
 
-/** @param {RangesState} s @returns {Fields} */
+/** Every field is written whichever view is showing, so switching views keeps them. @param {RangesState} s @returns {Fields} */
 export const encodeRanges = s => ({
   view: s.view, weapon: s.weapon, cls: s.cls, rank: s.rank,
-  ...(s.view === 'table' ? { shape: s.shape }
-    : s.view === 'splice' ? { shape: s.shape, sstat: s.spStat, sval: s.spValue } : { stat: s.statId }),
+  shape: s.shape, stat: s.statId, sstat: s.spStat, sval: s.spValue,   // every view's fields, whichever view shows
 });
 
 /** A known weapon overrides the class; a class alone leaves the weapon as it is. @param {Params} params @param {RangesState} defaults @returns {RangesState} */
