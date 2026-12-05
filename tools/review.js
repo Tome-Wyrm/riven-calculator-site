@@ -59,13 +59,22 @@ function el(tag, attrs = {}, kids = []) {
   return e;
 }
 
-const weaponList = el('datalist', { id: 'weapons' }, WEAPONS.map(w => el('option', { value: w[0] })));
+// A card shows its weapon family's name, and with disposition gone only the base weapon matters here: Kuva Sobek is
+// Sobek, MK1-Furis is Furis, Paris Prime is Paris. Names with no base in the list stay as they are.
+const NAMES = new Set(WEAPONS.map(w => w[0]));
+/** @param {string | null} name */
+function base(name) {
+  if (!name) return name;
+  const stripped = name.replace(/^(Kuva|Tenet|Vaykor|Sancti|Rakta|Synoid|Telos|Secura|Prisma|Dex|Mara|Carmine|Ceti|Proboscis|MK1-)\s*/i, '').replace(/\s+(Prime|Wraith|Vandal)$/i, '');
+  return stripped !== name && NAMES.has(stripped) ? stripped : name;
+}
+const weaponList = el('datalist', { id: 'weapons' }, WEAPONS.filter(w => base(w[0]) === w[0]).map(w => el('option', { value: w[0] })));
 document.body.append(weaponList);
 
 /** The form's current answer. */
 function current() {
   const f = $('form');
-  const weapon = /** @type {HTMLInputElement} */ (f.querySelector('[name=weapon]')).value.trim() || null;
+  const weapon = base(/** @type {HTMLInputElement} */ (f.querySelector('[name=weapon]')).value.trim() || null);
   const r = /** @type {HTMLSelectElement} */ (f.querySelector('[name=rank]')).value;
   const stats = [], locked = [];
   for (const row of f.querySelectorAll('.row')) {
@@ -161,7 +170,7 @@ function show() {
     ...(prior ? [' · ', el('span', { class: 'done' }, [`this one: ${prior.verdict === 'ok' ? 'accepted' : prior.verdict === 'partial' ? `checked ${checkedParts(prior).join(', ')}` : prior.verdict === 'twoCards' ? 'two cards' : prior.verdict === 'splice' ? 'splice screen' : 'not usable'}`])] : []),
     ...(item.problems?.length ? [` · reader flagged: ${item.problems.join(', ')}`] : []));
 
-  const weapon = el('input', { type: 'text', name: 'weapon', list: 'weapons', value: a.weapon ?? '', placeholder: 'weapon (blank if not shown)' });
+  const weapon = el('input', { type: 'text', name: 'weapon', list: 'weapons', value: base(a.weapon) ?? '', placeholder: 'weapon (blank if not shown)' });
   const rank = el('select', { name: 'rank' }, [el('option', { value: '' }, ['?']),
     ...Array.from({ length: 9 }, (_, r) => el('option', { value: String(r), ...(a.rank === r ? { selected: '' } : {}) }, [String(r)]))]);
   const rows = Array.from({ length: 4 }, (_, i) => {
