@@ -278,6 +278,13 @@ C11 blank states · C12 Load example · C13 docs.
 - **Load example** (src/examples.js, `decodeExample`): shown only while the section is empty. The weapon goes
   through `bind.carry` (this section only), then focus moves to the `data-summary` element.
 - **Table scrollbar**: `refreshTables()` in table-scroll.js is called after OCR, importer and worker results.
+- **Review fixes**: `tableWrap()` (dom.js) builds the table, its cue wrapper and its proxy scrollbar whole, so
+  table-scroll.js no longer moves nodes (that dropped focus). The stat list is sorted by group so each
+  heading appears once. Blur takes an exact label first. The nav strip moves only when the active link
+  changes, the bottom rule needs a page that can scroll, and a nav click holds its link until the viewer
+  scrolls. A blur commit waits for the pointer's release, so it cannot swallow a click. A bare `#ranges` style
+  address opens that section. Load example counts calculator comparison/rank/roll shape, Splice shape/rank/stat
+  and planner shape as input.
 - **Correction**: the -58.5 Ammo Maximum Splice example is in range for shotgun, pistol and archgun, not
   "shotgun only".
 - Not verified in a browser (none available to the builder): combobox DOM, list placement, focus after a pick,

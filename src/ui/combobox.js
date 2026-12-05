@@ -11,6 +11,23 @@ import { initialState, reduce, visible } from './combo-model.js';
 
 let comboId = 0;
 
+// A blur commit re-renders the section; done while the pointer is still down it would replace the control
+// under it and swallow the click. So while a button is held, commits wait for its release.
+let pointerDown = false;
+/** @type {(() => void)[]} */
+let afterRelease = [];
+if (typeof document !== 'undefined') {
+  document.addEventListener('mousedown', () => { pointerDown = true; }, true);
+  const released = () => {
+    pointerDown = false;
+    const run = afterRelease;
+    afterRelease = [];
+    if (run.length) setTimeout(() => run.forEach(f => f()), 0);   // (after the click that follows the release)
+  };
+  for (const t of ['mouseup', 'dragend', 'touchend', 'touchcancel']) document.addEventListener(t, released, true);
+  window.addEventListener('blur', released);
+}
+
 /**
  * @param {string} labelText
  * @param {[string, string][]} options  [stat id or blank value, text]; blank choices come first
@@ -94,7 +111,10 @@ export function statPicker(labelText, options, value, onChange, opts = {}) {
     if (dispatch({ type: 'key', key: e.key, altKey: e.altKey })) e.preventDefault();
   });
   // After the focus has moved on: a pick made on blur re-renders the section, and that must not eat the Tab.
-  input.addEventListener('blur', () => setTimeout(() => { if (input.isConnected) dispatch({ type: 'blur' }); }, 0));
+  input.addEventListener('blur', () => {
+    const commit = () => { if (input.isConnected) dispatch({ type: 'blur' }); };
+    setTimeout(() => { if (pointerDown) afterRelease.push(commit); else commit(); }, 0);
+  });
   // mousedown, not click: the box keeps focus, so the blur rule does not fire first.
   list.addEventListener('mousedown', e => {
     e.preventDefault();
