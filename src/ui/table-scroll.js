@@ -52,14 +52,18 @@ function refresh() {
   }
 }
 
+let queued = false;
+function later() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; refresh(); });
+}
+
+/** For results that arrive without an event (OCR, the importer, worker output): re-check the tables soon. */
+export function refreshTables() { later(); setTimeout(later, 400); }
+
 /** Once, at load. */
 export function setupTableScroll() {
-  let queued = false;
-  const later = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; refresh(); });
-  };
   const soon = () => { later(); setTimeout(later, 400); };   // (a render that finishes a moment after the event)
   window.addEventListener('scroll', later);
   window.addEventListener('resize', later);

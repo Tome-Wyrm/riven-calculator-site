@@ -9,6 +9,7 @@ import { extractRivens, readInventoryFile, unwrapInventory } from '../import.js'
 import { el, statName } from './dom.js';
 import { loadIntoGrader } from './grader.js';
 import { offerShare } from './share.js';
+import { refreshTables } from './table-scroll.js';
 import { averageScore, importedScore } from '../ui-math.js';
 
 /** @typedef {import('../import.js').ImportedRiven} ImportedRiven */
@@ -115,6 +116,7 @@ export function mountImporter(container) {
     if (!f) return;
     out.replaceChildren(el('p', { class: 'note' }, [`Reading ${f.name}…`]));
     try { useInventory(await readInventoryFile(await f.arrayBuffer())); } catch (e) { fail(e); }
+    refreshTables();
   });
   const paste = /** @type {HTMLTextAreaElement} */ (el('textarea', {
     class: 'paste', rows: '3', placeholder: '…or paste inventory JSON here', 'aria-label': 'Inventory JSON',

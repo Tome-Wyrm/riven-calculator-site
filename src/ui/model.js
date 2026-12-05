@@ -13,6 +13,7 @@ import { SCENARIOS } from '../build.js';
 import { studiesOf, studyKey } from '../studies.js';
 import { VALENCE_PICKS } from '../data/valence-picks.js';
 import { crowdRadius } from '../crowd.js';
+import { refreshTables } from './table-scroll.js';
 import { BUFFS, BUFF_GROUPS } from '../data/buffs.js';
 import { buildOf, buildSlug, buildsFor } from '../buffs.js';
 import { picksFor, communityFit } from '../picks.js';
@@ -68,7 +69,7 @@ function studyOf(input, rerender) {
   const known = studies.get(key);
   if (known) return known;
   studies.set(key, 'pending');
-  const done = (/** @type {Study | {error: string}} */ r) => { studies.set(key, r); onDone(); };
+  const done = (/** @type {Study | {error: string}} */ r) => { studies.set(key, r); onDone(); refreshTables(); };
   // A precomputed study for exactly this input (the default settings) is shown at once; else the search.
   studiesOf(input.weapon).then(stored => {
     const hit = stored[studyKey(input)];
@@ -78,7 +79,7 @@ function studyOf(input, rerender) {
       worker.onmessage = e => {
         // A study dropped unstarted is forgotten, so it starts afresh if it's asked for again.
         if (e.data.dropped) { studies.delete(e.data.key); return; }
-        studies.set(e.data.key, e.data.error ? { error: e.data.error } : e.data.result); onDone();
+        studies.set(e.data.key, e.data.error ? { error: e.data.error } : e.data.result); onDone(); refreshTables();
       };
       worker.postMessage({ key, input });
     } catch {

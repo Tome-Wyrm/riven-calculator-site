@@ -11,6 +11,7 @@ import { gradeRoll, inferSign, letterGrade, rollScore, shapeFor } from '../engin
 import { el, statName } from './dom.js';
 import { graderSnapshot, loadIntoGrader } from './grader.js';
 import { offerShare } from './share.js';
+import { refreshTables } from './table-scroll.js';
 
 /** @type {HTMLElement} */
 let status;
@@ -84,6 +85,7 @@ async function showScreenshot(file) {
     // A copy in memory: a File still points at the disk, and sending it later fails if it has changed.
     const blob = new Blob([await file.arrayBuffer()], { type: file.type });
     const read = await readScreenshot(blob);
+    setTimeout(refreshTables, 0);   // (after the results below are drawn)
     const raw = el('details', {}, [el('summary', {}, ['Text that was read']), el('pre', { class: 'ocr-raw' }, [read.text])]);
     if (read.cards) {
       // Several cards, each read cleanly: nothing more to say here, and not offered as test data
