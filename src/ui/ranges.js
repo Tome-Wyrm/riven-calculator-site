@@ -9,6 +9,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText } from './dom.js';
 import { loadState, saveState, pick, oneOf, num } from './state.js';
 import { partnersOf, splicedValue, splicesOf } from '../splice.js';
+import { factionPercentLine, parseShown, quirkLines } from '../ui-math.js';
 
 /** @typedef {import('../data/stats.js').Stat} Stat */
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -36,8 +37,7 @@ function rangeCell(stat, cls, shape, sign) {
   const r = range(stat, cls, shape, sign, state.rank);
   const kids = [`${format(stat, r.at0)} to ${format(stat, r.at1)}`];
   if (stat.unit === 'mult') {
-    const pct = (/** @type {number} */ x) => `${x >= 1 ? '+' : '-'}${Math.abs((x - 1) * 100).toFixed(1)}%`;
-    kids.push(el('span', { class: 'sub' }, [`${pct(r.at0)} to ${pct(r.at1)}`]));
+    kids.push(el('span', { class: 'sub' }, [factionPercentLine(r.at0, r.at1)]));
   }
   if (weaponCanRoll(stat, ipsOf(state.weapon)) === '?') {
     kids.push(el('span', { class: 'sub' }, [`May not roll on ${state.weapon}`]));
@@ -45,8 +45,8 @@ function rangeCell(stat, cls, shape, sign) {
   if (weaponCanRoll(stat, ipsOf(state.weapon)) === 'v') {
     kids.push(el('span', { class: 'sub vintage' }, [`Vintage on ${state.weapon}: older rivens only`]));
   }
-  for (const q of quirks(stat, cls, isBow(state.weapon))) {
-    kids.push(el('span', { class: 'sub' }, [`${q.label}: ${format(stat, r.at0 * q.factor)} to ${format(stat, r.at1 * q.factor)}`]));
+  for (const line of quirkLines(stat, quirks(stat, cls, isBow(state.weapon)), r.at0, r.at1)) {
+    kids.push(el('span', { class: 'sub' }, [line]));
   }
   return el('td', { class: sign === '+' ? 'pos' : 'neg' }, kids);
 }
@@ -183,9 +183,8 @@ function compareView() {
 function spliceView() {
   const stat = STAT_BY_ID[state.spStat];
   const { cls, shape, rank } = state;
-  const m = state.spValue.replace(/,/g, '.').match(/[+-]?\d+(?:\.\d+)?/);
-  if (!m) return el('p', { class: 'note' }, ['Enter the value the game shows (a curse with its minus sign, e.g. -58.5) to see what it splices into.']);
-  const shown = Number(m[0]);
+  const shown = parseShown(state.spValue);
+  if (shown === null) return el('p', { class: 'note' }, ['Enter the value the game shows (a curse with its minus sign, e.g. -58.5) to see what it splices into.']);
   const sign = /** @type {Sign} */ (shown < 0 ? '-' : '+');
   if (!canRoll(stat, cls, shape, sign)) return el('p', { class: 'note warn' }, [`${statName(stat, cls)} can't be ${sign === '+' ? 'positive' : 'negative'} on a ${shape} riven.`]);
   const g = gradeRoll(stat, cls, shape, sign, shown, rank);

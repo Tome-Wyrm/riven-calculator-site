@@ -4,12 +4,13 @@
 // the Kuva it's likely to cost.
 
 import { CLASSES, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
-import { SHAPE_ORDER, format, range, rollScore } from '../engine.js';
+import { SHAPE_ORDER, format, range } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
 import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
 import { loadState, saveState, pick, oneOf } from './state.js';
+import { cheapestFirst, magnitude, meetsGoal, rollText, slotStats, valueGoalsOf } from '../ui-math.js';
 import { picksLink } from './picks.js';
 import { classifyParents, parentRoll, parentText, parentWindowText } from '../splice.js';
 
@@ -49,34 +50,19 @@ const state = {
   myLocks: /** @type {string[]} */ ([]), // stats locked on it now
 };
 
-/** "100", "+100%", "x1.3" → 100 / 1.3; null for blank or junk. @param {string} v */
-const magnitude = v => {
-  const m = v.replace(',', '.').match(/\d+(?:\.\d+)?/);
-  return m ? Number(m[0]) : null;
-};
-
 /** The target shape being planned (state.shape, or with 'any' the shape being tried). */
 let T = /** @type {Shape} */ ('+++-');
 
 /** The value goals as the planner takes them. @returns {Record<string, import('../planner.js').ValueGoal>} */
 function valueGoals() {
-  /** @type {Record<string, import('../planner.js').ValueGoal>} */
-  const out = {};
-  // A slot's goal holds for whichever of its stats lands.
-  state.want.forEach((id, i) => {
-    const m = magnitude(state.mins[i]);
-    if (id && m !== null) for (const x of slot(i)) out[x] = { op: state.ops[i], value: m };
-  });
-  const sm = magnitude(state.splicedMin);
-  if (state.spliced && sm !== null) out[state.spliced] = { op: state.splicedOp, value: sm };
-  return out;
+  return valueGoalsOf(state); // a slot's goal holds for whichever of its stats lands
 }
 
 /** A positive slot's stats: its pick and the alternatives that would do instead. @param {number} i */
 /** The wanted curses: the pick and its alternatives. */
 const negSlot = () => (state.negative ? [...new Set([state.negative, ...state.negAlts.filter(Boolean)])] : []);
 
-const slot = i => (state.want[i] ? [...new Set([state.want[i], ...state.alts[i].filter(Boolean)])] : []);
+const slot = i => slotStats(state.want[i], state.alts[i]);
 
 /** The curse's value goal, if any. @returns {import('../planner.js').ValueGoal | undefined} */
 function negGoal() {
@@ -111,9 +97,6 @@ function parentRolls(shape) {
   });
   return classifyParents(/** @type {[string, number | null][]} */ (on), win);
 }
-
-/** Whether a shown value meets a goal. @param {number} v @param {import('../planner.js').ValueGoal} g */
-const meetsGoal = (v, g) => (g.op === 'gte' ? v >= g.value : g.op === 'lte' ? v <= g.value : v === g.value);
 
 /** A padlock toggle for one of your riven's stats. @param {string} id */
 function lockToggle(id) {
@@ -190,9 +173,6 @@ function splicesNow(positive) {
     .filter(r => r.every(id => pos.includes(id) || id === state.myNeg) && r.some(id => pos.includes(id)))
     .map(r => `${r.map(id => (id === state.myNeg ? name(`-${id}`) : name(id))).join(' + ')} → ${name(s.id)}`));
 }
-
-/** A roll on the grader's ±10% scale. @param {number} u */
-const rollText = u => { const x = rollScore(u); return `${x < 0 ? '-' : '+'}${Math.abs(x).toFixed(4)}%`; };
 
 const kuva = (/** @type {number} */ n) => `${Math.round(n).toLocaleString('en-US')} Kuva`;
 const cyc = (/** @type {number} */ n) => `${n < 10 ? n.toFixed(1) : Math.round(n).toLocaleString('en-US')} cycles`;
@@ -445,7 +425,7 @@ function results() {
     }
   }
   if (!tried.length) return el('p', { class: 'note warn' }, [errors[0] ?? "That target can't be reached."]);
-  tried.sort((a, b) => a.plan.expectedKuva - b.plan.expectedKuva);
+  cheapestFirst(tried);
   const { plan, mineNow } = tried[0];
   T = tried[0].shape;
 

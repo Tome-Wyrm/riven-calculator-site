@@ -3,8 +3,9 @@
 // ±10% scale, with a letter grade.
 
 import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
-import { canRoll, fittingShapes, weaponCanRoll, format, gradeRoll, inferSign, letterGrade, range, rollScore, shapeFor } from '../engine.js';
+import { canRoll, weaponCanRoll, format, gradeRoll, letterGrade, range, rollScore } from '../engine.js';
 import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
+import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf } from './dom.js';
 import { loadState, saveState, pick, oneOf, num } from './state.js';
@@ -96,30 +97,16 @@ function statRows() {
   return el('div', { class: 'grade-rows' }, [...rows, ...(state.rows.length < MAX_ROWS ? [add] : [])]);
 }
 
-/** Parses "+267.2%", "-31.7", "x1.65", "10.8s" etc. to a number, or null. @param {string} s */
-function parseShown(s) {
-  const m = s.replace(/,/g, '.').match(/[+-]?\d+(?:\.\d+)?/);
-  return m ? Number(m[0]) : null;
-}
-
 function results() {
   const { cls, rank } = state;
-  const parsed = state.rows
-    .map(r => ({ stat: STAT_BY_ID[r.statId], shown: parseShown(r.value) }))
-    .filter(r => r.shown !== null)
-    .map(r => ({ ...r, sign: inferSign(r.stat, cls, /** @type {number} */ (r.shown)) }));
+  const { parsed, blanks } = readRows(state.rows, cls);
 
   const problems = [];
   const ids = parsed.map(r => r.stat.id);
   if (new Set(ids).size !== ids.length) problems.push('The same stat is listed twice.');
   // A stat with no value yet (e.g. a faction stat the companion app shows as "+0") still takes a
   // slot, but its sign is unknown: use whichever shape makes every entered value possible.
-  const blanks = state.rows.filter(r => r.value.trim() === '').length;
-  const positives = parsed.filter(r => r.sign === '+').length + blanks;
-  const negatives = parsed.length + blanks - positives;
-  const shape = blanks
-    ? (fittingShapes(/** @type {{stat: Stat, shown: number}[]} */ (parsed), blanks, cls, rank)[0] ?? shapeFor(positives, negatives))
-    : shapeFor(positives, negatives);
+  const { shape, positives, negatives } = chooseShape(parsed, blanks, cls, rank);
   if (!shape && parsed.length) {
     problems.push(`${positives} positive and ${negatives} negative: a riven has 2 or 3 positives and at most 1 negative.`);
   }
@@ -158,9 +145,8 @@ function results() {
     // and a big one makes a big spliced stat. Flipped, a mild curse scores high. Either way it
     // counts in the average.
     const curse = sign === '-';
-    const flip = curse && state.curse === 'mild';
-    const [sLo, sHi] = [rollScore(flip ? 1 - g.hi : g.lo), rollScore(flip ? 1 - g.lo : g.hi)].sort((x, y) => x - y);
-    scores.push((sLo + sHi) / 2);
+    const { lo: sLo, hi: sHi, mid } = statScore(g, sign, state.curse);
+    scores.push(mid);
     const into = splicesInto(stat, g, parsed, shape);
     if (into.length) name.prepend(spliceToggle(stat.id), ' ');
     return [el('tr', {}, [name, shownCell, rangeCell,
@@ -172,7 +158,7 @@ function results() {
   const head = el('thead', {}, [el('tr', {}, ['Stat', 'Shown', `Range (${shape}, rank ${rank})`, 'Roll', 'Grade',
     ...(picksFor(state.weapon, cls).length ? ['Community'] : []), ...(brozimePick(state.weapon) ? ['Brozime'] : [])]
     .map(h => el('th', { scope: 'col' }, [h])))]);
-  const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
+  const avg = averageScore(scores);
   return el('div', {}, [
     el('p', { class: 'summary' }, [`Shape ${shape}` + (avg === null ? '' : ` · average roll ${signed(avg)}% (${letterGrade(avg)})`)]),
     planButton(parsed, shape),

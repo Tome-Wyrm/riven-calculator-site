@@ -2,11 +2,12 @@
 // Goal calculator: "can a <class> riven roll <op> <target> <stat>, and how likely is it?"
 
 import { CLASSES, MAX_RANK, ORDINARY, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
-import { SHAPE_ORDER, canRoll, displayValue, evaluateGoal, format, gradeRoll, inferSign, letterGrade, quirks, rollScore, weaponCanRoll } from '../engine.js';
+import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCanRoll } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText } from './dom.js';
 import { loadState, saveState, pick, oneOf, num } from './state.js';
 import { parentText } from '../splice.js';
+import { rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText } from '../ui-math.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 /** @typedef {import('../engine.js').Goal} Goal */
@@ -27,40 +28,18 @@ const state = {
 };
 
 /** The roll (u) a value is on the conversion shape, or null when no roll shows it. @param {import('../data/stats.js').Stat} stat @param {number} v */
-function rollOf(stat, v) {
-  const sign = inferSign(stat, state.cls, v);
-  if (!canRoll(stat, state.cls, state.shape, sign)) return null;
-  const g = gradeRoll(stat, state.cls, state.shape, sign, v, state.rank);
-  return g.possible ? g.mid : null;
-}
+const rollOf = (stat, v) => rollOfValue(stat, v, state);
 
 /** The value a roll on the ±10% scale shows on the conversion shape (as a buff, or as a curse
  * if the current target reads as one). @param {import('../data/stats.js').Stat} stat @param {number} score */
-function valueOf(stat, score) {
-  const u = Math.max(0, Math.min(1, score / 20 + 0.5));
-  let sign = state.target === null ? '+' : inferSign(stat, state.cls, state.target);
-  if (!canRoll(stat, state.cls, state.shape, sign)) sign = sign === '+' ? '-' : '+';
-  if (!canRoll(stat, state.cls, state.shape, sign)) return null;
-  const v = displayValue(stat, state.cls, state.shape, /** @type {'+' | '-'} */ (sign), u, state.rank);
-  const step = stat.unit === 'mult' ? 100 : 10;
-  return Math.round(v * step) / step;
-}
+const valueOf = (stat, score) => valueOfScore(stat, score, state);
 
 const pct = (/** @type {number} */ x) => `${(x * 100).toFixed(x > 0 && x < 0.01 ? 2 : 1)}%`;
 
-/** A roll on the grader's ±10% scale (−10% worst, +10% best): "+6.9200%". @param {number} u */
-const roll = u => { const x = rollScore(u); return `${x < 0 ? '-' : '+'}${Math.abs(x).toFixed(4)}%`; };
+const roll = rollText;
 
 /** "Roll ≥ 74%" style description of the u-interval that meets the goal. @param {ShapeResult} r */
-function rollNeeded(r) {
-  if (!r.feasible || !r.uInterval) return '—';
-  if (state.op === 'near') return roll(r.closestU ?? 0);
-  const [a, b] = r.uInterval;
-  if (a <= 0 && b >= 1) return 'Any';
-  if (b >= 1) return `≥ ${roll(a)}`;
-  if (a <= 0) return `≤ ${roll(b)}`;
-  return `${roll(a)} to ${roll(b)}`;
-}
+const rollNeeded = r => rollNeededText(r, state.op);
 
 /** @param {ShapeResult} r @param {import('../data/stats.js').Stat} stat */
 function resultCell(r, stat) {
@@ -177,14 +156,7 @@ function results() {
 }
 
 /** What the target value grades as on a shape: "+4.20% (A-)", or why it can't. @param {import('../data/stats.js').Stat} stat @param {import('../data/stats.js').Shape} shape @param {'+' | '-'} sign */
-function targetGrade(stat, shape, sign) {
-  if (!canRoll(stat, state.cls, shape, sign)) return '—';
-  const g = gradeRoll(stat, state.cls, shape, sign, /** @type {number} */ (state.target), state.rank);
-  if (!g.possible) return 'Out of range';
-  const [a, b] = [rollScore(g.lo), rollScore(g.hi)];
-  const [la, lb] = [letterGrade(a), letterGrade(b)];
-  return `${roll(g.mid)} (${la === lb ? la : `${la} / ${lb}`})`;
-}
+const targetGrade = (stat, shape, sign) => targetGradeText(stat, shape, sign, /** @type {number} */ (state.target), state.cls, state.rank);
 
 /**
  * "Splice to this": the values each parent needs on each shape. The spliced stat keeps the better
