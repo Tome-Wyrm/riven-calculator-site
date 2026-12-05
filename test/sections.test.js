@@ -35,3 +35,9 @@ test('a choice changes only that section', () => {
   assert.deepEqual(choose({ grader: 'open' }, 'planner', true), { grader: 'open', planner: 'open' });
   assert.deepEqual(choose({ grader: 'open', planner: 'open' }, 'planner', false), { grader: 'open', planner: 'closed' });
 });
+
+test('a v1 link with several sections opens each one it has data for, closes the rest, saves that', () => {
+  const r = initialOpen({ planner: 'open', calculator: 'closed' }, { targets: ['g', 'v'], sections: {}, overrides: {} });
+  assert.deepEqual(r.open, ['calculator', 'grader']);                 // page order: the first one is scrolled to
+  assert.deepEqual(r.save, { ranges: 'closed', calculator: 'open', advisor: 'closed', planner: 'closed', grader: 'open' });
+});

@@ -129,7 +129,7 @@ test('v1: an unknown weapon is no opinion; a section with no weapon follows the 
 
 test('v1 migrates to a string that decodes to the same state', () => {
   for (const h of ['#r.cls=melee&g.weapon=Felarx', '#v.weapon=Soma&p.weapon=Felarx&p.want=critChance', '#g.stat=damage']) {
-    const s = decodeHash(h);
+    const { targets, ...s } = decodeHash(h);                 // (`targets` is for opening sections; v2 has no such thing)
     assert.deepEqual(decodeHash(encodeV2(s)), s);
   }
 });
@@ -137,7 +137,7 @@ test('v1 migrates to a string that decodes to the same state', () => {
 test('malformed input is safe', () => {
   for (const h of ['#', '#&&&', '#=', '#ver', '#ver=', '#w=Soma', '#%', '#r.', '#r.=x', '#__proto__.x=1', '#constructor.prototype.x=1', '#r.rank=NaN&g.t=abc&a.lvl=99999999&v.rows=%3B%3B%3B', 'ver=2&p.min=%3A%3A%3A&p.mp=,,,,&p.want=%7C%7C,,']) {
     const s = decodeHash(h);
-    assert.deepEqual(Object.keys(s).sort().filter(k => k !== 'target'), ['global', 'overrides', 'sections']);
+    assert.deepEqual(Object.keys(s).sort().filter(k => k !== 'target' && k !== 'targets'), ['global', 'overrides', 'sections']);
     assert.match(encodeV2(s), /^ver=2/);
     assert.equal(encodeV2(decodeHash(encodeV2(s))), encodeV2(s));
   }

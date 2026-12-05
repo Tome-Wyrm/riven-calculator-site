@@ -35,6 +35,7 @@ import {
  *   overrides: Partial<Record<SectionId, WeaponClassState>>,
  *   sections: Partial<Record<SectionId, Fields>>,
  *   target?: SectionId,
+ *   targets?: SectionId[],   // a v1 link with several sections: every one it has data or an override for
  * }} UrlState
  */
 
@@ -215,6 +216,12 @@ function decodeV1(text) {
     }
   }
   if (present.length === 1) out.target = present[0];
+  // A v1 link naming several sections is always an external one (the live bar is v2): it is a
+  // destination for each section that carries data or its own weapon / class.
+  else {
+    const dest = present.filter(sec => out.sections[sec] || out.overrides[sec]);
+    if (dest.length) out.targets = dest;
+  }
   return out;
 }
 

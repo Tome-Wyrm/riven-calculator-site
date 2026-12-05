@@ -188,3 +188,15 @@ test('an address changed from outside is told apart from our own writes', () => 
   assert.equal(sync.changedFromOutside('#ver=2&w=Soma'), true);
   assert.equal(sync.changedFromOutside('#r.weapon=Soma&g.weapon=Lex&g.t=70'), true);
 });
+
+test('a v1 link with several prefixes is a destination for each section with data or an override', () => {
+  const d = decodeHash('#r.weapon=Soma&g.weapon=Lex&g.t=70');
+  assert.deepEqual(d.global, { weapon: 'Soma', cls: 'rifle' });
+  assert.deepEqual(d.overrides.g, { weapon: 'Lex', cls: 'pistol' });
+  assert.equal(d.target, undefined);
+  assert.deepEqual(d.targets, ['g']);                                  // r carries only the shared weapon
+  assert.deepEqual(decodeHash('#r.rank=5&p.want=critChance&v.cls=melee').targets, ['r', 'p']);   // v.cls is just the shared class
+  assert.equal(decodeHash('#g.weapon=Soma&r.weapon=Soma').targets, undefined);   // nothing but the weapon: no destination
+  assert.equal(decodeHash('#r.rank=5').targets, undefined);            // one section: `target`, as before
+  assert.equal(decodeHash('#ver=2&w=Soma&r.rank=5&g.rank=2').targets, undefined);   // v2 never has several
+});

@@ -33,13 +33,16 @@ export function readChoices(raw) {
  * destination opens only that section (every other one is closed) and saves that. Otherwise a saved
  * choice wins, and data in the link or address bar opens a section only when it has no saved choice.
  * @param {Choices} choices
- * @param {{target?: string, sections?: Record<string, unknown>, overrides?: Record<string, unknown>}} decoded the decoded link
+ * @param {{target?: string, targets?: string[], sections?: Record<string, unknown>, overrides?: Record<string, unknown>}} decoded the decoded link
  * @returns {{open: string[], save: Choices | null}}
  */
 export function initialOpen(choices, decoded) {
   const entries = /** @type {[string, string][]} */ (Object.entries(SECTIONS));
-  const target = decoded.target ? /** @type {Record<string, string>} */ (SECTIONS)[decoded.target] : undefined;
-  if (target) return { open: [target], save: Object.fromEntries(entries.map(([, id]) => [id, id === target ? 'open' : 'closed'])) };
+  const named = decoded.targets ?? (decoded.target ? [decoded.target] : []);   // a v1 link can name several
+  if (named.length) {
+    const open = entries.filter(([p]) => named.includes(p)).map(([, id]) => id);
+    if (open.length) return { open, save: Object.fromEntries(entries.map(([, id]) => [id, open.includes(id) ? 'open' : 'closed'])) };
+  }
   const open = entries.filter(([p, id]) => (choices[id] ? choices[id] === 'open' : !!decoded.sections?.[p] || !!decoded.overrides?.[p])).map(([, id]) => id);
   return { open, save: null };
 }
@@ -75,7 +78,7 @@ export function setupSections(decoded) {
       persist();
     });
   }
-  if (save) byId(open[0]).scrollIntoView();
+  if (save) byId(open[0]).scrollIntoView();   // the first, in page order
 }
 
 /** Opens a section from code and scrolls to it. The viewer clicked to go there, so the open is saved. @param {keyof typeof SECTIONS} prefix */
