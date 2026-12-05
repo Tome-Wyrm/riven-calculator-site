@@ -151,15 +151,14 @@ only if the hash had exactly one prefix. Phase 1 replaces this; see "Open and cl
     to the URL. They live in memory only (owner's choice): a reload or a shared link starts clean.
   - The Recommended rolls gate is removed. Its section shows a plain, visible warning: unfinished, accuracy not
     guaranteed, use at your own risk. It joins `SECTIONS`.
-  - **Open and closed sections** (owner, 2026-12-05; src/ui/sections.js). Every section starts closed.
-    localStorage `openSections` holds the ones the viewer opened (missing means none); the old
-    `closedSections` key is removed on load, not migrated. A plain load opens a section if it is saved open,
-    or if the decoded link / address bar has data for it (non-default fields, or its own weapon). A link
-    with a destination (`s=X`, or a v1 single-prefix link) opens only X, closes the rest, and saves that as
-    the viewer's state. A viewer's toggle saves one section at a time. A page-made open (openSection, e.g.
-    "Recommended rolls for X") counts as the viewer's action and is saved. A section opened only because
-    the address bar has data for it is not saved, so closing it lasts until the next load that still
-    carries its data.
+  - **Open and closed sections** (owner, 2026-12-05; src/ui/sections.js). Every section starts closed
+    (index.html has no `open` attributes). localStorage `sections` holds the viewer's explicit choice per
+    section, `{"planner":"open","ranges":"closed"}`; the old `openSections` and `closedSections` keys are
+    removed on load, not migrated. On a plain load a saved choice wins. Data in the link or address bar
+    (non-default fields, or its own weapon) opens a section only when it has no saved choice. A link with a
+    destination (`s=X`, or a v1 single-prefix link) opens only X, closes every other section, and saves
+    that. A viewer's toggle, and a page-made open (openSection, e.g. "Recommended rolls for X"), save that
+    section's choice.
 - **URL v2 rules:**
   - `ver=2` comes first, then `w` (the global weapon), or `c` (class) when there's no weapon, then `s`
     (destination section, only on copied section links), then each section's non-default fields.
