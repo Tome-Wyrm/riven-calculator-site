@@ -38,7 +38,8 @@ export function createStore() {
   /** @type {Partial<Record<SectionId, WeaponClassState>>} */ let overrides = {};
   /** @type {Set<() => void>} */ const listeners = new Set();
 
-  const notify = () => { for (const fn of [...listeners]) fn(); };
+  // One subscriber throwing must not stop the rest from hearing about the change.
+  const notify = () => { for (const fn of [...listeners]) { try { fn(); } catch (e) { console.error(e); } } };
 
   return {
     /** The weapon and class a section should use. @param {SectionId} sec */
