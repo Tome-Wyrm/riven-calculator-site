@@ -10,6 +10,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
+import { groupOfId } from '../stat-groups.js';
 import { sectionBinding } from './binding.js';
 import { openSection } from './sections.js';
 import { fitRows } from '../choices.js';
@@ -100,7 +101,7 @@ function statRows() {
     lock.addEventListener('click', () => { row.locked = !row.locked; render(); });
     remove.addEventListener('click', () => { state.rows.splice(i, 1); render(); });
     return el('div', { class: 'grade-row' }, [
-      select(`Stat ${i + 1}`, options, row.statId, v => { row.statId = v; render(); }),
+      select(`Stat ${i + 1}`, options, row.statId, v => { row.statId = v; render(); }, groupOfId),
       el('label', { class: 'field target' }, [input]),
       lock,
       remove,

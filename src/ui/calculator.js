@@ -7,6 +7,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
+import { groupOfId } from '../stat-groups.js';
 import { sectionBinding } from './binding.js';
 import { fitUntouched } from '../choices.js';
 import { decodeCalc, encodeCalc } from '../url-v1.js';
@@ -122,7 +123,7 @@ function controls() {
     segmented('Weapon class', CLASSES, state.cls, v => bind.pick('', /** @type {WeaponClass} */ (v)),
       v => CLASS_LABEL[/** @type {WeaponClass} */ (v)]),
     onlyHereToggle(bind),
-    select('Stat', stats, state.statId, v => { statTouched = true; set({ statId: v }); }),
+    select('Stat', stats, state.statId, v => { statTouched = true; set({ statId: v }); }, groupOfId),
     segmented('Comparison', ['gte', 'lte', 'near'], state.op, v => set({ op: /** @type {Goal['op']} */ (v) }),
       v => OP_LABEL[/** @type {Goal['op']} */ (v)]),
     el('label', { class: 'field target' }, [input, el('span', {}, [UNIT_SUFFIX[stat.unit]])]),

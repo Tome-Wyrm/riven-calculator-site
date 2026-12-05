@@ -11,6 +11,7 @@ import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
 import { fitUntouched } from '../choices.js';
+import { groupOfId } from '../stat-groups.js';
 import { decodeRanges, encodeRanges } from '../url-v1.js';
 import { partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { factionPercentLine, parseShown, quirkLines } from '../ui-math.js';
@@ -86,7 +87,7 @@ function controls() {
   if (state.view === 'splice') {
     const opts = spOpts;
     items.push(segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })));
-    items.push(select('Stat', opts, state.spStat, v => { touched.spStat = true; set({ spStat: v }); }));
+    items.push(select('Stat', opts, state.spStat, v => { touched.spStat = true; set({ spStat: v }); }, groupOfId));
     const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', value: state.spValue, placeholder: 'e.g. -58.5', inputmode: 'decimal', 'aria-label': 'Value shown' }));
     input.addEventListener('change', () => set({ spValue: input.value }));
     items.push(el('label', { class: 'field' }, [el('span', {}, ['Value shown']), input]));
@@ -94,7 +95,7 @@ function controls() {
     items.push(segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })));
   } else {
     const opts = statOpts;
-    items.push(select('Stat', opts, state.statId, v => { touched.statId = true; set({ statId: v }); }));
+    items.push(select('Stat', opts, state.statId, v => { touched.statId = true; set({ statId: v }); }, groupOfId));
   }
   items.push(select('Rank', ranks, String(state.rank), v => set({ rank: Number(v) })));
   return el('div', { class: 'controls' }, items);

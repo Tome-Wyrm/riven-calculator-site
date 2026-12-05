@@ -11,6 +11,7 @@ import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
 import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
+import { groupOfId } from '../stat-groups.js';
 import { sectionBinding } from './binding.js';
 import { openSection } from './sections.js';
 import { fitPlanner, emptyPlannerStash } from '../choices.js';
@@ -232,7 +233,7 @@ function controls() {
     ]),
     ...[overrideLine(bind)].filter(x => x !== null),
     el('div', { class: 'controls' }, [
-      select('Spliced', splicedOptions, state.spliced, v => set({ spliced: v })),
+      select('Spliced', splicedOptions, state.spliced, v => set({ spliced: v }), groupOfId),
       ...(state.spliced ? [
         opPicker('Spliced value', state.splicedOp, v => set({ splicedOp: v })),
         numberBox('Spliced value', state.splicedMin, 'any value', v => set({ splicedMin: v }), ''),
@@ -244,13 +245,13 @@ function controls() {
         const want = [...state.want];
         want[i] = v;
         set({ want });
-      }),
+      }, groupOfId),
       // Other stats that would do for this slot ("Cold or Toxin"): any one of them counts.
       ...(id ? state.alts[i].map((alt, j) => select('or', [[NONE, '(none)'], ...posOptions.slice(1)], alt, v => {
         const alts = state.alts.map(a => [...a]);
         if (v) alts[i][j] = v; else alts[i].splice(j, 1);
         set({ alts });
-      })) : []),
+      }, groupOfId)) : []),
       ...(id && state.alts[i].length < 3 ? [orButton(i, positive, set)] : []),
       ...(id ? [
         opPicker(`Positive ${i + 1} value`, state.ops[i], v => {
@@ -266,13 +267,13 @@ function controls() {
       ] : []),
     ])),
     el('div', { class: 'controls' }, [
-      select('Negative', negOptions, state.negative, v => set({ negative: v })),
+      select('Negative', negOptions, state.negative, v => set({ negative: v }), groupOfId),
       // Other curses that would do: any one of them counts.
       ...(state.negative ? state.negAlts.map((alt, j) => select('or', [[NONE, '(none)'], ...negOptions.slice(1)], alt, v => {
         const negAlts = [...state.negAlts];
         if (v) negAlts[j] = v; else negAlts.splice(j, 1);
         set({ negAlts });
-      })) : []),
+      }, groupOfId)) : []),
       ...(state.negative && state.negAlts.length < 5 ? [orButton(-1, negative, set)] : []),
       // The curse's size: "≤ 30" = no worse than -30%.
       ...(state.negative ? [
@@ -300,7 +301,7 @@ function controls() {
         const myPos = [...state.myPos];
         myPos[i] = v;
         set({ myPos });
-      }),
+      }, groupOfId),
       // Only asked when there's a value goal for that stat, or it's a parent of a spliced stat with one.
       ...(id ? [lockToggle(id)] : []),
       ...(id && (goals[id] || goalParents().includes(id)) ? [numberBox('value', state.myVals[i], 'meets it', v => {
@@ -310,7 +311,7 @@ function controls() {
       })] : []),
     ])));
     rows.push(el('div', { class: 'controls' }, [
-      select('Its negative', [[NONE, 'None'], ...negOptions.slice(1)], state.myNeg, v => set({ myNeg: v })),
+      select('Its negative', [[NONE, 'None'], ...negOptions.slice(1)], state.myNeg, v => set({ myNeg: v }), groupOfId),
       ...(state.myNeg ? [lockToggle(state.myNeg)] : []),
       ...(state.myNeg && (goalParents().includes(state.myNeg) || (negSlot().includes(state.myNeg) && negGoal()))
         ? [numberBox('value', state.myNegVal, 'meets it', v => set({ myNegVal: v }))] : []),

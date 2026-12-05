@@ -5,6 +5,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { weaponCanRoll } from '../engine.js';
 import { linkTo } from './hash.js';
 import { weaponLabel } from './binding.js';
+import { groupOptions } from '../stat-groups.js';
 
 /** @typedef {import('../data/stats.js').Stat} Stat */
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -33,10 +34,14 @@ export function segmented(name, options, value, onChange, label = v => v, tip) {
     }));
 }
 
-/** @param {string} labelText @param {[string, string][]} options @param {string} value @param {(v: string) => void} onChange */
-export function select(labelText, options, value, onChange) {
-  const s = /** @type {HTMLSelectElement} */ (el('select', {},
-    options.map(([v, text]) => el('option', v === value ? { value: v, selected: '' } : { value: v }, [text]))));
+/** @param {string} labelText @param {[string, string][]} options @param {string} value @param {(v: string) => void} onChange
+ * @param {(v: string) => string | undefined} [groupOf]  group label per option; options without one stay ungrouped, first */
+export function select(labelText, options, value, onChange, groupOf) {
+  const opt = (/** @type {[string, string]} */ [v, text]) => el('option', v === value ? { value: v, selected: '' } : { value: v }, [text]);
+  const kids = groupOf
+    ? groupOptions(options, groupOf).flatMap(g => (g.label === null ? g.options.map(opt) : [el('optgroup', { label: g.label }, g.options.map(opt))]))
+    : options.map(opt);
+  const s = /** @type {HTMLSelectElement} */ (el('select', {}, kids));
   s.addEventListener('change', () => onChange(s.value));
   return el('label', { class: 'field' }, [el('span', {}, [labelText]), s]);
 }
