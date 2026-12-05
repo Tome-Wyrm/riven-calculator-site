@@ -36,12 +36,15 @@ export function sectionBinding(store, sec) {
      * A weapon (or, with weapon '', just a class) arrives from another place: a loaded riven, a plan.
      * The section takes it as its own override only when it differs from the shared weapon; when it
      * is the same it follows the shared one (any override goes away). The shared weapon never changes.
+     * Returns whether the section's weapon changed (the store told its subscribers, so the section has rendered).
      * @param {string} weapon @param {WeaponClass} cls
      */
     carry(weapon, cls) {
+      const before = store.effective(sec);
       const g = store.getGlobal();
       if (g.weapon === weapon && g.cls === cls) store.setOverride(sec, null);
       else store.setOverride(sec, { weapon, cls });
+      return store.effective(sec) !== before;
     },
     useShared() { store.setOverride(sec, null); },
     makeShared() { store.promote(sec); },

@@ -12,6 +12,7 @@ import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkBut
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
+import { openSection } from './sections.js';
 import { fitPlanner, emptyPlannerStash } from '../choices.js';
 import { decodePlanner, encodePlanner } from '../url-v1.js';
 import { cheapestFirst, magnitude, meetsGoal, rollText, slotStats, valueGoalsOf } from '../ui-math.js';
@@ -629,13 +630,6 @@ export function mountPlanner(container) {
   store.subscribe(render);
 }
 
-/** Opens the planner and scrolls to it. */
-function reveal() {
-  const details = /** @type {HTMLDetailsElement | null} */ (root.closest('details'));
-  if (details) details.open = true;
-  root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
 /**
  * Sets the target (from the recommended rolls): the weapon, positives, spliced stat and negative,
  * with no value goals and the cheapest shape. The riven you have is kept if it's the same weapon.
@@ -658,9 +652,8 @@ export function loadTargetIntoPlanner(target) {
     negMin: '',
     shape: 'any',
   });
-  bind.carry(target.weapon, target.cls);
-  render();
-  reveal();
+  if (!bind.carry(target.weapon, target.cls)) render();
+  openSection('p');
 }
 
 /**
@@ -679,7 +672,6 @@ export function loadIntoPlanner(riven) {
     myNegVal: riven.negValue ?? '',
     myLocks: riven.locked ?? [],
   });
-  bind.carry(riven.weapon, riven.cls);
-  render();
-  reveal();
+  if (!bind.carry(riven.weapon, riven.cls)) render();
+  openSection('p');
 }

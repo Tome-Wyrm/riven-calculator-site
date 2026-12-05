@@ -11,6 +11,7 @@ import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
+import { openSection } from './sections.js';
 import { fitRows } from '../choices.js';
 import { MAX_ROWS, decodeGrader, encodeGrader } from '../url-v1.js';
 import { loadIntoPlanner } from './planner.js';
@@ -348,9 +349,8 @@ function restore() {
 export function loadIntoGrader(riven) {
   Object.assign(state, { rank: riven.rank, rows: riven.rows });
   hiddenRows = [];                 // the loaded riven replaces whatever was set aside
-  bind.carry(riven.weapon, riven.cls);
-  render();
-  root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!bind.carry(riven.weapon, riven.cls)) render();   // (a changed weapon already rendered it)
+  openSection('v');                 // the viewer asked for this: open the grader if it is closed, and show it
 }
 
 /** What the grader shows now (after any corrections), for test data. */
