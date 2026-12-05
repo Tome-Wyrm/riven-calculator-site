@@ -111,8 +111,8 @@ exactly one prefix.
 - A grader rank outside 0–8 in a hand-edited link is dropped without comment, which is intended. The page can't
   produce one, because Rank is a 0–8 select.
 - The Felarx Viral `steps` golden is fragile, and the owner accepts that: the simulation is still unfinished.
-- Open bug: planner `want` drops empty slots when written, so a gap in the middle shifts later slots on reload.
-  Fix it with the Phase 1 codec.
+- Not a bug: planner `want` drops empty slots when written. A blank slot means nothing on a riven, so no
+  information is lost.
 
 ### Phase 3.3 direction: planner result (owner approved the mockup)
 
@@ -136,6 +136,28 @@ exactly one prefix.
 - **Order**, one commit each: (1) codec and store with tests, not wired in; (2) non-destructive class
   filtering; (3) header picker, central hash writer, ranges; (4) calculator; (5) recommended rolls and model;
   (6) planner; (7) grader, OCR and importer; (8) section-aware links.
+- **Behaviour to build:**
+  - A "Weapon" picker (weapon and class) sits at the top of the page, above the sections. Phase 2 moves it into
+    the sticky nav.
+  - Each section keeps its own picker. Picking there changes the shared weapon.
+  - Next to each section's picker is a small "Only here" toggle. Turning it on freezes the section's current
+    weapon as an override; picking while it's on changes only that section.
+  - An overridden section shows one muted line: "Only in this section · Use shared (Felarx) · Make shared".
+    "Use shared" removes the override. "Make shared" copies it to the global and removes it.
+  - Actions that carry a weapon (OCR, importer, grader→planner, picks→planner) set an override on their
+    destination only when the weapon differs from the global. The grader always takes the riven's weapon.
+  - Switching weapon or class never deletes a section's choices. Choices that don't fit the class are hidden
+    and ignored while computing, and come back when a fitting class returns.
+  - The Recommended rolls gate is removed. Its section shows a plain, visible warning: unfinished, accuracy not
+    guaranteed, use at your own risk. It joins `SECTIONS`.
+- **URL v2 rules:**
+  - `ver=2` comes first, then `w` (the global weapon), or `c` (class) when there's no weapon, then `s`
+    (destination section, only on copied section links), then each section's non-default fields.
+  - `X.weapon`/`X.cls` appear only for overrides.
+  - Parameter order is canonical, so equal states give equal strings.
+  - Unknown weapons and stat ids are dropped on decode, never applied.
+  - The live address bar holds the full state. A section's "Copy link" holds the global, `s`, that section's
+    fields and its override, plus any other section's override.
 - Before step 1, Phase 0.3 moves the per-section codecs and the splice-inheritance math into pure, tested
   functions, and adds golden tests for `gradeRoll`, `fittingShapes`, `splicedRollWindow` and the Felarx Viral
   plan.
