@@ -20,6 +20,20 @@ export function el(tag, attrs = {}, kids = []) {
   return e;
 }
 
+/**
+ * A table that may scroll sideways: the scrolling .table-wrap inside its edge-cue wrapper, then the pinned
+ * proxy scrollbar (table-scroll.js keeps them in step). Built whole here, so nothing is moved afterwards
+ * (moving a node drops the focus inside it). The proxy has to be the wrapper's next sibling.
+ * @param {(Node | string)[]} kids  the table
+ */
+export function tableWrap(kids) {
+  const wrap = el('div', { class: 'table-wrap' }, kids);
+  const proxy = el('div', { class: 'scroll-proxy', hidden: '' }, [el('div')]);
+  const frag = document.createDocumentFragment();
+  frag.append(el('div', { class: 'strip-wrap table-cues' }, [wrap]), proxy);
+  return frag;
+}
+
 /** @param {Stat} stat @param {WeaponClass} cls */
 export const statName = (stat, cls) => (cls === 'melee' && stat.meleeName) || stat.name;
 

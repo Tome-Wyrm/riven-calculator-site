@@ -56,3 +56,11 @@ export function groupOptions(options, groupOf) {
   const labels = [...by.keys()].filter((g) => g !== null).sort((a, b) => rank(/** @type {string} */ (a)) - rank(/** @type {string} */ (b)));
   return [null, ...labels].map(label => ({ label, options: /** @type {[string, string][]} */ (by.get(label)) })).filter(g => g.options.length);
 }
+
+/**
+ * The options in the order the groups list them, so each heading appears once (blank choices first).
+ * @param {[string, string][]} options @param {(value: string) => string | undefined} [groupOf]
+ */
+export function orderedOptions(options, groupOf = groupOfId) {
+  return groupOptions(options, groupOf).flatMap(g => g.options);
+}

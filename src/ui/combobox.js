@@ -3,7 +3,7 @@
 // list is grouped, arrows move, Enter picks, Esc reverts. The logic is in combo-model.js.
 
 import { el } from './dom.js';
-import { aliasesOfId, groupOfId } from '../stat-groups.js';
+import { aliasesOfId, groupOfId, orderedOptions } from '../stat-groups.js';
 import { initialState, reduce, visible } from './combo-model.js';
 
 /** @typedef {import('./combo-model.js').ComboOption} ComboOption */
@@ -21,7 +21,7 @@ let comboId = 0;
 export function statPicker(labelText, options, value, onChange, opts = {}) {
   const id = `combo-${++comboId}`;
   /** @type {ComboOption[]} */
-  const items = options.map(([v, text]) => {
+  const items = orderedOptions(options).map(([v, text]) => {
     const group = groupOfId(v);
     const aliases = aliasesOfId(v);
     return { value: v, label: text, ...(group ? { group } : {}), ...(aliases.length ? { aliases } : {}) };
@@ -34,13 +34,15 @@ export function statPicker(labelText, options, value, onChange, opts = {}) {
     autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'data-key': opts.key ?? labelText,
   }));
   const list = el('div', { id: `${id}-list`, role: 'listbox', 'aria-label': labelText, class: 'combo-list', hidden: '' });
-  const box = el('span', { class: 'combo-box' }, [input, list]);
+  const live = el('div', { class: 'visually-hidden', role: 'status', 'aria-live': 'polite' });
+  const box = el('span', { class: 'combo-box' }, [input, list, live]);
 
   function paint() {
     const shown = visible(state, items);
     input.value = state.text;
     input.setAttribute('aria-expanded', String(state.open));
     list.hidden = !state.open;
+    live.textContent = state.open && !shown.length ? 'No stat matches' : '';
     if (!state.open) { input.removeAttribute('aria-activedescendant'); return; }
     list.replaceChildren();
     if (!shown.length) list.append(el('div', { class: 'combo-empty', role: 'presentation' }, ['No stat matches']));

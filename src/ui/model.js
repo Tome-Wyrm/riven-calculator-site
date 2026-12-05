@@ -17,7 +17,7 @@ import { refreshTables } from './table-scroll.js';
 import { BUFFS, BUFF_GROUPS } from '../data/buffs.js';
 import { buildOf, buildSlug, buildsFor } from '../buffs.js';
 import { picksFor, communityFit } from '../picks.js';
-import { el, statName, segmented, select } from './dom.js';
+import { el, statName, segmented, select, tableWrap } from './dom.js';
 import { loadTargetIntoPlanner } from './planner.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -365,7 +365,7 @@ export function modelBlock(weapon, cls, rerender) {
   };
   const table = (/** @type {Study['singles']} */ list, /** @type {boolean} */ negative) => {
     const max = Math.max(0.01, ...list.map(e => Math.abs(e.change)));
-    return el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges goals model' }, [
+    return tableWrap([el('table', { class: 'ranges goals model' }, [
       el('thead', {}, [el('tr', {}, ['Stat', 'Median roll', negative ? 'DPS change' : 'DPS gained', '', ...(rows.length ? ['Community'] : [])]
         .map(h => el('th', { scope: 'col' }, [h])))]),
       el('tbody', {}, list.map(e => el('tr', {}, [
@@ -394,7 +394,7 @@ export function modelBlock(weapon, cls, rerender) {
           ? `${ties.join(', ')} do about as well (within 0.5%); the study below uses ${typeName(result.valence?.type ?? '')}.`
           : `${ties[0]} does best; the study below uses it.`]),
         usual,
-        el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges goals model' }, [
+        tableWrap([el('table', { class: 'ranges goals model' }, [
           el('thead', {}, [el('tr', {}, ['Element', 'Against the best', '', 'Brozime', 'Community'].map(h => el('th', { scope: 'col' }, [h])))]),
           el('tbody', {}, result.valences.map(v => el('tr', {}, [
             el('th', { scope: 'row' }, [typeName(v.type)]),

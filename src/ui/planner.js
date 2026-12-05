@@ -8,7 +8,7 @@ import { SHAPE_ORDER, format, range } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
-import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
@@ -396,7 +396,7 @@ function lockOddsBox(target) {
       `A ${T} riven with one wanted positive and a curse you'd take${state.spliced ? ` (and ${name(state.spliced)} in place)` : ''}: `
       + `the chance one locked cycle finishes it. Both locks cost the same. ${verdict}`
       + (rows.some(r => !r.own && r.count > negSlot().length) ? ' Rows past yours add other curses this weapon can roll.' : '')]),
-    el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges goals plan' }, [
+    tableWrap([el('table', { class: 'ranges goals plan' }, [
       el('thead', {}, [el('tr', {}, ['Curses that would do', 'Lock a positive', 'Lock the curse', 'Better lock'].map(h => el('th', { scope: 'col' }, [h])))]),
       el('tbody', {}, rows.map(r => el('tr', r.own ? { class: 'best' } : {}, [
         el('th', { scope: 'row' }, [r.own ? `${r.count} (yours)` : String(r.count)]),
@@ -571,7 +571,7 @@ function results() {
     ]));
     return [
       el('h3', { class: 'plan-stage' }, [title]),
-      el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges goals plan' }, [
+      tableWrap([el('table', { class: 'ranges goals plan' }, [
         el('thead', {}, [el('tr', {}, ['If the riven has (first row that fits)', 'Do this', 'Expected to finish'].map(h => el('th', { scope: 'col' }, [h])))]),
         el('tbody', {}, rows)])]),
     ];

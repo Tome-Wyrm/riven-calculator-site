@@ -2,7 +2,8 @@
 // Wide tables scroll sideways inside .table-wrap, whose scrollbar sits under the table: on a tall table
 // that is off-screen. For each table that overflows this adds (a) a thin proxy scrollbar that stays at the
 // bottom of the window while the table is on screen, kept in step with the table, and (b) the same ‹ ›
-// edge cues as the nav. One document-level hook, no observers: it runs (rAF-throttled) on scroll, resize,
+// edge cues as the nav. The markup (cue wrapper, table, proxy) is built whole by tableWrap() in dom.js, so
+// nothing is moved here (moving a node drops the focus inside it). One document-level hook, no observers: it runs (rAF-throttled) on scroll, resize,
 // a section opening and any click, key or change, which is when the page re-renders its tables.
 
 import { overflowCue } from './nav.js';
@@ -18,29 +19,19 @@ export function proxyState(scrollWidth, clientWidth, top, bottom, viewportHeight
   return { overflowing, width: scrollWidth, visible: overflowing && top < viewportHeight && bottom > viewportHeight };
 }
 
-/** Adds the cue wrapper and the proxy around one .table-wrap, once. @param {HTMLElement} wrap */
-function adopt(wrap) {
-  const cues = document.createElement('div');
-  cues.className = 'strip-wrap';
-  wrap.replaceWith(cues);
-  cues.append(wrap);
-  const proxy = document.createElement('div');
-  proxy.className = 'scroll-proxy';
-  proxy.hidden = true;
-  proxy.append(document.createElement('div'));
-  cues.after(proxy);
-  // Each side copies the other's position; setting an equal value fires nothing, so this cannot loop.
+/** Links a proxy to its table once: each side copies the other's position (an equal value fires nothing, so no loop). */
+function wire(/** @type {HTMLElement} */ proxy, /** @type {HTMLElement} */ wrap) {
+  proxy.dataset.wired = '1';
   proxy.addEventListener('scroll', () => { if (wrap.scrollLeft !== proxy.scrollLeft) wrap.scrollLeft = proxy.scrollLeft; });
   wrap.addEventListener('scroll', () => { if (proxy.scrollLeft !== wrap.scrollLeft) proxy.scrollLeft = wrap.scrollLeft; refresh(); });
-  wrap.dataset.proxied = '1';
 }
 
 function refresh() {
-  for (const w of /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.table-wrap')])) if (!w.dataset.proxied) adopt(w);
   for (const p of /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.scroll-proxy')])) {
     const cues = /** @type {HTMLElement | null} */ (p.previousElementSibling);
     const wrap = /** @type {HTMLElement | null} */ (cues?.firstElementChild ?? null);
     if (!cues || !wrap?.classList.contains('table-wrap')) { p.remove(); continue; }   // its table was replaced
+    if (!p.dataset.wired) wire(p, wrap);
     const r = wrap.getBoundingClientRect();
     const st = proxyState(wrap.scrollWidth, wrap.clientWidth, r.top, r.bottom, window.innerHeight);
     p.hidden = !st.overflowing;

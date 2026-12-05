@@ -7,7 +7,7 @@ import { canRoll, weaponCanRoll, format, gradeRoll, letterGrade, range, rollScor
 import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
@@ -186,7 +186,7 @@ function results() {
         ? 'The curse is scored by its size, like the positives (a big curse splices into a big stat). '
         : 'The curse is scored by how mild it is (a small curse hurts less). ',
       'Grades: S ≥ +9.5, A+ ≥ +7.5, A ≥ +5.5, A- ≥ +3.5, B+ ≥ +1.5, B ≥ −1.5, B- ≥ −3.5, C+ ≥ −5.5, C ≥ −7.5, C- ≥ −9.5, else F.']),
-    el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges goals' }, [head, el('tbody', {}, rows)])]),
+    tableWrap([el('table', { class: 'ranges goals' }, [head, el('tbody', {}, rows)])]),
     ...(oddities.length ? [reportLink(oddities)] : []),
   ]);
 }

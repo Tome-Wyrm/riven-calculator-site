@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CLASSES, STATS, statsFor } from '../src/data/stats.js';
-import { GROUPS, aliasesOfId, groupOfId, groupOptions, statGroup } from '../src/stat-groups.js';
+import { GROUPS, aliasesOfId, groupOfId, groupOptions, orderedOptions, statGroup } from '../src/stat-groups.js';
 
 test('every stat is in exactly one known group', () => {
   for (const s of STATS) {
@@ -49,4 +49,14 @@ test('aliases: the usual short names', () => {
   assert.ok(aliasesOfId('impact').includes('IPS') && aliasesOfId('slash').includes('IPS'));
   assert.deepEqual(aliasesOfId(''), []);
   for (const id of ['critDamage', 'statusChance', 'multishot', 'fireRate']) assert.ok(aliasesOfId(id).length);
+});
+
+test('orderedOptions: blank first, and every heading is one run', () => {
+  const mixed = [['', "Don't care"], ['ammoEfficiency', 'Viral'], ['critChance', 'Critical Chance'], ['heat', 'Heat'], ['impact', 'Impact'], ['damage', 'Damage']];
+  const out = orderedOptions(mixed);
+  assert.equal(out[0][0], '');
+  const seq = out.map(o => groupOfId(o[0]) ?? null);
+  const runs = seq.filter((g, i) => g !== seq[i - 1]);
+  assert.equal(new Set(runs).size, runs.length, `a heading repeats: ${runs}`);
+  assert.equal(out.length, mixed.length);
 });

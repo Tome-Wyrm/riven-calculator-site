@@ -8,7 +8,7 @@
 import { readScreenshot } from '../ocr-read.js';
 import { STAT_BY_ID } from '../data/stats.js';
 import { gradeRoll, inferSign, letterGrade, rollScore, shapeFor } from '../engine.js';
-import { el, statName } from './dom.js';
+import { el, statName, tableWrap } from './dom.js';
 import { graderSnapshot, loadIntoGrader } from './grader.js';
 import { offerShare } from './share.js';
 import { refreshTables } from './table-scroll.js';
@@ -73,7 +73,7 @@ function showCards(cards) {
   const what = splice ? 'a splice screen' : cycle ? 'a cycle screen' : `${cards.length} riven cards side by side`;
   say([`Found ${what} and read each card on its own. The ${cycle ? 'new roll' : 'first card'} is in the grader above; `
     + 'open another with its button. Check the values against the screenshot.']);
-  status.append(el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges imports' }, [head, el('tbody', {}, rows)])]));
+  status.append(tableWrap([el('table', { class: 'ranges imports' }, [head, el('tbody', {}, rows)])]));
   const missing = cards.flatMap((c, i) => c.issues.map(x => `card ${i + 1}: ${x}`));
   if (missing.length) status.append(el('p', { class: 'note warn' }, [`Couldn't read ${missing.join('; ')}.`]));
 }

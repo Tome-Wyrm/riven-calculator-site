@@ -6,7 +6,7 @@
 import { STAT_BY_ID } from '../data/stats.js';
 import { displayValue, format, letterGrade, shapeFor } from '../engine.js';
 import { extractRivens, readInventoryFile, unwrapInventory } from '../import.js';
-import { el, statName } from './dom.js';
+import { el, statName, tableWrap } from './dom.js';
 import { loadIntoGrader } from './grader.js';
 import { offerShare } from './share.js';
 import { refreshTables } from './table-scroll.js';
@@ -78,7 +78,7 @@ function showRivens(rivens, veiled) {
     `${rivens.length} riven${rivens.length === 1 ? '' : 's'}` + (veiled ? ` (+${veiled} veiled)` : '') + ', best average first. Grades use the exact rolls, so no rounding.'])];
   if (unknown) notes.push(el('p', { class: 'note warn' }, [`${unknown} riven(s) have a weapon or stat this site doesn't recognise yet.`]));
   const head = el('thead', {}, [el('tr', {}, ['Riven', 'Stats', 'Average', ''].map(h => el('th', { scope: 'col' }, [h])))]);
-  out.replaceChildren(...notes, el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges imports' }, [head, el('tbody', {}, rows)])]));
+  out.replaceChildren(...notes, tableWrap([el('table', { class: 'ranges imports' }, [head, el('tbody', {}, rows)])]));
   // Only the rivens read (weapon, rank, cycles, exact rolls), never the inventory itself.
   offerShare({
     kind: 'import',

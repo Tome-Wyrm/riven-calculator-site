@@ -397,7 +397,6 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 .own-build { display: inline-flex; align-items: center; gap: 4px; font-size: 0.9rem; white-space: normal; }
 .own-drop { padding: 0 6px; }
 
-/* The shared weapon picker above the sections, and a section's "Only here" controls */
 /* The nav block: section links, Ko-fi, and the shared weapon row. Sticky at every width. */
 .site-nav {
   position: sticky; top: 0; z-index: 30; margin-top: 12px;
@@ -415,6 +414,9 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 .strip-wrap::before { content: '‹'; left: 0; justify-content: flex-start; background: linear-gradient(to right, var(--bg) 40%, transparent); }
 .strip-wrap::after { content: '›'; right: 0; justify-content: flex-end; background: linear-gradient(to left, var(--bg) 40%, transparent); }
 .strip-wrap.cue-left::before, .strip-wrap.cue-right::after { display: flex; }
+/* Tables sit on the panel colour, not the page's */
+.table-cues::before { background: linear-gradient(to right, var(--surface) 40%, transparent); }
+.table-cues::after { background: linear-gradient(to left, var(--surface) 40%, transparent); }
 .nav-strip a {
   flex: none; padding: 6px 10px; color: var(--muted); text-decoration: none; font-weight: 600;
   border-bottom: 2px solid transparent;

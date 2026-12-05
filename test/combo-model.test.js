@@ -154,3 +154,13 @@ test('blank choices are options: picking one commits the empty value', () => {
   assert.equal(r.commit, '');
   assert.equal(r.state.text, "Don't care");
 });
+
+test('blur: an exact label wins over the single-match rule', () => {
+  const opts = [...O, { value: 'damage', label: 'Damage' }, { value: 'meleeDamage', label: 'Melee Damage' }];
+  const s = { ...initialState(opts, ''), open: true, typed: true, text: 'damage' };
+  const r = reduce(s, { type: 'blur' }, opts);
+  assert.equal(r.commit, 'damage');
+  const r2 = reduce({ ...s, text: 'Critical Chance' }, { type: 'blur' }, opts);
+  assert.equal(r2.commit, 'critChance');
+  assert.equal(reduce({ ...s, text: 'crit' }, { type: 'blur' }, opts).commit, undefined);
+});

@@ -6,7 +6,7 @@
 import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, displayValue, rollScore, letterGrade } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
@@ -187,7 +187,7 @@ function tableView() {
     section('Spliced Faction Damage', SPLICED.filter(isFaction)),
   ].filter(x => x !== null);
   const head = el('thead', {}, [el('tr', {}, [el('th', { scope: 'col' }, ['Stat']), el('th', { scope: 'col' }, ['Positive']), el('th', { scope: 'col' }, ['Negative'])])]);
-  return el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges compact' }, [head, ...sections])]);
+  return tableWrap([el('table', { class: 'ranges compact' }, [head, ...sections])]);
 }
 
 function compareView() {
@@ -196,7 +196,7 @@ function compareView() {
   const rows = SHAPE_ORDER.map(shape =>
     el('tr', {}, [el('th', { scope: 'row' }, [shape]), rangeCell(stat, state.cls, shape, '+'), rangeCell(stat, state.cls, shape, '-')]));
   const head = el('thead', {}, [el('tr', {}, [el('th', { scope: 'col' }, ['Shape']), el('th', { scope: 'col' }, ['Positive']), el('th', { scope: 'col' }, ['Negative'])])]);
-  return el('div', {}, [...recipe, el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges compact' }, [head, el('tbody', {}, rows)])])]);
+  return el('div', {}, [...recipe, tableWrap([el('table', { class: 'ranges compact' }, [head, el('tbody', {}, rows)])])]);
 }
 
 /**
@@ -230,7 +230,7 @@ function spliceView() {
   const head = el('thead', {}, [el('tr', {}, ['Splices into', 'If nothing better is on the riven', 'Best case', 'Grade of this roll'].map(h => el('th', { scope: 'col' }, [h])))]);
   return el('div', {}, [
     el('p', { class: 'note', 'data-summary': '' }, [`${format(stat, shown)} ${statName(stat, cls)} on a ${shape} riven is a ${letterGrade(rollScore((g.lo + g.hi) / 2))} roll. A curse counts by its size: a big curse splices into a big stat. The other parent could roll higher, so these are minimums.`]),
-    el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges compact' }, [head, el('tbody', {}, rows)])]),
+    tableWrap([el('table', { class: 'ranges compact' }, [head, el('tbody', {}, rows)])]),
   ]);
 }
 

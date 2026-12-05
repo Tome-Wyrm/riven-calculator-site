@@ -77,7 +77,10 @@ export function reduce(s, ev, options) {
     case 'blur': {
       if (!s.typed) return { state: s.open ? reverted(s, options) : s };
       // Only a single match is taken for the viewer; anything else is a half-typed search and is dropped.
-      const matches = s.text.trim() ? filterOptions(options, s.text) : [];
+      const typed = s.text.trim().toLowerCase();
+      const exact = typed ? options.find(o => o.label.toLowerCase() === typed) : undefined;   // "Damage" also matches "Melee Damage"
+      if (exact) return { state: chosen(s, exact), commit: exact.value };
+      const matches = typed ? filterOptions(options, s.text) : [];
       return matches.length === 1 ? { state: chosen(s, matches[0]), commit: matches[0].value } : { state: reverted(s, options) };
     }
     case 'key':

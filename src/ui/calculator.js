@@ -4,7 +4,7 @@
 import { CLASSES, MAX_RANK, ORDINARY, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCanRoll } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
@@ -169,7 +169,7 @@ function results() {
   }
   return el('div', {}, [
     ...notes,
-    el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges goals' }, [head, el('tbody', {}, rows)])]),
+    tableWrap([el('table', { class: 'ranges goals' }, [head, el('tbody', {}, rows)])]),
     ...(stat.spliced && res.sign === '+' ? spliceTables(stat, res) : []),
   ]);
 }
@@ -210,7 +210,7 @@ function spliceTables(stat, res) {
     return [
       el('h3', { class: 'plan-stage' }, [`Splice from ${parents.map(p => statName(p, cls)).join(' + ')}`]),
       el('p', { class: 'note' }, [rule]),
-      el('div', { class: 'table-wrap' }, [el('table', { class: 'ranges goals compact' }, [
+      tableWrap([el('table', { class: 'ranges goals compact' }, [
         el('thead', {}, [el('tr', {}, ['Shape', ...parents.map(p => statName(p, cls))].map(h => el('th', { scope: 'col' }, [h])))]),
         el('tbody', {}, rows)])]),
     ];
