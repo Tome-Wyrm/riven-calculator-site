@@ -135,7 +135,7 @@ async function showZoom(file) {
   const found = await locate(file);
   if (queue[index].file !== file) return;
   const spot = found?.spot, img = found?.img;
-  if (!spot) { $('zoom').replaceChildren(el('p', { class: 'sub' }, ["Couldn't find a single card to zoom in on."])); return; }
+  if (!spot?.text) { $('zoom').replaceChildren(el('p', { class: 'sub' }, ["Couldn't find a single card to zoom in on."])); return; }
   const { text } = spot;
   const w = text.x1 - text.x0, h = text.y1 - text.y0;
   /** @type {[string, number, number, number, number][]} */
@@ -162,6 +162,12 @@ function show() {
   const a = prior?.verdict === 'ok' || prior?.verdict === 'partial' ? { ...item, ...prior } : item;
   /** @type {HTMLImageElement} */ ($('img')).src = DIR + item.file;
   showZoom(item.file);
+  locate(item.file).then(found => {
+    const n = found?.spot?.cards;
+    if (queue[index].file !== item.file || !n) return;
+    $('cardCount').className = n >= 2 ? 'bad' : 'ok';
+    $('cardCount').textContent = n >= 2 ? `${n} titles/MR bars found: several cards (two cards or a splice screen?)` : 'one card found';
+  });
   // Have the next card's close-up ready.
   if (queue[index + 1]) locate(queue[index + 1].file);
   $('shot').classList.remove('full');
@@ -170,6 +176,7 @@ function show() {
   $('status').replaceChildren(`${index + 1} / ${queue.length} · ${item.file}${item.source ? ` (${item.source})` : ''} · done in this mode ${reviewed}`,
     ...(edited === undefined ? [] : [' · ', el('span', { class: edited ? 'ok' : 'bad' }, [edited ? 'sender edited the draft' : "sender didn't edit the draft"])]),
     ...(prior ? [' · ', el('span', { class: 'done' }, [`this one: ${prior.verdict === 'ok' ? 'accepted' : prior.verdict === 'partial' ? `checked ${checkedParts(prior).join(', ')}` : prior.verdict === 'twoCards' ? 'two cards' : prior.verdict === 'splice' ? 'splice screen' : 'not usable'}`])] : []),
+    ' · ', el('span', { id: 'cardCount' }),
     ...(item.kind ? [' · ', el('span', { class: item.kind === 'standard' ? 'ok' : 'bad' }, [`${item.kind}: ${item.why}`])] : []),
     ...(item.problems?.length ? [` · reader flagged: ${item.problems.join(', ')}`] : []));
 

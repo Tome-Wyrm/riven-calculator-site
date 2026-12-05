@@ -210,14 +210,15 @@ function textBox(lines) {
 /**
  * Where a single card's text sits, in image pixels, for showing it close up: the box around its
  * text lines, and the title's band (the lines just above the first stat, read as a title or not;
- * an estimate a line high when nothing was read there). Null when no card, or several, are found.
- * @param {Blob} blob @returns {Promise<{text: Box, title: Box} | null>}
+ * an estimate a line high when nothing was read there). Several cards give just their count
+ * (`{cards: n}`, no boxes); null when no card is found.
+ * @param {Blob} blob @returns {Promise<{cards: number, text?: Box, title?: Box} | null>}
  */
 export async function locateCard(blob) {
   const img = await createImageBitmap(blob);
   const { lines } = await readImage(img);
   const found = anchors(lines, img.width);
-  if (found.length >= 2) return null;
+  if (found.length >= 2) return { cards: found.length };
   const stats = lines.filter(l => STAT_LINE.test(l.text) && (!found.length || Math.abs((l.x0 + l.x1) / 2 - found[0][0]) < 1.2 * Math.max(found[0][1], 100)));
   const text = textBox(found.length ? lines.filter(l => Math.abs((l.x0 + l.x1) / 2 - found[0][0]) < 1.2 * Math.max(found[0][1], 100)) : stats);
   if (!text || !stats.length) return null;
@@ -228,7 +229,7 @@ export async function locateCard(blob) {
   const title = above.length
     ? { x0: Math.min(...above.map(l => l.x0)), x1: Math.max(...above.map(l => l.x1)), y0: Math.min(...above.map(l => l.y0)), y1: Math.max(...above.map(l => l.y1)) }
     : { x0: text.x0, x1: text.x1, y0: first.y0 - 1.4 * h, y1: first.y0 };
-  return { text: { x0: Math.min(text.x0, title.x0), x1: Math.max(text.x1, title.x1), y0: Math.min(text.y0, title.y0), y1: text.y1 }, title };
+  return { cards: 1, text: { x0: Math.min(text.x0, title.x0), x1: Math.max(text.x1, title.x1), y0: Math.min(text.y0, title.y0), y1: text.y1 }, title };
 }
 
 /**
