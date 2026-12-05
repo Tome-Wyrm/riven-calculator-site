@@ -128,7 +128,7 @@ exactly one prefix.
 - **Store** `src/ui/store.js` (DOM-free leaf): `global {weapon, cls}`, `overrides {r|g|a|p|v → {weapon, cls}}`,
   `effective(sec) = overrides[sec] ?? global`, plus `setGlobal`, `setOverride`, `promote`, `subscribe`.
   Only weapon and class are global.
-- **Codec** `src/ui/url.js` (pure): `#ver=2&w=Felarx&s=p&p.want=…&v.weapon=Soma&v.rows=…`. Defaults are left out.
+- **Codec** `src/url.js` (pure): `#ver=2&w=Felarx&s=p&p.want=…&v.weapon=Soma&v.rows=…`. Defaults are left out.
   `X.weapon` being present means an override. `ver` is used instead of `v` because `v` is the grader's prefix.
 - **v1 links** (no `ver`): a single-prefix link's weapon becomes the global. In a multi-prefix link, the first
   section in page order that has a weapon sets the global; the others become overrides. The hash is then
@@ -147,7 +147,8 @@ exactly one prefix.
   - Actions that carry a weapon (OCR, importer, grader→planner, picks→planner) set an override on their
     destination only when the weapon differs from the global. The grader always takes the riven's weapon.
   - Switching weapon or class never deletes a section's choices. Choices that don't fit the class are hidden
-    and ignored while computing, and come back when a fitting class returns.
+    and ignored while computing, and come back when a fitting class returns. Hidden choices are never written
+    to the URL. They're kept in memory, and in localStorage where that's simple.
   - The Recommended rolls gate is removed. Its section shows a plain, visible warning: unfinished, accuracy not
     guaranteed, use at your own risk. It joins `SECTIONS`.
 - **URL v2 rules:**
