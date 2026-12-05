@@ -30,6 +30,9 @@ test('every shortcut button names a section, and the no-JS line is there for mai
   const html = await readFile(new URL('index.html', root), 'utf8');
   const shortcuts = [...html.matchAll(/<button type="button" data-section="([^"]+)"/g)].map(m => m[1]);
   assert.equal(shortcuts.length, 5);
+  const labels = [...html.matchAll(/<button type="button" data-section="[^"]+">([^<]+)<\/button>/g)].map(m => m[1]);
+  assert.deepEqual(shortcuts, ['v', 'g', 'p', 'a', 'r']);
+  assert.deepEqual(labels, ['Grade my riven', 'Can I roll this value?', "Plan a riven's Kuva", 'What to roll for', 'Look up stat ranges']);
   for (const p of shortcuts) assert.ok(p in SECTIONS, p);
   assert.match(html, /id="no-js"/);
   assert.match(await readFile(new URL('src/main.js', root), 'utf8'), /byId\('no-js'\)/);

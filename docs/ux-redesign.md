@@ -185,28 +185,27 @@ datalist (dom.js), which stays.
 - **Load example: the weapon applies to that section only**, always, through `bind.carry()`. A fresh visit
   then shows "Only in this section · Use shared (…)", which the owner accepts. The button exists only while
   the section is empty, so it never overwrites input.
-- **Copy: try ASD-STE100 Simplified Technical English** with the Warframe terms it needs (riven, Kuva,
-  splice, cycle, lock, shape). If the owner dislikes it, switch to plain longer wording. Drafts are below.
+- **Copy: plain wording.** ASD-STE100 Simplified Technical English was tried and dropped (owner, after
+  seeing it on the page). Short, direct sentences; the Warframe terms stay as they are. Drafts are below.
 - Taken with the recommended default: help is a `<details>` that floats on desktop and sits in the text flow
   below 600px; nav labels are short (Ranges · Goal · Recommended · Planner · Grader); Impact, Puncture and
   Slash go in Core; spliced faction stats go in Spliced.
 
-### Copy drafts (STE)
+### Copy drafts (plain)
 
-- Tagline: "Find the stat ranges of a riven. Grade your riven. Find the Kuva cost of the riven that you
-  want."
+- Tagline: "What a riven can roll, how good yours is, and what the one you want will cost."
 - Meta description: "Warframe riven tools: stat ranges, a goal calculator, recommended rolls, a Kuva build
   planner and a riven grader."
-- Intro: "Select a weapon in the bar below. All tools use this weapon. Start here:"
-- Shortcuts, in this order: Grade a riven → v · Find the probability of a value → g · Plan the Kuva cost → p
-  · Find good rolls → a · Find stat ranges → r.
+- Intro: "Pick a weapon in the bar below and every tool uses it. Start with:"
+- Shortcuts, in this order: Grade my riven → v · Can I roll this value? → g · Plan a riven's Kuva → p · What
+  to roll for → a · Look up stat ranges → r.
 - Blank states:
-  - Calculator: "Select a stat and type a target value. The calculator shows the shapes that can get this
-    value, the probability of each shape and the grade."
-  - Grader: "Drop or paste a screenshot above, or type the stats. The grader shows the roll of each stat on
-    the ±10% scale and a letter grade."
-  - Planner (not a warning any more): "Select the riven that you want. The planner finds the cheapest
-    sequence of cycles, locks and splices, and the probable Kuva cost."
+  - Calculator: "Choose a stat and a target value to see which shapes can reach it, how likely each is, and the
+    grade it would get."
+  - Grader: "Drop or paste a screenshot above, or add the stats by hand. Each one gets its roll on the ±10%
+    scale and a letter grade."
+  - Planner (not a warning any more): "Choose the riven you want. The planner finds the cheapest order of
+    cycles, locks and splices, and the Kuva it's likely to cost."
   - Ranges Splice lookup and Recommended rolls keep their sentences.
 - No-JS line (static, hidden by main.js): "This page needs a browser with JavaScript modules."
 
