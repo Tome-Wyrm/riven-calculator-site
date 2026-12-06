@@ -309,3 +309,30 @@ C11 blank states · C12 Load example · C13 docs.
   "shotgun only".
 - Not verified in a browser (none available to the builder): combobox DOM, list placement, focus after a pick,
   themes, narrow widths.
+
+## Phase 3.1 — what was built
+
+- **Stat ranges views**: a muted line under the controls says what the view is for. All stats: "Every stat's
+  possible positive and negative values for a weapon class." Compare shapes: "One stat's range on each of the
+  four shapes, side by side." Splice lookup: "Enter a stat and value from one parent riven to see what it can
+  splice into." plus a `?`.
+- **Shape notation**: one help text (`SHAPE_NOTATION` in dom.js): "Each + is a positive stat slot and each - is
+  a negative (curse) slot. ++ has two positive slots and no negative. ++- has two positive and one negative. +++
+  has three positive and no negative. +++- has three positive and one negative. The symbols count slots; they
+  say nothing about how strong a stat is." A `?` sits beside the Shape control in All stats and Splice lookup,
+  in the Shape column head of Compare shapes, and beside both shape banners (outside the banner, which clips
+  its content; not in the radio buttons). `shapeBanner` takes `{title, help}`.
+- **Splice lookup help**: "Enter the value the game shows on that parent riven, not a ±10% roll percentage.
+  Type a curse with its minus sign, like -58.5. Pick that riven's shape and rank, because the same value is a
+  different roll on each. The table lists the stats it can splice into and the least value each one inherits.
+  The other parent may give a better roll, so a result can be higher."
+- **Goal calculator**: the blank sentence now carries the workflow: "Choose a weapon and a stat, enter the value
+  you want, and see which shapes can reach it, how likely each is, and the grade it would get. The example is
+  Tenet Agendus with 100% Parry Angle." (shown while the section is empty, so it is not said twice). The banner
+  header is "Shape for roll conversion"; its `?` says: "The same roll shows a different value on each shape.
+  This only changes how the value you type converts to the ±10% roll, and back. It does not choose which
+  shapes are checked: the results list every shape." followed by the shape notation. The planner keeps
+  "Choose your riven shape".
+- **Faction damage**: `factionDisplay` (ui-math.js) gives "×1.60 to ×1.74" with "+60.1% to +73.5%" muted
+  after it, in the Stat ranges cells and the calculator's Range and "Closest" cells. Display only: engine,
+  input parsing, URLs, and the summary sentences (still "x1.60") are untouched.
