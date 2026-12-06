@@ -362,3 +362,49 @@ C11 blank states · C12 Load example · C13 docs.
 - **Comparing**: the model tables already had a Community column (Top pick, Listed, For X). The analysis
   now says so in one line: "The Community column marks each stat against the picks above." No new
   agree/disagree computation.
+
+## Phase 3.3 — what was built
+
+- **Staged form** (src/ui/planner.js): weapon row, then light headings (`stageHead`, no cards or borders):
+  "Target riven" (shape banner, spliced, positives, curse), "Starting point", "Your riven" (only for "The riven
+  I have"), then "Your plan", "The route" and "Where are you now?" in the result. The blank lead stays at the
+  top and is not repeated; it is the required explanation while the planner is blank.
+- **Help**: `?` beside "Target riven" (the target is the stats, the curse if any, and the shape), the
+  cheapest-shape button (how a shape requirement works), Spliced, every "+ or" box and the curse's, and
+  "Starting point". Visible text stays one short line; no bare `#fragment` links.
+- **Starting point**: the choice is labelled "The riven I have (optional)" next to "A fresh riven", with a
+  muted line saying it is optional. No new mode switch. A muted line with "Open the Riven grader" (opens that
+  section) says to press "Plan from this riven" for a screenshot or inventory riven; it shows under a fresh
+  start and under "Your riven". Grader and Recommended-rolls hand-offs are unchanged and fill the same state
+  as typing by hand.
+- **Comparison (≤ = ≥)**: `segmented()` (dom.js) gained optional `roving` (one Tab stop, arrows/Home/End move
+  and choose, via `stepRadio`), `names` (accessible name per button) and `className`. The planner's value
+  operators use it: names "at most", "exactly", "at least", group "<field> comparison", `.segmented.op` with
+  44px targets (36px with a fine pointer) and a bold chosen button. Other segmented controls are unchanged.
+- **Result**: three figures (On average, Half of runs within, 9 in 10 within; Kuva large, cycles under). The
+  cheapest-shape note and the splice-recipe alternatives stay as short notes. The assumptions paragraph is
+  behind the `?` beside "Your plan", word for word.
+- **The route** (src/plan-route.js, `planRoute`): numbered steps with a text tag (Lock, Cycle, Splice) and a
+  different border style each, so colour is not the only cue. The engine returns, for each situation, the move
+  and the expected Kuva still to pay, but not which situation comes next, so the route is read off those
+  figures. From the start (the fresh start, or your riven's row) the next situation is the one in the same
+  stage with one more wanted stat and the least Kuva still to pay (ties are shown as "A or B shows"). A step's
+  Kuva is the expected Kuva still to pay before it, less what is still to pay after it. A splice is free; the
+  small gap across it goes to the next step. The last step ends at 0, so the steps add up to the average
+  exactly, and the running total is average less what is still to pay. This uses only `steps[].kuva`. Nothing
+  in src/planner.js changed. A route is the usual order, not a promise (the `?` says so); the table covers
+  every case. The splice step carries the parents' roll needs as a muted clause. With a riven you have whose
+  shape does not fit the target there is no route, only the existing "cycle it unlocked" line.
+- **Where are you now?**: the same rule list as before (moved unchanged to `ruleList`), then
+  `mirrorGroups`: two rows merge when, with their stats made anonymous (every ordering tried), they ask for
+  the same traits with the same signs, make the same move, are in the same stage, and show the same cost text.
+  That is the same case with the stats swapped, such as "has Cold" and "has Toxin", or "has Cold and curse
+  Toxin" and "has Toxin and curse Cold". A merged row of single stats reads "Has Cold or Toxin" and "Lock the
+  one it has"; otherwise it shows the first case and a muted "Same with the stats swapped" line. Different
+  costs never merge. "Show all N cases" folds the full tables (N = the unmerged rows) and appears only when
+  merging removed rows; its open state is kept in `casesOpen`.
+- **Tests**: test/plan-route.test.js covers the route (shares sum to the Felarx Viral average, in order, the
+  splice free, a no-splice plan, a start from a riven), `ruleList`, and the mirror key and groups. The
+  Felarx Viral golden and the rest of the engine tests are untouched; `npm run baseline`: nothing moved.
+- Not verified in a browser (none available to the builder): layout, help placement, touch target size, focus
+  after a comparison change, the narrow-width wrap. See docs/phase3-firefox-check.md.
