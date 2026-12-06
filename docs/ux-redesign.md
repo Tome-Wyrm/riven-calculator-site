@@ -336,3 +336,29 @@ C11 blank states · C12 Load example · C13 docs.
 - **Faction damage**: `factionDisplay` (ui-math.js) gives "×1.60 to ×1.74" with "+60.1% to +73.5%" muted
   after it, in the Stat ranges cells and the calculator's Range and "Closest" cells. Display only: engine,
   input parsing, URLs, and the summary sentences (still "x1.60") are untouched.
+
+- **3.1 leftover**: the Goal calculator's summary sentences, "grades as" header and quirk line show "×1.60"
+  (a local `shown` in calculator.js over the engine's `format`, which still returns "x1.60"). `format()` output
+  is not parsed back, used in URLs or tests; the other panels that call it are unchanged.
+
+## Phase 3.2 — what was built
+
+- **Order**: Recommended rolls stays one section. The warning, weapon controls and "Only here" line are as
+  before; then the community picks (the sheet's rolls, then Brozime's), the sheet credit, one muted line, and
+  the collapsed damage analysis.
+- **The line**: "Community picks are what players recommend. The damage analysis is this site's own calculation
+  from a model, so the two can disagree."
+- **Damage analysis**: a native `<details>` ("Damage analysis (the site's own calculation)") holding the whole
+  damage model block unchanged. Its open state is a module variable (`analysisOpen` in picks.js), so it
+  survives re-renders. The model is built only while it is open (it was built whenever the section was open).
+  It is hidden with no weapon.
+- **Provenance**: each sheet roll card says "From the Rolls & Resources sheet."; Brozime's card already had
+  its "From his Top Rivens notes" line with links. Rationale is the notes the data carries (shown as before).
+  Nothing new was invented.
+- **Assumptions**: a `?` ("What this assumes") inside the analysis, written from what the model code does:
+  best build found around each riven (eight slots, an arcane), fights against the chosen target at the sustained
+  rate, median rolls on the chosen shape, spliced stats keep the better of two rolls, the fight kind decides
+  what counts, a guide not proof. It points to the existing "How builds are judged" box for the rest.
+- **Comparing**: the model tables already had a Community column (Top pick, Listed, For X). The analysis
+  now says so in one line: "The Community column marks each stat against the picks above." No new
+  agree/disagree computation.
