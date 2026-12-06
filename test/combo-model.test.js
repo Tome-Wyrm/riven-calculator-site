@@ -174,3 +174,26 @@ test('blur by click and blur by Tab are the same event: exact label, then a sing
   assert.equal(reduce(typed('crit'), { type: 'blur' }, opts).commit, undefined);       // two showing: dropped
   assert.equal(reduce(typed('zzz'), { type: 'blur' }, opts).commit, undefined);
 });
+
+test('filter: typed words start label words, in order', () => {
+  const W = [
+    { value: 'cc', label: 'Critical Chance' },
+    { value: 'wcc', label: 'Weakpoint Critical Chance' },
+    { value: 'cd', label: 'Critical Damage' },
+    { value: 'pt', label: 'Punch Through' },
+    { value: 'p', label: 'Puncture' },
+  ];
+  const f = q => filterOptions(W, q).map(o => o.value);
+  assert.deepEqual(f('crit ch'), ['cc', 'wcc']);
+  assert.deepEqual(f('Crit  CH'), ['cc', 'wcc']);
+  assert.deepEqual(f('ch crit'), []);              // out of order
+  assert.deepEqual(f('pun'), ['pt', 'p']);
+  assert.deepEqual(f('pun thr'), ['pt']);
+  assert.deepEqual(f('crit dam'), ['cd']);
+  assert.deepEqual(f('ical ch'), ['cc', 'wcc']);   // plain substring still works ("ical ch" is inside the label)
+  assert.deepEqual(f('zzz'), []);
+  // A blur on "crit ch" is two matches: dropped, not guessed. On "crit dam" it is one: taken.
+  const s = { open: true, text: 'crit dam', typed: true, active: 0, committed: '' };
+  assert.equal(reduce(s, { type: 'blur' }, W).commit, 'cd');
+  assert.equal(reduce({ ...s, text: 'crit ch' }, { type: 'blur' }, W).commit, undefined);
+});

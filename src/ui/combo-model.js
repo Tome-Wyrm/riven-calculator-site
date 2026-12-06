@@ -29,14 +29,32 @@
  */
 
 /**
- * Options that match the text: a case-insensitive substring of the label, or an alias that equals it or
- * starts with it. Empty text matches everything. The list's own order is kept (so groups stay together).
+ * Whether every typed word starts a word of the label, in the order typed ("crit ch" is Critical Chance
+ * and Weakpoint Critical Chance, not Chance Critical).
+ * @param {string} label @param {string[]} words  lower case
+ */
+export function wordPrefixes(label, words) {
+  const have = label.toLowerCase().split(/[\s\-/()]+/).filter(Boolean);
+  let at = 0;
+  for (const w of words) {
+    const i = have.findIndex((h, k) => k >= at && h.startsWith(w));
+    if (i < 0) return false;
+    at = i + 1;
+  }
+  return true;
+}
+
+/**
+ * Options that match the text: the typed words start words of the label in order, or the text is a
+ * case-insensitive substring of the label, or an alias equals it or starts with it. Empty text matches
+ * everything. The list's own order is kept (so groups stay together).
  * @param {ComboOption[]} options @param {string} query
  */
 export function filterOptions(options, query) {
   const q = query.trim().toLowerCase();
   if (!q) return options;
-  return options.filter(o => o.label.toLowerCase().includes(q) || (o.aliases ?? []).some(a => a.toLowerCase().startsWith(q)));
+  const words = q.split(/\s+/);
+  return options.filter(o => wordPrefixes(o.label, words) || o.label.toLowerCase().includes(q) || (o.aliases ?? []).some(a => a.toLowerCase().startsWith(q)));
 }
 
 /** The label of a value, or '' when no option has it. @param {ComboOption[]} options @param {string} value */
