@@ -8,7 +8,7 @@ import { SHAPE_ORDER, format, range } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
-import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine, tableWrap, shapeBanner } from './dom.js';
+import { CLASS_LABEL, shapeHelp, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine, tableWrap, shapeBanner } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
@@ -247,7 +247,7 @@ function controls() {
     ]),
     ...[overrideLine(bind)].filter(x => x !== null),
     shapeBanner('plan-shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) }),
-      v => v !== state.shape && !shapeFits(/** @type {Shape} */ (v), state)),
+      v => v !== state.shape && !shapeFits(/** @type {Shape} */ (v), state), { help: shapeHelp('shape-plan') }),
     // The cheapest-shape search: plans every shape that can hold the target and keeps the cheapest.
     el('p', { class: 'shape-alt' }, [anyShapeButton(set)]),
     ...(picked ? [el('div', { class: 'controls' }, [

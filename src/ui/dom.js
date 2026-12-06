@@ -56,8 +56,9 @@ export function segmented(name, options, value, onChange, label = v => v, tip, d
  * @param {string} id  unique per banner (it names the header)
  * @param {readonly string[]} shapes @param {string} value  the chosen shape, '' for none
  * @param {(v: string) => void} onChange @param {(v: string) => boolean} [disabled]
+ * @param {{title?: string, help?: Node}} [opts]  the header text, and a "?" shown beside the banner (not inside it: the banner clips)
  */
-export function shapeBanner(id, shapes, value, onChange, disabled = () => false) {
+export function shapeBanner(id, shapes, value, onChange, disabled = () => false, opts = {}) {
   const titleId = `${id}-title`;
   const stop = shapes.map(disabled);
   const tabbable = shapes.indexOf(value) >= 0 && !stop[shapes.indexOf(value)] ? shapes.indexOf(value) : stop.indexOf(false);
@@ -76,10 +77,19 @@ export function shapeBanner(id, shapes, value, onChange, disabled = () => false)
     });
     return b;
   });
-  return el('div', { class: 'shape-banner' }, [
-    el('div', { class: 'shape-banner-head', id: titleId }, ['Choose your riven shape']),
+  const banner = el('div', { class: 'shape-banner' }, [
+    el('div', { class: 'shape-banner-head', id: titleId }, [opts.title ?? 'Choose your riven shape']),
     el('div', { class: 'segmented', role: 'radiogroup', 'aria-labelledby': titleId }, buttons),
   ]);
+  return opts.help ? el('div', { class: 'shape-banner-row' }, [banner, opts.help]) : banner;
+}
+
+/** The shape notation, as help text: what ++, ++-, +++ and +++- mean. */
+export const SHAPE_NOTATION = 'Each + is a positive stat slot and each - is a negative (curse) slot. ++ has two positive slots and no negative. ++- has two positive and one negative. +++ has three positive and no negative. +++- has three positive and one negative. The symbols count slots; they say nothing about how strong a stat is.';
+
+/** A "?" explaining the shape notation. @param {string} key  one per place */
+export function shapeHelp(key) {
+  return helpTip(key, 'shape notation', SHAPE_NOTATION);
 }
 
 /** @param {string} labelText @param {[string, string][]} options @param {string} value @param {(v: string) => void} onChange

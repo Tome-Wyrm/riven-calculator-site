@@ -6,7 +6,7 @@
 import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, displayValue, rollScore, letterGrade } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
+import { CLASS_LABEL, shapeHelp, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
@@ -95,14 +95,14 @@ function controls() {
   ];
   if (state.view === 'splice') {
     const opts = spOpts;
-    items.push(segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })));
+    items.push(el('span', { class: 'shape-field' }, [segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })), shapeHelp('shape-ranges')]));
     items.push(statPicker('Stat', opts, state.spStat, v => { touched.spStat = true; set({ spStat: v }); }));
     const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', value: state.spValue, placeholder: 'e.g. -58.5', inputmode: 'decimal', 'aria-label': 'Value shown', 'data-key': 'sp-value' }));
     // After the focus has moved on (with Tab, `change` comes first, and the re-render must not take the focus back).
     input.addEventListener('change', () => { const v = input.value; setTimeout(() => set({ spValue: v }), 0); });
     items.push(el('label', { class: 'field' }, [el('span', {}, ['Value shown']), input]));
   } else if (state.view === 'table') {
-    items.push(segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })));
+    items.push(el('span', { class: 'shape-field' }, [segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })), shapeHelp('shape-ranges')]));
   } else {
     const opts = statOpts;
     items.push(statPicker('Stat', opts, state.statId, v => { touched.statId = true; set({ statId: v }); }));
@@ -202,7 +202,7 @@ function compareView() {
   const recipe = stat.spliced ? [el('p', { class: 'note' }, [`Spliced from ${recipeText(stat, state.cls, STAT_BY_ID)}.`])] : [];
   const rows = SHAPE_ORDER.map(shape =>
     el('tr', {}, [el('th', { scope: 'row' }, [shape]), rangeCell(stat, state.cls, shape, '+'), rangeCell(stat, state.cls, shape, '-')]));
-  const head = el('thead', {}, [el('tr', {}, [el('th', { scope: 'col' }, ['Shape']), el('th', { scope: 'col' }, ['Positive']), el('th', { scope: 'col' }, ['Negative'])])]);
+  const head = el('thead', {}, [el('tr', {}, [el('th', { scope: 'col' }, ['Shape ', shapeHelp('shape-compare')]), el('th', { scope: 'col' }, ['Positive']), el('th', { scope: 'col' }, ['Negative'])])]);
   return el('div', {}, [...recipe, tableWrap([el('table', { class: 'ranges compact' }, [head, el('tbody', {}, rows)])])]);
 }
 

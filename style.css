@@ -145,6 +145,9 @@ html { scroll-padding-top: var(--nav-h); }
 .shape-banner-head { background: var(--accent); color: #fff; font-weight: 600; font-size: 0.9rem; padding: 6px 12px; text-align: center; }
 .shape-banner .segmented { display: flex; flex-wrap: nowrap; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
 .shape-banner .segmented button { flex: 1 1 0; }
+.shape-banner-row { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.shape-banner-row > .shape-banner { margin-top: 8px; }
+.shape-field { display: inline-flex; align-items: center; gap: 6px; }
 .shape-alt { margin: 0 0 8px; }
 .shape-alt button { font: inherit; font-size: 0.9rem; color: var(--accent); background: transparent; border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 10px; cursor: pointer; max-width: 100%; }
 .shape-alt button:hover { background: var(--surface); border-color: var(--accent); }

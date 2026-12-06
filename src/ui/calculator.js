@@ -4,7 +4,7 @@
 import { CLASSES, MAX_RANK, ORDINARY, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCanRoll } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap, shapeBanner } from './dom.js';
+import { CLASS_LABEL, shapeHelp, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap, shapeBanner } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
@@ -133,7 +133,7 @@ function controls() {
     select('Rank', ranks, String(state.rank), v => set({ rank: Number(v) })),
   ]);
   // The shape the Value and Roll boxes convert on, on a line of its own.
-  return el('div', {}, [row, shapeBanner('calc-shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {any} */ (v) }))]);
+  return el('div', {}, [row, shapeBanner('calc-shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {any} */ (v) }), undefined, { help: shapeHelp('shape-calc') })]);
 }
 
 function results() {
