@@ -293,8 +293,8 @@ C11 blank states · C12 Load example · C13 docs.
   closes on focus or a click outside it. A stat-search blur by click settles like Tab (exact label, then a
   single match).
 - **Planner shape**: the shape banner (`shapeBanner` in dom.js): a bordered block with an accent header,
-  "Choose your riven shape", over equal-width ++ / ++- / +++ / +++- buttons, the + and - in `--pos-ink` /
-  `--neg-ink`. It is a radio group (the header names it; Tab reaches the chosen or first usable button, the
+  "Choose your riven shape", over equal-width ++ / ++- / +++ / +++- buttons styled like the other
+  segmented controls (the owner rejected a custom look and coloured glyphs). It is a radio group (the header names it; Tab reaches the chosen or first usable button, the
   arrows, Home and End move and choose; `stepRadio` in src/radio.js). The goal calculator uses the same banner
   on its own line (++ by default). The planner starts with no shape: only the banner and a small "Not sure?
   Find the cheapest shape" button show, and the blank sentence says to choose a shape. Choosing one shows

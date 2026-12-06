@@ -51,7 +51,7 @@ export function segmented(name, options, value, onChange, label = v => v, tip, d
 
 /**
  * The riven-shape banner: a bordered block, a header naming the group, and equal-width shape buttons that
- * fill it, with the + and - coloured. A radio group: Tab reaches the chosen button (or the first usable one
+ * fill it, styled like every other segmented control. A radio group: Tab reaches the chosen button (or the first usable one
  * when none is chosen), the arrow keys, Home and End move and choose.
  * @param {string} id  unique per banner (it names the header)
  * @param {readonly string[]} shapes @param {string} value  the chosen shape, '' for none
@@ -62,11 +62,10 @@ export function shapeBanner(id, shapes, value, onChange, disabled = () => false)
   const stop = shapes.map(disabled);
   const tabbable = shapes.indexOf(value) >= 0 && !stop[shapes.indexOf(value)] ? shapes.indexOf(value) : stop.indexOf(false);
   const buttons = shapes.map((sh, i) => {
-    const glyphs = [...sh].map(ch => el('span', { class: ch === '+' ? 'sh-pos' : 'sh-neg' }, [ch]));
     const b = el('button', {
       type: 'button', role: 'radio', 'aria-checked': String(sh === value), 'data-key': `Shape|${sh}`,
       tabindex: i === tabbable ? '0' : '-1', title: `A ${sh} riven`, ...(stop[i] ? { disabled: '' } : {}),
-    }, glyphs);
+    }, [sh]);
     b.addEventListener('click', () => onChange(sh));
     b.addEventListener('keydown', e => {
       const to = stepRadio(shapes.length, k => stop[k], i, e.key);
@@ -79,7 +78,7 @@ export function shapeBanner(id, shapes, value, onChange, disabled = () => false)
   });
   return el('div', { class: 'shape-banner' }, [
     el('div', { class: 'shape-banner-head', id: titleId }, ['Choose your riven shape']),
-    el('div', { class: 'shape-banner-row', role: 'radiogroup', 'aria-labelledby': titleId }, buttons),
+    el('div', { class: 'segmented', role: 'radiogroup', 'aria-labelledby': titleId }, buttons),
   ]);
 }
 

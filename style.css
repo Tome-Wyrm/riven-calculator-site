@@ -10,8 +10,6 @@
   --pos-text: #1d3d12;
   --neg-bg: #f4b0ad;
   --neg-text: #4a1210;
-  --pos-ink: #2a7a1a;        /* + and - glyphs on a plain surface (the -text colours are near-black there) */
-  --neg-ink: #b3261e;
   --radius: 8px;
   --gap: 16px;
   --nav-h: 6.5rem;           /* the sticky bar's height; main.js measures the real one */
@@ -31,8 +29,6 @@
     --pos-text: #cdeebf;
     --neg-bg: #5a1f1d;
     --neg-text: #f7cdcb;
-    --pos-ink: #7fd16a;
-    --neg-ink: #ff8a84;
   }
 }
 
@@ -143,21 +139,12 @@ html { scroll-padding-top: var(--nav-h); }
 .segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .segmented button[aria-checked="true"]:focus-visible { outline-color: var(--bg); }
 
-/* The riven-shape banner: header bar over equal-width buttons that fill the block */
-.shape-banner { border: 1px solid var(--accent); border-radius: var(--radius); overflow: hidden; margin: 8px 0; max-width: 32rem; background: var(--surface); }
-.shape-banner-head { background: var(--accent); color: #fff; font-weight: 600; padding: 6px 12px; }
-.shape-banner-row { display: flex; }
-.shape-banner-row button {
-  flex: 1 1 0; min-width: 0; font: inherit; font-size: 1.1rem; font-weight: 600; letter-spacing: 0.05em; padding: 10px 4px;
-  border: 0; border-right: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer;
-}
-.shape-banner-row button:last-child { border-right: 0; }
-.shape-banner-row button:hover { background: var(--bg); }
-.shape-banner-row button[aria-checked="true"] { background: var(--bg); box-shadow: inset 0 -3px 0 var(--accent); }
-.shape-banner-row button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.shape-banner-row button:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: line-through; background: transparent; }
-.sh-pos { color: var(--pos-ink); }
-.sh-neg { color: var(--neg-ink); }
+/* The riven-shape banner: a header over an ordinary segmented control, one bordered block; the buttons
+   share the width but otherwise look like every other segmented button */
+.shape-banner { display: inline-flex; flex-direction: column; min-width: 16rem; margin: 8px 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.shape-banner-head { background: var(--accent); color: #fff; font-weight: 600; font-size: 0.9rem; padding: 6px 12px; text-align: center; }
+.shape-banner .segmented { display: flex; flex-wrap: nowrap; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+.shape-banner .segmented button { flex: 1 1 0; }
 .shape-alt { margin: 0 0 8px; }
 .shape-alt button { font: inherit; font-size: 0.9rem; color: var(--accent); background: transparent; border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 10px; cursor: pointer; max-width: 100%; }
 .shape-alt button:hover { background: var(--surface); border-color: var(--accent); }
