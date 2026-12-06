@@ -4,7 +4,7 @@
 import { CLASSES, MAX_RANK, ORDINARY, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCanRoll } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap, shapeBanner } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
@@ -120,7 +120,7 @@ function controls() {
   });
   const ranks = Array.from({ length: MAX_RANK + 1 }, (_, r) => /** @type {[string, string]} */ ([String(r), String(r)]));
 
-  return el('div', { class: 'controls' }, [
+  const row = el('div', { class: 'controls' }, [
     weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)),
     segmented('Weapon class', CLASSES, state.cls, v => bind.pick('', /** @type {WeaponClass} */ (v)),
       v => CLASS_LABEL[/** @type {WeaponClass} */ (v)]),
@@ -130,9 +130,10 @@ function controls() {
       v => OP_LABEL[/** @type {Goal['op']} */ (v)]),
     el('label', { class: 'field target' }, [input, el('span', {}, [UNIT_SUFFIX[stat.unit]])]),
     el('label', { class: 'field target', title: 'The same target as a roll: −10% is the worst roll, +10% the best' }, [el('span', {}, ['or roll']), rollInput, el('span', {}, ['%'])]),
-    segmented('Roll on shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {any} */ (v) })),
     select('Rank', ranks, String(state.rank), v => set({ rank: Number(v) })),
   ]);
+  // The shape the Value and Roll boxes convert on, on a line of its own.
+  return el('div', {}, [row, shapeBanner('calc-shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {any} */ (v) }))]);
 }
 
 function results() {

@@ -6,6 +6,7 @@ import { weaponCanRoll } from '../engine.js';
 import { linkTo } from './hash.js';
 import { weaponLabel } from './binding.js';
 import { groupOptions } from '../stat-groups.js';
+import { stepRadio } from '../radio.js';
 
 /** @typedef {import('../data/stats.js').Stat} Stat */
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -46,6 +47,40 @@ export function segmented(name, options, value, onChange, label = v => v, tip, d
       b.addEventListener('click', () => onChange(opt));
       return b;
     }));
+}
+
+/**
+ * The riven-shape banner: a bordered block, a header naming the group, and equal-width shape buttons that
+ * fill it, with the + and - coloured. A radio group: Tab reaches the chosen button (or the first usable one
+ * when none is chosen), the arrow keys, Home and End move and choose.
+ * @param {string} id  unique per banner (it names the header)
+ * @param {readonly string[]} shapes @param {string} value  the chosen shape, '' for none
+ * @param {(v: string) => void} onChange @param {(v: string) => boolean} [disabled]
+ */
+export function shapeBanner(id, shapes, value, onChange, disabled = () => false) {
+  const titleId = `${id}-title`;
+  const stop = shapes.map(disabled);
+  const tabbable = shapes.indexOf(value) >= 0 && !stop[shapes.indexOf(value)] ? shapes.indexOf(value) : stop.indexOf(false);
+  const buttons = shapes.map((sh, i) => {
+    const glyphs = [...sh].map(ch => el('span', { class: ch === '+' ? 'sh-pos' : 'sh-neg' }, [ch]));
+    const b = el('button', {
+      type: 'button', role: 'radio', 'aria-checked': String(sh === value), 'data-key': `Shape|${sh}`,
+      tabindex: i === tabbable ? '0' : '-1', title: `A ${sh} riven`, ...(stop[i] ? { disabled: '' } : {}),
+    }, glyphs);
+    b.addEventListener('click', () => onChange(sh));
+    b.addEventListener('keydown', e => {
+      const to = stepRadio(shapes.length, k => stop[k], i, e.key);
+      if (to < 0) return;
+      e.preventDefault();
+      buttons[to].focus();
+      buttons[to].click();
+    });
+    return b;
+  });
+  return el('div', { class: 'shape-banner' }, [
+    el('div', { class: 'shape-banner-head', id: titleId }, ['Choose your riven shape']),
+    el('div', { class: 'shape-banner-row', role: 'radiogroup', 'aria-labelledby': titleId }, buttons),
+  ]);
 }
 
 /** @param {string} labelText @param {[string, string][]} options @param {string} value @param {(v: string) => void} onChange
