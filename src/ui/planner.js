@@ -19,6 +19,7 @@ import { openSection } from './sections.js';
 import { fitPlanner, emptyPlannerStash } from '../choices.js';
 import { decodePlanner, encodePlanner } from '../url-v1.js';
 import { cheapestFirst, magnitude, meetsGoal, rollText, slotStats, valueGoalsOf } from '../ui-math.js';
+import { maskTarget, shapeFits, shownBoxes } from '../planner-shape.js';
 import { picksLink } from './picks.js';
 import { classifyParents, parentRoll, parentText, parentWindowText } from '../splice.js';
 
@@ -218,11 +219,11 @@ function controls() {
   const fit = fitPlanner(state, stash, {
     positive, negative, spliced: splicedList.map(s => s.id), myPos: [...positive, ...splicedList.map(s => s.id)],
     recipes: (sp, pos) => (sp ? /** @type {string[][]} */ (STAT_BY_ID[sp].from).filter(r => r.every(id => pos.includes(id))).map(r => r.join('+')) : []),
-    shapes: fitted => validShapes(fitted),
+    shapes: fitted => SHAPE_ORDER.filter(sh => shapeFits(sh, { ...state, ...fitted })),
   }, restore);
   Object.assign(state, fit.fields);
   stash = fit.stash;
-  const shapes = validShapes();
+  const shown = shownBoxes(state.shape);
 
   const recipes = state.spliced ? /** @type {string[][]} */ (STAT_BY_ID[state.spliced].from).filter(r => r.every(id => positive.includes(id))) : [];
   const recipeOptions = /** @type {[string, string][]} */ ([[NONE, 'Cheapest'], ...recipes.map(r => [r.join('+'), r.map(name).join(' + ')])]);
@@ -237,6 +238,11 @@ function controls() {
     ]),
     ...[overrideLine(bind)].filter(x => x !== null),
     el('div', { class: 'controls' }, [
+      segmented('Shape', ['any', ...SHAPE_ORDER], state.shape, v => set({ shape: /** @type {Shape | 'any'} */ (v) }),
+        v => (v === 'any' ? 'Any' : v), v => (v === 'any' ? 'Any shape: the cheapest one that can hold it' : `A ${v} riven`),
+        v => v !== 'any' && v !== state.shape && !shapeFits(/** @type {Shape} */ (v), state)),
+    ]),
+    el('div', { class: 'controls' }, [
       statPicker('Spliced', splicedOptions, state.spliced, v => set({ spliced: v })),
       ...(state.spliced ? [
         opPicker('Spliced value', state.splicedOp, v => set({ splicedOp: v })),
@@ -244,7 +250,7 @@ function controls() {
       ] : []),
       ...(recipes.length > 1 ? [select('From', recipeOptions, state.recipe, v => set({ recipe: v }))] : []),
     ]),
-    ...state.want.map((id, i) => el('div', { class: 'controls' }, [
+    ...state.want.slice(0, shown.positives).map((id, i) => el('div', { class: 'controls' }, [
       statPicker(`Positive ${i + 1}`, posOptions, id, v => {
         const want = [...state.want];
         want[i] = v;
@@ -270,7 +276,7 @@ function controls() {
         }, ''),
       ] : []),
     ])),
-    el('div', { class: 'controls' }, [
+    ...(shown.negative ? [el('div', { class: 'controls' }, [
       statPicker('Negative', negOptions, state.negative, v => set({ negative: v })),
       // Other curses that would do: any one of them counts.
       ...(state.negative ? state.negAlts.map((alt, j) => statPicker(`Negative alternative ${j + 1}`, [[NONE, '(none)'], ...negOptions.slice(1)], alt, v => {
@@ -284,11 +290,7 @@ function controls() {
         opPicker('Negative value', state.negOp, v => set({ negOp: v })),
         numberBox('Negative value (its size)', state.negMin, 'any value', v => set({ negMin: v }), ''),
       ] : []),
-    ]),
-    el('div', { class: 'controls' }, [
-      select('Shape', [['any', 'Any (cheapest)'], ...(shapes.length ? shapes : SHAPE_ORDER).map(s => /** @type {[string, string]} */ ([s, s]))], state.shape,
-        v => set({ shape: /** @type {Shape | 'any'} */ (v) })),
-    ]),
+    ])] : []),
     el('div', { class: 'controls' }, [
       segmented('Start from', ['fresh', 'mine'], state.from, v => set({ from: /** @type {any} */ (v) }),
         v => (v === 'fresh' ? 'A fresh riven' : 'The riven I have')),
@@ -615,9 +617,16 @@ let resultsBox;
 let blankBox;
 
 function renderResults() {
-  resultsBox.replaceChildren(results());
-  blankBox.replaceChildren(...(isBlankPlanner(state) ? [blankState({ lead: LEAD.p, example: loadExample })] : []));
-  saveFields('p', encodePlanner(state));
+  // The plan and the link see only the boxes the shape shows; the others keep their values in `state`.
+  const real = { ...state };
+  Object.assign(state, maskTarget(state, state.shape));
+  try {
+    resultsBox.replaceChildren(results());
+    blankBox.replaceChildren(...(isBlankPlanner(state) ? [blankState({ lead: LEAD.p, example: loadExample })] : []));
+    saveFields('p', encodePlanner(state));
+  } finally {
+    Object.assign(state, real);
+  }
 }
 
 function render() {

@@ -283,8 +283,20 @@ C11 blank states · C12 Load example · C13 docs.
   heading appears once. Blur takes an exact label first. The nav strip moves only when the active link
   changes, the bottom rule needs a page that can scroll, and a nav click holds its link until the viewer
   scrolls. A blur commit waits for the pointer's release, so it cannot swallow a click. A bare `#ranges` style
-  address opens that section. Load example counts calculator comparison/rank/roll shape, Splice shape/rank/stat
-  and planner shape as input.
+  address opens that section.
+- **Owner Firefox-check fixes**: the blank sentence and Load example sit at the top of the section body. Shape,
+  comparison, rank and roll-on-shape are preferences, not input: they do not hide Load example, and the example
+  keeps the viewer's shape and rank (the Splice lookup value comes from `range()` for that class, shape and
+  rank; the grader example is a rank 8 riven, so it sets rank 8). A bar taller than 40% of the window stops
+  being pinned (`nav-static`, `navTooTall`). The last nav link is active only with its heading at the bar's
+  bottom edge, or at the end of the page with that section open; nothing is active at the top. An open help
+  closes on focus or a click outside it. A stat-search blur by click settles like Tab (exact label, then a
+  single match).
+- **Planner shape**: a segmented Any / ++ / ++- / +++ / +++- control (Any by default) before the stat boxes.
+  The target shows only the boxes the shape has (++: Positive 1-2, no Negative; ++-: Positive 1-2 and Negative;
+  +++: Positive 1-3; +++- and Any: all four). A hidden box keeps its value, and switching back restores it,
+  but the plan, the blank check and the link ignore it (a link carries only shown values; src/planner-shape.js).
+  A shape that cannot hold the shown positives plus the spliced stat is disabled, not removed.
 - **Correction**: the -58.5 Ammo Maximum Splice example is in range for shotgun, pistol and archgun, not
   "shotgun only".
 - Not verified in a browser (none available to the builder): combobox DOM, list placement, focus after a pick,

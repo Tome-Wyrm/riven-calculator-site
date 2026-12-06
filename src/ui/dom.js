@@ -39,10 +39,10 @@ export const statName = (stat, cls) => (cls === 'melee' && stat.meleeName) || st
 
 /** @param {string} name @param {string[]} options @param {string} value @param {(v: string) => void} onChange @param {(v: string) => string} [label]
  * @param {(v: string) => string} [tip]  hover text per option */
-export function segmented(name, options, value, onChange, label = v => v, tip) {
+export function segmented(name, options, value, onChange, label = v => v, tip, disabled = () => false) {
   return el('div', { class: 'segmented', role: 'radiogroup', 'aria-label': name },
     options.map(opt => {
-      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(opt === value), 'data-key': `${name}|${opt}`, ...(tip ? { title: tip(opt) } : {}) }, [label(opt)]);
+      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(opt === value), 'data-key': `${name}|${opt}`, ...(tip ? { title: tip(opt) } : {}), ...(disabled(opt) ? { disabled: '' } : {}) }, [label(opt)]);
       b.addEventListener('click', () => onChange(opt));
       return b;
     }));
