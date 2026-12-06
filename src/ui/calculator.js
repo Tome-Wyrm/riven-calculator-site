@@ -48,6 +48,9 @@ const pct = (/** @type {number} */ x) => `${(x * 100).toFixed(x > 0 && x < 0.01 
 
 const roll = rollText;
 
+/** A value as the calculator shows it: engine `format` with the ASCII "x" of a multiplier as "×". Display only. @param {import('../data/stats.js').Stat} stat @param {number} v */
+const shown = (stat, v) => format(stat, v).replace(/^x/, '×');
+
 /** "Roll ≥ 74%" style description of the u-interval that meets the goal. @param {ShapeResult} r */
 const rollNeeded = r => rollNeededText(r, state.op);
 
@@ -77,8 +80,8 @@ function summary(res, stat) {
   if (!best) return `${CLASS_LABEL[state.cls]} rivens can't roll that ${name} goal on any shape.`;
   if (state.op === 'near') {
     return (best.delta ?? 0) < 0.05
-      ? `Best: ${best.shape}, which can hit ${format(stat, state.target)} exactly with a ${roll(best.closestU ?? 0)} roll.`
-      : `Nothing reaches ${format(stat, state.target)} exactly. Closest: ${best.shape} at ${format(stat, best.closest ?? 0)}.`;
+      ? `Best: ${best.shape}, which can hit ${shown(stat, state.target)} exactly with a ${roll(best.closestU ?? 0)} roll.`
+      : `Nothing reaches ${shown(stat, state.target)} exactly. Closest: ${best.shape} at ${shown(stat, best.closest ?? 0)}.`;
   }
   const feasible = res.results.filter(r => r.feasible).map(r => r.shape);
   return `Best: ${best.shape} (${pct(best.probability)} of rolls). Possible on ${feasible.join(', ')}.`;
@@ -168,7 +171,7 @@ function results() {
     el('td', {}, [targetGrade(stat, r.shape, res.sign)]),
   ]));
   const chanceHead = state.op === 'near' ? 'Chance (±1)' : 'Chance';
-  const head = el('thead', {}, [el('tr', {}, ['Shape', 'Range', 'Meets goal', 'Roll needed (±10%)', chanceHead, `${format(stat, state.target)} grades as`]
+  const head = el('thead', {}, [el('tr', {}, ['Shape', 'Range', 'Meets goal', 'Roll needed (±10%)', chanceHead, `${shown(stat, state.target)} grades as`]
     .map(h => el('th', { scope: 'col' }, [h])))]);
 
   const notes = [el('p', { class: 'summary', 'data-summary': '' }, [summary(res, stat)])];
@@ -182,7 +185,7 @@ function results() {
   }
   for (const q of quirks(stat, state.cls, isBow(state.weapon))) {
     notes.push(el('p', { class: 'note' }, [
-      `${q.label}: this stat counts ×${q.factor}, so ${format(stat, state.target)} on the riven acts as ${format(stat, state.target * q.factor)}.`]));
+      `${q.label}: this stat counts ×${q.factor}, so ${shown(stat, state.target)} on the riven acts as ${shown(stat, state.target * q.factor)}.`]));
   }
   if (res.sign === '-') {
     notes.push(el('p', { class: 'note' }, ['That target reads as a negative (curse) roll.']));
