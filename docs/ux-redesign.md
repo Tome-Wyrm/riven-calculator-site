@@ -284,7 +284,7 @@ C11 blank states · C12 Load example · C13 docs.
   changes, the bottom rule needs a page that can scroll, and a nav click holds its link until the viewer
   scrolls. A blur commit waits for the pointer's release, so it cannot swallow a click. A bare `#ranges` style
   address opens that section.
-- **Owner Firefox-check fixes**: the blank sentence and Load example sit at the top of the section body. Shape,
+- **Owner Firefox-check fixes**: the blank sentence and Load example sit at the top of the section body (the grader: above the screenshot drop zone, in `#grader-blank`; Recommended: below its unfinished warning). Shape,
   comparison, rank and roll-on-shape are preferences, not input: they do not hide Load example, and the example
   keeps the viewer's shape and rank (the Splice lookup value comes from `range()` for that class, shape and
   rank; the grader example is a rank 8 riven, so it sets rank 8). A bar taller than 40% of the window stops

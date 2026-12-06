@@ -338,8 +338,9 @@ function renderResults() {
 function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   resultsBox = el('div', { 'aria-live': 'polite' });
-  blankBox = el('div');
-  rerender(root, () => [blankBox, controls(), ...[overrideLine(bind)].filter(x => x !== null), statRows(), resultsBox, copyLinkButton('v')]);
+  // The blank state sits above the screenshot drop zone, outside this section's own body.
+  blankBox = document.getElementById('grader-blank') ?? el('div');
+  rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null), statRows(), resultsBox, copyLinkButton('v')]);
   renderResults();
 }
 

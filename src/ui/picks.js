@@ -186,8 +186,8 @@ function render() {
   const details = root.closest('details');
   modelFor = state.weapon && (!details || details.open) ? { weapon: state.weapon, cls: state.cls } : null;
   rerender(root, () => [
-    ...(isBlankPicks(state.weapon) ? [blankState({ lead: LEAD.a })] : []),
     warning,
+    ...(isBlankPicks(state.weapon) ? [blankState({ lead: LEAD.a })] : []),
     el('div', { class: 'controls' }, [weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)), onlyHereToggle(bind)]),
     ...[overrideLine(bind)].filter(x => x !== null),
     ...body, credit, ...(modelFor ? modelBlock(modelFor.weapon, modelFor.cls, render) : []), copyLinkButton('a')]);
