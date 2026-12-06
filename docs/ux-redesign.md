@@ -287,8 +287,8 @@ C11 blank states · C12 Load example · C13 docs.
 - **Owner Firefox-check fixes**: the blank sentence and Load example sit at the top of the section body (the grader: above the screenshot drop zone, in `#grader-blank`; Recommended: below its unfinished warning). Shape,
   comparison, rank and roll-on-shape are preferences, not input: they do not hide Load example, and the example
   keeps the viewer's shape and rank (the Splice lookup value comes from `range()` for that class, shape and
-  rank; the grader example is a rank 8 riven, so it sets rank 8). A bar taller than 40% of the window stops
-  being pinned (`nav-static`, `navTooTall`). The last nav link is active only with its heading at the bar's
+  rank; the grader example is a rank 8 riven, so it sets rank 8). The bar stays pinned at every zoom
+  (a briefly tried "stop pinning when too tall" rule was removed; it was not what fixed Tab). The last nav link is active only with its heading at the bar's
   bottom edge, or at the end of the page with that section open; nothing is active at the top. An open help
   closes on focus or a click outside it. A stat-search blur by click settles like Tab (exact label, then a
   single match).
