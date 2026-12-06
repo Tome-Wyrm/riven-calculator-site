@@ -1388,6 +1388,18 @@ Duplicate): in game 100 / 96 / 88 / 87, the model 100 / 96 / 83 / 91.
 **Clip reader** (2026-11-07): a number is HUD only if it also stays put over 3 s. On a clip of a second, every hit
 stayed put and was dropped.
 
+**Clip reader hits** (2026-12-05): `tools/read-clip.py` now follows each number from frame to frame and counts
+hits, with their times (`--log` CSV), damage a second and crit share, as well as sightings. Measured on the Sampotes
+slam clips at 30 frames a second: a number flies out at about 1,100 px/s for a quarter second, then drifts for about a
+second, and OCR skips frames. So a sighting of the same value and colour within 40 px plus 1,200 px/s of the gap
+(up to 0.4 s, at most 1.6 s from the first) is the same number. A short track sitting on another number at the same
+moment is a misreading of it. In one clip each of the 10 large slam numbers (4 crits, 6 non-crits) came out as one hit,
+checked against frames looked at by eye, not a full count by eye. At 15
+frames a second only small numbers were lost; at 6, a third of hits were seen once and left out, so the default is
+now 15. The target's level ("235" under an Ancient Healer's bar) follows it like a hit: `--ignore 235`. The
+health readout's mask now covers its lower half. An OCR misread of overlapping numbers (3,916 under a "20": 391,620)
+still counts as a hit and inflates the damage total.
+
 **Engineering from the review** (2026-11-09): the worker keeps only the latest study waiting, telling the page which
 it dropped (the page forgets those, so they start afresh if asked again); the one running finishes. Precomputed studies
 aren't fetched until `SHIPPED` in `src/studies.js` is set (each weapon was a 404 on the live site). The Incarnon
