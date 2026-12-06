@@ -8,7 +8,7 @@ import { SHAPE_ORDER, format, range } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
-import { CLASS_LABEL, shapeHelp, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine, tableWrap, shapeBanner } from './dom.js';
+import { CLASS_LABEL, shapeHelp, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine, tableWrap, shapeBanner, helpTip } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
@@ -21,6 +21,7 @@ import { decodePlanner, encodePlanner } from '../url-v1.js';
 import { cheapestFirst, magnitude, meetsGoal, rollText, slotStats, valueGoalsOf } from '../ui-math.js';
 import { maskTarget, shapeFits, shownBoxes } from '../planner-shape.js';
 import { picksLink } from './picks.js';
+import { mirrorGroups, planRoute, ruleList } from '../plan-route.js';
 import { classifyParents, parentRoll, parentText, parentWindowText } from '../splice.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -31,9 +32,13 @@ const NONE = '';
 /** @typedef {'gte' | 'lte' | 'eq'} Op */
 const OPS = /** @type {Op[]} */ (['lte', 'eq', 'gte']);
 const OP_TIP = { lte: 'at most', eq: 'exactly', gte: 'at least' };
-/** ≤ / = / ≥ buttons, with "at most" / "exactly" / "at least" on hover. @param {string} label @param {Op} op @param {(op: Op) => void} onChange */
-const opPicker = (label, op, onChange) => segmented(label, OPS, op, v => onChange(/** @type {Op} */ (v)),
-  v => OP_TEXT[/** @type {Op} */ (v)], v => OP_TIP[/** @type {Op} */ (v)]);
+/**
+ * ≤ / = / ≥ as a compact radio group: each button has a plain name ("at most"), a touch-sized target, and the
+ * arrow keys move between them. @param {string} label @param {Op} op @param {(op: Op) => void} onChange
+ */
+const opPicker = (label, op, onChange) => segmented(`${label} comparison`, OPS, op, v => onChange(/** @type {Op} */ (v)),
+  v => OP_TEXT[/** @type {Op} */ (v)], v => OP_TIP[/** @type {Op} */ (v)], () => false,
+  { roving: true, names: v => OP_TIP[/** @type {Op} */ (v)], className: 'op' });
 // The weapon and class come from the store (shared, or this section's own with "Only here"); state keeps a copy for rendering.
 const bind = sectionBinding(store, 'p');
 
@@ -213,6 +218,16 @@ function anyShapeButton(set) {
   return b;
 }
 
+/** A light stage heading with an optional "?" beside it. @param {string} title @param {HTMLElement} [tip] */
+const stageHead = (title, tip) => el('div', { class: 'stage-head' }, [el('h3', { class: 'plan-stage' }, [title]), ...(tip ? [tip] : [])]);
+
+/** How to bring a riven in from the grader (screenshot or inventory): it already carries stats, values and locks. */
+function importHint() {
+  const b = el('button', { type: 'button', class: 'link-button', 'data-key': 'open-grader' }, ['Open the Riven grader']);
+  b.addEventListener('click', () => openSection('v'));
+  return el('p', { class: 'note' }, ['Have it in a screenshot or your inventory? ', b, ', then press "Plan from this riven".']);
+}
+
 function controls() {
   const set = (/** @type {Partial<typeof state>} */ patch) => { Object.assign(state, patch); render(); };
   const { positive, negative } = pools(state.cls, ipsOf(state.weapon));
@@ -246,12 +261,22 @@ function controls() {
       ...picksLink(state.weapon),
     ]),
     ...[overrideLine(bind)].filter(x => x !== null),
+    stageHead('Target riven', helpTip('plan-target', 'the target riven',
+      'The target is the riven you want to end up with: the stats you want, the curse you want (if any), and its shape. '
+      + 'Leave a box empty if you do not care about that stat. The plan finds the cheapest way to get all of it.')),
+    el('p', { class: 'note' }, ['The stats you want, the curse (if any) and the shape.']),
     shapeBanner('plan-shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) }),
       v => v !== state.shape && !shapeFits(/** @type {Shape} */ (v), state), { help: shapeHelp('shape-plan') }),
     // The cheapest-shape search: plans every shape that can hold the target and keeps the cheapest.
-    el('p', { class: 'shape-alt' }, [anyShapeButton(set)]),
+    el('p', { class: 'shape-alt' }, [anyShapeButton(set), helpTip('plan-shape-req', 'shape requirements',
+      "The shape is the finished riven's. Pick one and the plan only counts rivens of that shape, and only shows the boxes it has. "
+      + 'A shape too small for your stats and spliced stat is greyed out. '
+      + 'The shape can only change while nothing is locked, so "Not sure?" plans every shape that fits and keeps the cheapest.')]),
     ...(picked ? [el('div', { class: 'controls' }, [
       statPicker('Spliced', splicedOptions, state.spliced, v => set({ spliced: v })),
+      helpTip('plan-spliced', 'spliced stats', 'A spliced stat (like Viral) cannot roll on its own. You make it by splicing its parent stats '
+        + '(Viral comes from Cold and Toxin). Pick one and the plan first gets the parents, then splices. '
+        + `"From" picks which parents; Cheapest lets the planner choose. The spliced stat keeps the better of its parents' rolls.`),
       ...(state.spliced ? [
         opPicker('Spliced value', state.splicedOp, v => set({ splicedOp: v })),
         numberBox('Spliced value', state.splicedMin, 'any value', v => set({ splicedMin: v }), ''),
@@ -271,6 +296,7 @@ function controls() {
         set({ alts });
       })) : []),
       ...(id && state.alts[i].length < 3 ? [orButton(i, positive, set)] : []),
+      ...(id ? [orHelp(`plan-or-${i}`)] : []),
       ...(id ? [
         opPicker(`Positive ${i + 1} value`, state.ops[i], v => {
           const ops = [...state.ops];
@@ -293,22 +319,31 @@ function controls() {
         set({ negAlts });
       })) : []),
       ...(state.negative && state.negAlts.length < 5 ? [orButton(-1, negative, set)] : []),
+      ...(state.negative ? [orHelp('plan-or-neg')] : []),
       // The curse's size: "≤ 30" = no worse than -30%.
       ...(state.negative ? [
         opPicker('Negative value', state.negOp, v => set({ negOp: v })),
         numberBox('Negative value (its size)', state.negMin, 'any value', v => set({ negMin: v }), ''),
       ] : []),
     ])] : []),
+    stageHead('Starting point', helpTip('plan-start', 'the starting point',
+      'The starting point is the riven the plan begins with. The target is the riven you want; your riven is the one you have now. '
+      + 'From a fresh riven the plan includes the first cycle. From yours it reads what yours already has, and its locks, '
+      + 'and works out the next move and what is left to pay. The target and the results are the same either way.')),
+    el('p', { class: 'note' }, ['Optional. Leave it on a fresh riven to plan from scratch, or enter the riven you have.']),
     el('div', { class: 'controls' }, [
       segmented('Start from', ['fresh', 'mine'], state.from, v => set({ from: /** @type {any} */ (v) }),
-        v => (v === 'fresh' ? 'A fresh riven' : 'The riven I have')),
-    ])] : []),
+        v => (v === 'fresh' ? 'A fresh riven' : 'The riven I have (optional)')),
+    ]),
+    ...(state.from === 'fresh' ? [importHint()] : [])] : []),
   ];
 
   if (picked && state.from === 'mine') {
     // The riven you have now, stat by stat (spliced stats included, for a riven that already has one).
     const myPosOptions = /** @type {[string, string][]} */ ([...posOptions, ...splicedList.map(s => [s.id, name(s.id)])]);
-    rows.push(el('h3', { class: 'plan-stage' }, ['Your riven now']));
+    rows.push(stageHead('Your riven'));
+    rows.push(el('p', { class: 'note' }, ['What it has now. The plan starts from here. Tick the padlock on any stat that is locked.']));
+    rows.push(importHint());
     const goals = valueGoals();
     rows.push(...state.myPos.map((id, i) => el('div', { class: 'controls' }, [
       statPicker(`Its positive ${i + 1}`, myPosOptions, id, v => {
@@ -361,6 +396,10 @@ function actionText(action, parents, have = [], spliced = false) {
   if (action.includes('|')) return `Lock the wanted curse${also} and cycle`;
   return `Lock ${name(action)}${also} and cycle`;
 }
+
+/** The "?" for "or" alternatives. @param {string} key */
+const orHelp = key => helpTip(key, 'alternative stats', '"+ or" adds another stat that would do for the same box. '
+  + 'Any one of them counts and the plan takes whichever comes first, which is cheaper than naming just one.');
 
 /**
  * "+ or": adds another stat that would do for positive slot i, or for the curse (i = -1): the first

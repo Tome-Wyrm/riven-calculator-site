@@ -254,6 +254,14 @@ table.ranges {
 
 /* Build planner */
 .plan-stage { margin: 18px 0 6px; font-size: 1rem; }
+/* A stage of the planner form or result: a light heading (with its "?"), space above, no card or border */
+.stage-head { display: flex; align-items: center; gap: 8px; margin-top: 22px; }
+.stage-head .plan-stage { margin: 0 0 4px; }
+.stage-head + .note { margin-top: 0; }
+/* The comparison (≤ = ≥): a compact segmented control with touch-sized buttons and a bold chosen one */
+.segmented.op button { min-width: 2.75rem; min-height: 2.75rem; padding: 6px 10px; font-size: 1rem; }
+.segmented.op button[aria-checked="true"] { font-weight: 700; }
+@media (pointer: fine) { .segmented.op button { min-width: 2.25rem; min-height: 2.25rem; } }
 .plan td, .plan th { white-space: normal; }
 .note.next { font-weight: 600; color: var(--accent); }
 .checks { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: -4px 0 12px; font-size: 0.9rem; }

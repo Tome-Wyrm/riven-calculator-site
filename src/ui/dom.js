@@ -39,14 +39,33 @@ export function tableWrap(kids) {
 export const statName = (stat, cls) => (cls === 'melee' && stat.meleeName) || stat.name;
 
 /** @param {string} name @param {string[]} options @param {string} value @param {(v: string) => void} onChange @param {(v: string) => string} [label]
- * @param {(v: string) => string} [tip]  hover text per option */
-export function segmented(name, options, value, onChange, label = v => v, tip, disabled = () => false) {
-  return el('div', { class: 'segmented', role: 'radiogroup', 'aria-label': name },
-    options.map(opt => {
-      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(opt === value), 'data-key': `${name}|${opt}`, ...(tip ? { title: tip(opt) } : {}), ...(disabled(opt) ? { disabled: '' } : {}) }, [label(opt)]);
-      b.addEventListener('click', () => onChange(opt));
-      return b;
-    }));
+ * @param {(v: string) => string} [tip]  hover text per option
+ * @param {(v: string) => boolean} [disabled]
+ * @param {{roving?: boolean, names?: (v: string) => string, className?: string}} [opts]
+ *   roving: one Tab stop (the chosen button), the arrow keys, Home and End move and choose, as in a native radio group;
+ *   names: the accessible name of each button, when the visible text is a symbol; className: added to the group */
+export function segmented(name, options, value, onChange, label = v => v, tip, disabled = () => false, opts = {}) {
+  const stop = options.map(disabled);
+  const tabbable = options.indexOf(value) >= 0 && !stop[options.indexOf(value)] ? options.indexOf(value) : stop.indexOf(false);
+  const buttons = options.map((opt, i) => {
+    const b = el('button', {
+      type: 'button', role: 'radio', 'aria-checked': String(opt === value), 'data-key': `${name}|${opt}`,
+      ...(tip ? { title: tip(opt) } : {}), ...(opts.names ? { 'aria-label': opts.names(opt) } : {}),
+      ...(opts.roving ? { tabindex: i === tabbable ? '0' : '-1' } : {}), ...(stop[i] ? { disabled: '' } : {}),
+    }, [label(opt)]);
+    b.addEventListener('click', () => onChange(opt));
+    if (opts.roving) {
+      b.addEventListener('keydown', e => {
+        const to = stepRadio(options.length, k => stop[k], i, e.key);
+        if (to < 0) return;
+        e.preventDefault();
+        buttons[to].focus();
+        buttons[to].click();
+      });
+    }
+    return b;
+  });
+  return el('div', { class: `segmented${opts.className ? ` ${opts.className}` : ''}`, role: 'radiogroup', 'aria-label': name }, buttons);
 }
 
 /**
