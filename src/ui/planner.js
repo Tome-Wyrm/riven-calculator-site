@@ -413,7 +413,7 @@ function results() {
   const want = state.want.filter(Boolean);
   // One entry per slot: a stat, or the list of stats that would do.
   const slots = state.want.flatMap((id, i) => (!id ? [] : slot(i).length > 1 ? [slot(i)] : [id]));
-  if (isBlankPlanner(state)) return blankState({ lead: LEAD.p, example: loadExample });
+  if (isBlankPlanner(state)) return el('div');
   const problems = [];
   const single = slots.filter(x => typeof x === 'string');
   if (new Set(single).size !== single.length) problems.push('The same positive is picked twice.');
@@ -611,16 +611,20 @@ function results() {
 let root;
 /** @type {HTMLElement} */
 let resultsBox;
+/** The blank state, at the top of the section. @type {HTMLElement} */
+let blankBox;
 
 function renderResults() {
   resultsBox.replaceChildren(results());
+  blankBox.replaceChildren(...(isBlankPlanner(state) ? [blankState({ lead: LEAD.p, example: loadExample })] : []));
   saveFields('p', encodePlanner(state));
 }
 
 function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   resultsBox = el('div', { 'aria-live': 'polite' });
-  rerender(root, () => [controls(), resultsBox, copyLinkButton('p')]);
+  blankBox = el('div');
+  rerender(root, () => [blankBox, controls(), resultsBox, copyLinkButton('p')]);
   renderResults();
 }
 

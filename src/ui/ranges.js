@@ -208,7 +208,7 @@ function spliceView() {
   const stat = STAT_BY_ID[state.spStat];
   const { cls, shape, rank } = state;
   const shown = parseShown(state.spValue);
-  if (shown === null) return isBlankSplice({ spValue: state.spValue, shape: state.shape, rank: state.rank, spStatTouched: touched.spStat }) ? blankState({ lead: LEAD.rSplice, example: loadExample }) : el('p', { class: 'note' }, [LEAD.rSplice]);
+  if (shown === null) return isBlankSplice({ spValue: state.spValue, spStatTouched: touched.spStat }) ? el('div') : el('p', { class: 'note' }, [LEAD.rSplice]);
   const sign = /** @type {Sign} */ (shown < 0 ? '-' : '+');
   if (!canRoll(stat, cls, shape, sign)) return el('p', { class: 'note warn' }, [`${statName(stat, cls)} can't be ${sign === '+' ? 'positive' : 'negative'} on a ${shape} riven.`]);
   const g = gradeRoll(stat, cls, shape, sign, shown, rank);
@@ -240,7 +240,8 @@ let root;
 function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   const body = state.view === 'table' ? tableView() : state.view === 'splice' ? spliceView() : compareView();
-  rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null), body, copyLinkButton('r')]);
+  const blank = state.view === 'splice' && parseShown(state.spValue) === null && isBlankSplice({ spValue: state.spValue, spStatTouched: touched.spStat });
+  rerender(root, () => [...(blank ? [blankState({ lead: LEAD.rSplice, example: loadExample })] : []), controls(), ...[overrideLine(bind)].filter(x => x !== null), body, copyLinkButton('r')]);
   saveFields('r', encodeRanges({ ...state, ...(touched.statId ? {} : { statId: DEFAULT_STAT.statId }), ...(touched.spStat ? {} : { spStat: DEFAULT_STAT.spStat }) }));
 }
 

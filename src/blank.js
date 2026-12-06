@@ -13,25 +13,26 @@ export const LEAD = {
 };
 
 /**
- * Goal calculator: no target, and nothing changed from the defaults (stat, comparison, rank, roll shape).
- * @param {{target: number | null, statTouched: boolean, op: string, rank: number, shape: string}} s
+ * Goal calculator: no target and no hand-picked stat. The comparison, rank and roll shape are preferences,
+ * not input: Load example keeps them.
+ * @param {{target: number | null, statTouched: boolean}} s
  */
-export const isBlankCalc = s => s.target === null && !s.statTouched && s.op === 'gte' && s.rank === 8 && s.shape === '++';
+export const isBlankCalc = s => s.target === null && !s.statTouched;
 
 /** Grader: no rows at all (a row with only a stat is already input). @param {unknown[]} rows */
 export const isBlankGrader = rows => rows.length === 0;
 
 /**
- * Planner: nothing wanted, no riven entered and no shape chosen.
- * @param {{want: string[], spliced: string, negative: string, from: string, shape: string}} s
+ * Planner: nothing wanted and no riven entered (the shape is a preference, not input).
+ * @param {{want: string[], spliced: string, negative: string, from: string}} s
  */
-export const isBlankPlanner = s => s.from === 'fresh' && s.shape === 'any' && !s.spliced && !s.negative && s.want.every(id => !id);
+export const isBlankPlanner = s => s.from === 'fresh' && !s.spliced && !s.negative && s.want.every(id => !id);
 
 /**
- * Ranges, Splice lookup: no value typed, and the shape, rank and stat left as they were.
- * @param {{spValue: string, shape: string, rank: number, spStatTouched: boolean}} s
+ * Ranges, Splice lookup: no value typed and no hand-picked stat (shape and rank are preferences).
+ * @param {{spValue: string, spStatTouched: boolean}} s
  */
-export const isBlankSplice = s => s.spValue.trim() === '' && s.shape === '++-' && s.rank === 8 && !s.spStatTouched;
+export const isBlankSplice = s => s.spValue.trim() === '' && !s.spStatTouched;
 
 /** Recommended rolls: no weapon picked. @param {string} weapon */
 export const isBlankPicks = weapon => weapon === '';

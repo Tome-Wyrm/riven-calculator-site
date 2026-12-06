@@ -166,7 +166,7 @@ function render() {
   sync();
   const { rows, sheet, brozime, pool } = current();
   const family = state.weapon ? pickFamily(state.weapon) : undefined;
-  const body = isBlankPicks(state.weapon) ? [blankState({ lead: LEAD.a })]
+  const body = isBlankPicks(state.weapon) ? []
     : !rows.length ? [el('p', { class: 'note' }, [`No recommendations for ${state.weapon} yet.`])]
       : [
         el('p', { class: 'note' }, [
@@ -186,6 +186,7 @@ function render() {
   const details = root.closest('details');
   modelFor = state.weapon && (!details || details.open) ? { weapon: state.weapon, cls: state.cls } : null;
   rerender(root, () => [
+    ...(isBlankPicks(state.weapon) ? [blankState({ lead: LEAD.a })] : []),
     warning,
     el('div', { class: 'controls' }, [weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)), onlyHereToggle(bind)]),
     ...[overrideLine(bind)].filter(x => x !== null),

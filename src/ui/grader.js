@@ -130,7 +130,7 @@ function results() {
   if (!shape || problems.length) {
     return el('div', {}, problems.length
       ? problems.map(p => el('p', { class: 'note warn' }, [p]))
-      : [isBlankGrader(state.rows) ? blankState({ lead: LEAD.v, example: loadExample }) : el('p', { class: 'note' }, ['Enter the values shown on the riven.'])]);
+      : [isBlankGrader(state.rows) ? el('div') : el('p', { class: 'note' }, ['Enter the values shown on the riven.'])]);
   }
 
   /** @type {number[]} */
@@ -326,16 +326,20 @@ function reportLink(oddities) {
 let root;
 /** @type {HTMLElement} */
 let resultsBox;
+/** The blank state, at the top of the section. @type {HTMLElement} */
+let blankBox;
 
 function renderResults() {
   rerender(resultsBox, () => [results()]);
+  blankBox.replaceChildren(...(isBlankGrader(state.rows) ? [blankState({ lead: LEAD.v, example: loadExample })] : []));
   saveFields('v', encodeGrader(state));
 }
 
 function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   resultsBox = el('div', { 'aria-live': 'polite' });
-  rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null), statRows(), resultsBox, copyLinkButton('v')]);
+  blankBox = el('div');
+  rerender(root, () => [blankBox, controls(), ...[overrideLine(bind)].filter(x => x !== null), statRows(), resultsBox, copyLinkButton('v')]);
   renderResults();
 }
 

@@ -4,7 +4,7 @@ import { WEAPONS } from '../src/data/weapons.js';
 import { STAT_BY_ID } from '../src/data/stats.js';
 import { evaluateGoal, gradeRoll, canRoll, range } from '../src/engine.js';
 import { parseShown } from '../src/ui-math.js';
-import { EXAMPLES, decodeExample } from '../src/examples.js';
+import { EXAMPLES, decodeExample, plannerStats, spliceValue } from '../src/examples.js';
 
 const CALC = { weapon: '', cls: 'rifle', statId: '', op: 'gte', target: null, rank: 8, shape: '++' };
 const RANGES = { view: 'splice', weapon: '', cls: 'rifle', shape: '++', rank: 8, statId: 'critChance', spStat: 'ammoMax', spValue: '' };
@@ -27,7 +27,7 @@ test('every example field survives the decoders (known weapons and stat ids)', (
   assert.deepEqual([p.weapon, p.cls, p.spliced, p.negative, p.shape], ['Felarx', 'shotgun', 'viral', 'critChance', 'any']);
   assert.deepEqual(p.want, ['cold', 'toxin', '']);
   const r = decodeExample('rSplice', RANGES);
-  assert.deepEqual([r.view, r.weapon, r.cls, r.shape, r.spStat, r.spValue], ['splice', 'Felarx', 'shotgun', '++-', 'ammoMax', '-58.5']);
+  assert.deepEqual([r.view, r.weapon, r.cls, r.shape, r.spStat], ['splice', 'Felarx', 'shotgun', RANGES.shape, 'ammoMax']);   // the shape is the viewer's
   for (const id of [g.statId, ...v.rows.map(x => x.statId), p.spliced, p.negative, ...p.want.filter(Boolean), r.spStat]) assert.ok(STAT_BY_ID[id], id);
   assert.ok(STAT_BY_ID[p.spliced].spliced);
 });
@@ -53,18 +53,46 @@ test('the grader example is a possible riven on its shape', () => {
   }
 });
 
-test('the Splice lookup value is in range for its shape and class', () => {
-  const r = decodeExample('rSplice', RANGES);
-  const stat = STAT_BY_ID[r.spStat];
-  const shown = parseShown(r.spValue);
-  assert.equal(shown, -58.5);
-  assert.ok(canRoll(stat, r.cls, r.shape, '-'));
-  assert.ok(gradeRoll(stat, r.cls, r.shape, '-', shown, r.rank).possible);
-  const rg = range(stat, r.cls, r.shape, '-', r.rank);
-  assert.ok(Math.min(rg.at0, rg.at1) <= shown && shown <= Math.max(rg.at0, rg.at1));
-  // It fits a shotgun (the example's weapon) but not a rifle, so the example shows why the class matters.
-  assert.equal(r.cls, 'shotgun');
-  assert.equal(gradeRoll(stat, 'rifle', r.shape, '-', shown, r.rank).possible, false);
+test('the Splice lookup value is in range for every class, shape and rank', () => {
+  const stat = STAT_BY_ID.ammoMax;
+  for (const cls of ['rifle', 'shotgun', 'pistol', 'archgun']) {
+    for (const shape of ['++', '++-', '+++', '+++-']) {
+      for (let rank = 0; rank <= 8; rank++) {
+        const shown = parseShown(spliceValue('ammoMax', cls, shape, rank));
+        const sign = shown < 0 ? '-' : '+';
+        assert.equal(sign === '-', shape.endsWith('-'), `${cls} ${shape} ${rank}: a curse only where the shape has one`);
+        assert.ok(canRoll(stat, cls, shape, sign), `${cls} ${shape}`);
+        assert.ok(gradeRoll(stat, cls, shape, sign, shown, rank).possible, `${cls} ${shape} r${rank}: ${shown}`);
+      }
+    }
+  }
+  assert.equal(spliceValue('ammoMax', 'shotgun', '++-', 8), '-58.5');   // the old example value where it fits
+});
+
+test('the Splice example follows the viewer shape and rank through the decoder', () => {
+  for (const shape of ['++', '+++-']) {
+    const r = decodeExample('rSplice', { ...RANGES, shape, rank: 3 });
+    assert.deepEqual([r.shape, r.rank, r.cls], [shape, 3, 'shotgun']);
+    const shown = parseShown(r.spValue);
+    assert.ok(gradeRoll(STAT_BY_ID.ammoMax, 'shotgun', shape, shown < 0 ? '-' : '+', shown, 3).possible);
+  }
+});
+
+test('the grader example sets max rank, whatever the viewer had', () => {
+  assert.equal(decodeExample('v', { ...GRADER, rank: 2 }).rank, 8);
+});
+
+test('the planner example fits every shape and keeps the viewer shape', () => {
+  assert.deepEqual(plannerStats('++'), { want: 'cold', neg: '' });
+  assert.deepEqual(plannerStats('++-'), { want: 'cold', neg: 'critChance' });
+  assert.deepEqual(plannerStats('+++'), { want: 'cold,toxin', neg: '' });
+  assert.deepEqual(plannerStats('+++-'), { want: 'cold,toxin', neg: 'critChance' });
+  assert.deepEqual(plannerStats('any'), plannerStats('+++-'));
+  for (const shape of ['any', '++', '++-', '+++', '+++-']) {
+    const p = decodeExample('p', { ...PLANNER, shape });
+    assert.equal(p.shape, shape);
+    assert.equal(p.want.filter(Boolean).length + 1, shape.startsWith('++') && !shape.startsWith('+++') ? 2 : 3);
+  }
 });
 
 test('the planner example can be planned', async () => {

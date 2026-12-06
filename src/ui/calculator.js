@@ -136,7 +136,7 @@ function controls() {
 }
 
 function results() {
-  if (state.target === null) return isBlankCalc({ target: state.target, statTouched, op: state.op, rank: state.rank, shape: state.shape }) ? blankState({ lead: LEAD.g, example: loadExample }) : el('p', { class: 'note' }, ['Enter a target value.']);
+  if (state.target === null) return isBlankCalc({ target: state.target, statTouched }) ? el('div') : el('p', { class: 'note' }, ['Enter a target value.']);
   const stat = STAT_BY_ID[state.statId];
   const res = evaluateGoal({ stat, cls: state.cls, op: state.op, target: state.target, rank: state.rank });
   const rows = res.results.map(r => el('tr', r.best ? { class: 'best' } : {}, [
@@ -221,16 +221,20 @@ function spliceTables(stat, res) {
 let root;
 /** @type {HTMLElement} */
 let resultsBox;
+/** The blank state, at the top of the section. @type {HTMLElement} */
+let blankBox;
 
 function renderResults() {
   resultsBox.replaceChildren(results());
+  blankBox.replaceChildren(...(isBlankCalc({ target: state.target, statTouched }) ? [blankState({ lead: LEAD.g, example: loadExample })] : []));
   saveFields('g', encodeCalc(statTouched ? state : { ...state, statId: '' }));
 }
 
 function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   resultsBox = el('div', { 'aria-live': 'polite' });
-  rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null), resultsBox, copyLinkButton('g')]);
+  blankBox = el('div');
+  rerender(root, () => [blankBox, controls(), ...[overrideLine(bind)].filter(x => x !== null), resultsBox, copyLinkButton('g')]);
   renderResults();
 }
 
