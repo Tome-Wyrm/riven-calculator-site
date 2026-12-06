@@ -16,7 +16,7 @@ import { LEAD, isBlankSplice } from '../blank.js';
 import { decodeExample } from '../examples.js';
 import { decodeRanges, encodeRanges } from '../url-v1.js';
 import { partnersOf, splicedValue, splicesOf } from '../splice.js';
-import { factionPercentLine, parseShown, quirkLines } from '../ui-math.js';
+import { factionDisplay, parseShown, quirkLines } from '../ui-math.js';
 
 /** @typedef {import('../data/stats.js').Stat} Stat */
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -45,10 +45,9 @@ const state = {
 function rangeCell(stat, cls, shape, sign) {
   if (!canRoll(stat, cls, shape, sign)) return el('td', { class: 'na' }, ['—']);
   const r = range(stat, cls, shape, sign, state.rank);
-  const kids = [`${format(stat, r.at0)} to ${format(stat, r.at1)}`];
-  if (stat.unit === 'mult') {
-    kids.push(el('span', { class: 'sub' }, [factionPercentLine(r.at0, r.at1)]));
-  }
+  const f = stat.unit === 'mult' ? factionDisplay(r.at0, r.at1) : null;
+  const kids = [f ? f.main : `${format(stat, r.at0)} to ${format(stat, r.at1)}`];
+  if (f) kids.push(el('span', { class: 'sub' }, [f.percent]));
   if (weaponCanRoll(stat, ipsOf(state.weapon)) === '?') {
     kids.push(el('span', { class: 'sub' }, [`May not roll on ${state.weapon}`]));
   }

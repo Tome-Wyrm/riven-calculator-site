@@ -5,7 +5,7 @@ import {
   SHAPE_ORDER, canRoll, displayValue, fittingShapes, format, gradeRoll, inferSign, letterGrade, quirks, range, rollScore, shapeFor,
 } from '../src/engine.js';
 import {
-  rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText, factionPercent, factionPercentLine, quirkLines,
+  rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText, factionPercent, factionPercentLine, factionDisplay, quirkLines,
   parseShown, readRows, chooseShape, statScore, averageScore, magnitude, meetsGoal, slotStats, valueGoalsOf, cheapestFirst, importedScore,
 } from '../src/ui-math.js';
 
@@ -247,4 +247,12 @@ test('importer: a curse is scored by its size, as the grader does by default (a 
       assert.ok(imported >= lo - 1e-9 && imported <= hi + 1e-9, `${id} u=${u}: ${imported} not in [${lo}, ${hi}]`);
     }
   }
+});
+
+test('faction display: the multiplier is the main text, the percent follows', () => {
+  assert.deepEqual(factionDisplay(1.6, 1.74), { main: '×1.60 to ×1.74', percent: '+60.0% to +74.0%' });
+  assert.deepEqual(factionDisplay(1.601, 1.735), { main: '×1.60 to ×1.74', percent: '+60.1% to +73.5%' });
+  assert.deepEqual(factionDisplay(0.7), { main: '×0.70', percent: '-30.0%' });
+  // Display only: the percent line is still the existing helper's, and the stored number is untouched.
+  assert.equal(factionDisplay(1.45, 1.64).percent, factionPercentLine(1.45, 1.64));
 });

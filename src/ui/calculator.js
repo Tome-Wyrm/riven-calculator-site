@@ -14,7 +14,7 @@ import { sectionBinding } from './binding.js';
 import { fitUntouched } from '../choices.js';
 import { decodeCalc, encodeCalc } from '../url-v1.js';
 import { parentText } from '../splice.js';
-import { rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText } from '../ui-math.js';
+import { factionDisplay, rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText } from '../ui-math.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 /** @typedef {import('../engine.js').Goal} Goal */
@@ -51,13 +51,21 @@ const roll = rollText;
 /** "Roll ≥ 74%" style description of the u-interval that meets the goal. @param {ShapeResult} r */
 const rollNeeded = r => rollNeededText(r, state.op);
 
+/** "×1.62 (off by 0.02)" with the percent it acts like under it, for a faction stat. @param {import('../data/stats.js').Stat} stat @param {ShapeResult} r */
+function closestText(stat, r) {
+  const off = `(off by ${(r.delta ?? 0).toFixed(stat.unit === 'mult' ? 2 : 1)})`;
+  if (stat.unit !== 'mult') return [`${format(stat, r.closest ?? 0)} ${off}`];
+  const f = factionDisplay(r.closest ?? 0);
+  return [`${f.main} ${off}`, el('span', { class: 'sub' }, [f.percent])];
+}
+
 /** @param {ShapeResult} r @param {import('../data/stats.js').Stat} stat */
 function resultCell(r, stat) {
   if (!r.possible) return el('td', { class: 'na' }, ["Can't roll"]);
   if (state.op === 'near') {
     const hit = (r.delta ?? Infinity) < 0.05;
     return el('td', { class: hit ? 'ok' : 'miss' },
-      [hit ? 'Exact' : `${format(stat, r.closest ?? 0)} (off by ${(r.delta ?? 0).toFixed(stat.unit === 'mult' ? 2 : 1)})`]);
+      hit ? ['Exact'] : closestText(stat, r));
   }
   return el('td', { class: r.feasible ? 'ok' : 'miss' }, [r.feasible ? 'Yes' : 'No']);
 }
@@ -139,13 +147,21 @@ function controls() {
   return el('div', {}, [row, shapeBanner('calc-shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {any} */ (v) }), undefined, { title: 'Shape for roll conversion', help: helpTip('shape-calc', 'the roll conversion shape', [el('p', {}, [CONVERT_HELP]), el('p', {}, [SHAPE_NOTATION])]) })]);
 }
 
+/** The Range cell: a faction stat shows its multiplier, then the percent it acts like, muted. @param {import('../data/stats.js').Stat} stat @param {ShapeResult} r */
+function rangeCell(stat, r) {
+  if (!r.range) return el('td', {}, ['—']);
+  if (stat.unit !== 'mult') return el('td', {}, [`${format(stat, r.range.at0)} to ${format(stat, r.range.at1)}`]);
+  const f = factionDisplay(r.range.at0, r.range.at1);
+  return el('td', {}, [f.main, el('span', { class: 'sub' }, [f.percent])]);
+}
+
 function results() {
   if (state.target === null) return isBlankCalc({ target: state.target, statTouched }) ? el('div') : el('p', { class: 'note' }, ['Enter a target value.']);
   const stat = STAT_BY_ID[state.statId];
   const res = evaluateGoal({ stat, cls: state.cls, op: state.op, target: state.target, rank: state.rank });
   const rows = res.results.map(r => el('tr', r.best ? { class: 'best' } : {}, [
     el('th', { scope: 'row' }, [r.shape + (r.best ? ' ★' : '')]),
-    el('td', {}, [r.range ? `${format(stat, r.range.at0)} to ${format(stat, r.range.at1)}` : '—']),
+    rangeCell(stat, r),
     resultCell(r, stat),
     el('td', {}, [rollNeeded(r)]),
     el('td', {}, [r.possible ? pct(r.probability) : '—']),

@@ -84,6 +84,20 @@ export const factionPercent = x => `${x >= 1 ? '+' : '-'}${Math.abs((x - 1) * 10
 export const factionPercentLine = (at0, at1) => `${factionPercent(at0)} to ${factionPercent(at1)}`;
 
 /**
+ * A faction stat for display: the multiplier first, the percent it acts like second.
+ * ("x1.60 to x1.74" with "+60.1% to +73.5%".) Display only: nothing parses this text back.
+ * One value when `at1` is left out.
+ * @param {number} at0 @param {number} [at1]
+ * @returns {{main: string, percent: string}}
+ */
+export function factionDisplay(at0, at1) {
+  const mult = (/** @type {number} */ x) => `×${x.toFixed(2)}`;
+  return at1 === undefined
+    ? { main: mult(at0), percent: factionPercent(at0) }
+    : { main: `${mult(at0)} to ${mult(at1)}`, percent: factionPercentLine(at0, at1) };
+}
+
+/**
  * The lines for effects that count at a multiple of the shown value (bow Fire Rate, heavy
  * Critical Chance): "Heavy attacks: +400.0% to +500.0%".
  * @param {Stat} stat @param {{label: string, factor: number}[]} quirks @param {number} at0 @param {number} at1
