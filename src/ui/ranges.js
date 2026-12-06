@@ -68,6 +68,13 @@ let fitKey = '';
 const DEFAULT_STAT = { statId: 'critChance', spStat: 'ammoMax' };
 const touched = { statId: false, spStat: false };
 
+/** What each view is for: one muted line under the controls. */
+const VIEW_NOTE = {
+  table: 'Every stat’s possible positive and negative values for a weapon class.',
+  compare: 'One stat’s range on each of the four shapes, side by side.',
+  splice: 'Enter a stat and value from a riven you have to see what it can splice into.',
+};
+
 function controls() {
   const set = (/** @type {Partial<typeof state>} */ patch) => { Object.assign(state, patch); render(); };
   const ranks = Array.from({ length: MAX_RANK + 1 }, (_, r) => /** @type {[string, string]} */ ([String(r), String(r)]));
@@ -241,7 +248,7 @@ function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   const body = state.view === 'table' ? tableView() : state.view === 'splice' ? spliceView() : compareView();
   const blank = state.view === 'splice' && parseShown(state.spValue) === null && isBlankSplice({ spValue: state.spValue, spStatTouched: touched.spStat });
-  rerender(root, () => [...(blank ? [blankState({ lead: LEAD.rSplice, example: loadExample })] : []), controls(), ...[overrideLine(bind)].filter(x => x !== null), body, copyLinkButton('r')]);
+  rerender(root, () => [...(blank ? [blankState({ lead: LEAD.rSplice, example: loadExample })] : []), controls(), ...[overrideLine(bind)].filter(x => x !== null), el('div', { class: 'note view-note' }, [VIEW_NOTE[state.view]]), body, copyLinkButton('r')]);
   saveFields('r', encodeRanges({ ...state, ...(touched.statId ? {} : { statId: DEFAULT_STAT.statId }), ...(touched.spStat ? {} : { spStat: DEFAULT_STAT.spStat }) }));
 }
 
