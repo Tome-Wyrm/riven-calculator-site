@@ -10,7 +10,7 @@ const CALC = { weapon: '', cls: 'rifle', statId: '', op: 'gte', target: null, ra
 const RANGES = { view: 'splice', weapon: '', cls: 'rifle', shape: '++', rank: 8, statId: 'critChance', spStat: 'ammoMax', spValue: '' };
 const PLANNER = {
   weapon: '', cls: 'rifle', spliced: '', recipe: '', want: ['', '', ''], alts: [[], [], []], mins: ['', '', ''], ops: ['gte', 'gte', 'gte'],
-  negative: '', negAlts: [], negOp: 'gte', negMin: '', shape: 'any', from: 'fresh', myPos: ['', '', ''], myNeg: '', myVals: ['', '', ''],
+  negative: '', negAlts: [], negOp: 'gte', negMin: '', shape: '', from: 'fresh', myPos: ['', '', ''], myNeg: '', myVals: ['', '', ''],
   myNegVal: '', splicedMin: '', splicedOp: 'gte', myLocks: [],
 };
 const GRADER = { weapon: '', cls: 'rifle', rank: 8, rows: [], curse: 'size' };
@@ -24,7 +24,7 @@ test('every example field survives the decoders (known weapons and stat ids)', (
   assert.deepEqual([v.weapon, v.cls], ['Soma', 'rifle']);
   assert.deepEqual(v.rows, [{ statId: 'damage', value: '+267.2' }, { statId: 'electricity', value: '+138.7' }, { statId: 'ammoMax', value: '-31.7' }]);
   const p = decodeExample('p', PLANNER);
-  assert.deepEqual([p.weapon, p.cls, p.spliced, p.negative, p.shape], ['Felarx', 'shotgun', 'viral', 'critChance', 'any']);
+  assert.deepEqual([p.weapon, p.cls, p.spliced, p.negative, p.shape], ['Felarx', 'shotgun', 'viral', 'critChance', '+++-']);
   assert.deepEqual(p.want, ['cold', 'toxin', '']);
   const r = decodeExample('rSplice', RANGES);
   assert.deepEqual([r.view, r.weapon, r.cls, r.shape, r.spStat], ['splice', 'Felarx', 'shotgun', RANGES.shape, 'ammoMax']);   // the shape is the viewer's
@@ -104,4 +104,11 @@ test('the planner example can be planned', async () => {
     goals: {}, negGoal: null,
   });
   assert.ok(plan.expectedKuva > 0);
+});
+
+test('the planner example from a planner with no shape picks +++-', () => {
+  const p = decodeExample('p', { ...PLANNER, shape: '' });
+  assert.equal(p.shape, '+++-');
+  assert.deepEqual(p.want.filter(Boolean), ['cold', 'toxin']);
+  assert.equal(p.negative, 'critChance');
 });

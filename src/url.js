@@ -96,6 +96,7 @@ const CODEC = {
 function plannerDefaults() {
   return {
     ...WC, spliced: '', recipe: '', want: ['', '', ''], alts: [[], [], []], mins: ['', '', ''], ops: ['gte', 'gte', 'gte'],
+    // ('any' is the link default: a link with wants and no shape is any-shape, as links were before the shape could be unchosen)
     negative: '', negAlts: [], negOp: 'gte', negMin: '', shape: 'any', from: 'fresh', myPos: ['', '', ''], myNeg: '', myVals: ['', '', ''],
     myNegVal: '', splicedMin: '', splicedOp: 'gte', myLocks: [],
   };

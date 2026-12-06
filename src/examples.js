@@ -26,12 +26,12 @@ export const EXAMPLES = {
 /**
  * The planner example's stats for a shape: the spliced stat counts as a positive, so a 2-positive shape
  * keeps Viral and one stat, and a shape without a curse has none.
- * @param {string} shape  '++', '++-', '+++', '+++-' or 'any'
+ * @param {string} shape  '++', '++-', '+++', '+++-', 'any', or '' (none chosen yet: the full example)
  * @returns {{want: string, neg: string}}
  */
 export function plannerStats(shape) {
-  const three = shape === '+++' || shape === '+++-' || shape === 'any';
-  const curse = shape === '++-' || shape === '+++-' || shape === 'any';
+  const three = shape === '+++' || shape === '+++-' || shape === 'any' || shape === '';
+  const curse = shape === '++-' || shape === '+++-' || shape === 'any' || shape === '';
   return { want: three ? 'cold,toxin' : 'cold', neg: curse ? 'critChance' : '' };
 }
 
@@ -64,7 +64,8 @@ export function decodeExample(key, defaults) {
   const d = /** @type {any} */ (defaults);
   /** @type {Fields} */
   let fields = EXAMPLES[key];
-  if (key === 'p') fields = { ...fields, ...plannerStats(d.shape) };
+  // The viewer's shape stays; from a planner with none chosen yet the example picks +++- (all four boxes).
+  if (key === 'p') fields = { ...fields, ...plannerStats(d.shape), shape: d.shape || '+++-' };
   if (key === 'v') fields = { ...fields, rank: '8' };   // its values are a max-rank riven's
   if (key === 'rSplice') {
     const cls = WEAPONS.find(w => w[0] === fields.weapon)?.[1];

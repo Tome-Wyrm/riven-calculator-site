@@ -22,7 +22,7 @@ const RANGES = { view: 'table', weapon: '', cls: 'rifle', shape: '++-', rank: 8,
 const CALC = { weapon: '', cls: 'rifle', statId: '', op: 'gte', target: null, rank: 8, shape: '++' };
 const PLANNER = {
   weapon: '', cls: 'rifle', spliced: '', recipe: '', want: ['', '', ''], alts: [[], [], []], mins: ['', '', ''], ops: ['gte', 'gte', 'gte'],
-  negative: '', negAlts: [], negOp: 'gte', negMin: '', shape: 'any', from: 'fresh', myPos: ['', '', ''], myNeg: '', myVals: ['', '', ''],
+  negative: '', negAlts: [], negOp: 'gte', negMin: '', shape: '', from: 'fresh', myPos: ['', '', ''], myNeg: '', myVals: ['', '', ''],
   myNegVal: '', splicedMin: '', splicedOp: 'gte', myLocks: [],
 };
 const GRADER = { weapon: '', cls: 'rifle', rank: 8, rows: [], curse: 'size' };
@@ -251,4 +251,11 @@ test('p: a curse minimum is neither written nor read without a curse', () => {
   assert.deepEqual([old.negOp, old.negMin], ['gte', '']);
   const withCurse = decodeFrom('p.want=damage&p.neg=zoom&p.nmin=lte:20', 'p', decodePlanner, PLANNER);
   assert.deepEqual([withCurse.negOp, withCurse.negMin], ['lte', '20']);
+});
+
+test('planner shape: an old link with stats and no shape is any-shape; one with a shape keeps it; a bare one stays unchosen', () => {
+  assert.equal(decodeFrom('p.want=damage', 'p', decodePlanner, PLANNER).shape, 'any');
+  assert.equal(decodeFrom('p.want=damage&p.shape=%2B%2B', 'p', decodePlanner, PLANNER).shape, '++');
+  assert.equal(decodeFrom('p.shape=any', 'p', decodePlanner, PLANNER).shape, 'any');
+  assert.equal(decodeFrom('p.weapon=Felarx&p.cls=rifle', 'p', decodePlanner, PLANNER).shape, '');
 });

@@ -41,3 +41,10 @@ test('shapeFits: shown positives plus the spliced stat must fit', () => {
   assert.equal(shapeFits('+++', target({ spliced: 'viral' })), false);
   assert.equal(shapeFits('+++-', target({ spliced: 'viral' })), false);
 });
+
+test('no shape chosen yet shows no boxes at all', () => {
+  assert.deepEqual(shownBoxes(''), { positives: 0, negative: false });
+  const m = maskTarget(target(), '');
+  assert.deepEqual(m.want, ['', '', '']);
+  assert.equal(m.negative, '');
+});

@@ -189,7 +189,7 @@ export function decodeModel(raw, defaults) {
  *   weapon: string, cls: WeaponClass, spliced: string, recipe: string,
  *   want: string[], alts: string[][], mins: string[], ops: Op[],
  *   negative: string, negAlts: string[], negOp: Op, negMin: string,
- *   shape: Shape | 'any', from: 'fresh' | 'mine',
+ *   shape: Shape | 'any' | '', from: 'fresh' | 'mine',
  *   myPos: string[], myNeg: string, myVals: string[], myNegVal: string,
  *   splicedMin: string, splicedOp: Op, myLocks: string[],
  * }} PlannerState
@@ -265,7 +265,8 @@ export function decodePlanner(raw, defaults) {
     out.alts = [...saved.want.map(x => x.slice(1)), [], [], []].slice(0, 3);
   }
   if (saved.neg !== undefined) { out.negative = saved.neg[0] ?? ''; out.negAlts = saved.neg.slice(1); }
-  if (saved.shape) out.shape = saved.shape;
+  // A link from before the shape could be left unchosen has no shape and means "any" (the cheapest).
+  if (saved.shape) out.shape = saved.shape; else if (saved.want || saved.spliced) out.shape = 'any';
   out.from = saved.from ?? 'fresh';
   if (saved.mp) out.myPos = [...saved.mp, '', '', ''].slice(0, 3);
   if (saved.mn !== undefined) out.myNeg = saved.mn;

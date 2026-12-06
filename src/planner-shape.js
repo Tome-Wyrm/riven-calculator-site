@@ -9,10 +9,11 @@ import { SHAPES } from './data/stats.js';
 
 /**
  * The boxes a shape shows: how many positives, and whether a negative. 'any' shows all four.
- * @param {Shape | 'any'} shape
+ * @param {Shape | 'any' | ''} shape  '' (none chosen yet) shows none
  * @returns {{positives: number, negative: boolean}}
  */
 export function shownBoxes(shape) {
+  if (shape === '') return { positives: 0, negative: false };
   if (shape === 'any') return { positives: 3, negative: true };
   return { positives: SHAPES[shape].positives, negative: SHAPES[shape].negatives > 0 };
 }
@@ -20,7 +21,7 @@ export function shownBoxes(shape) {
 /**
  * The target with the boxes the shape doesn't show emptied (a copy; the input is not changed).
  * @template {Pick<Target, 'want' | 'alts' | 'mins' | 'ops' | 'negative' | 'negAlts' | 'negOp' | 'negMin'>} T
- * @param {T} s @param {Shape | 'any'} shape @returns {T}
+ * @param {T} s @param {Shape | 'any' | ''} shape @returns {T}
  */
 export function maskTarget(s, shape) {
   const { positives, negative } = shownBoxes(shape);

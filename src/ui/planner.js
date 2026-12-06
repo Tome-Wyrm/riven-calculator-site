@@ -8,7 +8,7 @@ import { SHAPE_ORDER, format, range } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pools } from '../cycle.js';
 import { planBuild, lockOdds, OP_TEXT, splicedRollWindow } from '../planner.js';
-import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
+import { CLASS_LABEL, el, statName, segmented, select, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine, tableWrap, shapeBanner } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
@@ -50,7 +50,7 @@ const state = {
   negAlts: /** @type {string[]} */ ([]),   // other curses that would do ("-Zoom or -Recoil")
   negOp: /** @type {Op} */ ('gte'),
   negMin: '',                           // value wanted for the curse (its size), '' = any
-  shape: /** @type {Shape | 'any'} */ ('any'),   // the finished riven's shape; 'any' = the cheapest
+  shape: /** @type {Shape | 'any' | ''} */ (''),   // the finished riven's shape; '' = not chosen yet, 'any' = the cheapest
   from: /** @type {'fresh' | 'mine'} */ ('fresh'),
   // The riven you have now: its positives (spliced ones included) and its negative.
   myPos: [NONE, NONE, NONE],
@@ -205,6 +205,14 @@ function validShapes(/** @type {{want: string[], negative: string, spliced: stri
   return SHAPE_ORDER.filter(sh => SHAPES[sh].positives >= Math.max(2, pos) && (!s.negative || SHAPES[sh].negatives > 0));
 }
 
+/** "Not sure? Find the cheapest shape": Any mode, every box shown; pressing it again goes back to no shape. @param {(patch: {shape: Shape | 'any' | ''}) => void} set */
+function anyShapeButton(set) {
+  const on = state.shape === 'any';
+  const b = el('button', { type: 'button', 'data-key': 'Shape|any', 'aria-pressed': String(on) }, [on ? 'Finding the cheapest shape (choose one above to fix it)' : 'Not sure? Find the cheapest shape']);
+  b.addEventListener('click', () => set({ shape: on ? '' : 'any' }));
+  return b;
+}
+
 function controls() {
   const set = (/** @type {Partial<typeof state>} */ patch) => { Object.assign(state, patch); render(); };
   const { positive, negative } = pools(state.cls, ipsOf(state.weapon));
@@ -219,11 +227,12 @@ function controls() {
   const fit = fitPlanner(state, stash, {
     positive, negative, spliced: splicedList.map(s => s.id), myPos: [...positive, ...splicedList.map(s => s.id)],
     recipes: (sp, pos) => (sp ? /** @type {string[][]} */ (STAT_BY_ID[sp].from).filter(r => r.every(id => pos.includes(id))).map(r => r.join('+')) : []),
-    shapes: fitted => SHAPE_ORDER.filter(sh => shapeFits(sh, { ...state, ...fitted })),
+    shapes: fitted => ['', 'any', ...SHAPE_ORDER.filter(sh => shapeFits(sh, { ...state, ...fitted }))],
   }, restore);
   Object.assign(state, fit.fields);
   stash = fit.stash;
   const shown = shownBoxes(state.shape);
+  const picked = state.shape !== '';
 
   const recipes = state.spliced ? /** @type {string[][]} */ (STAT_BY_ID[state.spliced].from).filter(r => r.every(id => positive.includes(id))) : [];
   const recipeOptions = /** @type {[string, string][]} */ ([[NONE, 'Cheapest'], ...recipes.map(r => [r.join('+'), r.map(name).join(' + ')])]);
@@ -237,12 +246,11 @@ function controls() {
       ...picksLink(state.weapon),
     ]),
     ...[overrideLine(bind)].filter(x => x !== null),
-    el('div', { class: 'controls' }, [
-      segmented('Shape', ['any', ...SHAPE_ORDER], state.shape, v => set({ shape: /** @type {Shape | 'any'} */ (v) }),
-        v => (v === 'any' ? 'Any' : v), v => (v === 'any' ? 'Any shape: the cheapest one that can hold it' : `A ${v} riven`),
-        v => v !== 'any' && v !== state.shape && !shapeFits(/** @type {Shape} */ (v), state)),
-    ]),
-    el('div', { class: 'controls' }, [
+    shapeBanner('plan-shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) }),
+      v => v !== state.shape && !shapeFits(/** @type {Shape} */ (v), state)),
+    // The cheapest-shape search: plans every shape that can hold the target and keeps the cheapest.
+    el('p', { class: 'shape-alt' }, [anyShapeButton(set)]),
+    ...(picked ? [el('div', { class: 'controls' }, [
       statPicker('Spliced', splicedOptions, state.spliced, v => set({ spliced: v })),
       ...(state.spliced ? [
         opPicker('Spliced value', state.splicedOp, v => set({ splicedOp: v })),
@@ -294,10 +302,10 @@ function controls() {
     el('div', { class: 'controls' }, [
       segmented('Start from', ['fresh', 'mine'], state.from, v => set({ from: /** @type {any} */ (v) }),
         v => (v === 'fresh' ? 'A fresh riven' : 'The riven I have')),
-    ]),
+    ])] : []),
   ];
 
-  if (state.from === 'mine') {
+  if (picked && state.from === 'mine') {
     // The riven you have now, stat by stat (spliced stats included, for a riven that already has one).
     const myPosOptions = /** @type {[string, string][]} */ ([...posOptions, ...splicedList.map(s => [s.id, name(s.id)])]);
     rows.push(el('h3', { class: 'plan-stage' }, ['Your riven now']));
@@ -415,7 +423,7 @@ function results() {
   const want = state.want.filter(Boolean);
   // One entry per slot: a stat, or the list of stats that would do.
   const slots = state.want.flatMap((id, i) => (!id ? [] : slot(i).length > 1 ? [slot(i)] : [id]));
-  if (isBlankPlanner(state)) return el('div');
+  if (!state.shape || isBlankPlanner(state)) return el('div');
   const problems = [];
   const single = slots.filter(x => typeof x === 'string');
   if (new Set(single).size !== single.length) problems.push('The same positive is picked twice.');
@@ -498,7 +506,7 @@ function results() {
     out.push(el('p', { class: 'note next' }, [mine
       ? `Your next move: ${nextMove(mine.action, parents, mine.stage === 'post' && !!state.spliced)}.`
       : `Your riven isn't the ${T} shape the target needs${state.spliced && mineNow?.stage === 'post' ? ', and a spliced riven\'s shape can\'t change' : ''}: cycle it unlocked until it is.`
-        + (state.shape !== 'any' && mineNow?.shape ? ` (Or set Shape to Any to also plan for its own ${mineNow.shape} shape.)` : '')]));
+        + (state.shape !== 'any' && mineNow?.shape ? ` (Or use "Not sure? Find the cheapest shape" to also plan for its own ${mineNow.shape} shape.)` : '')]));
   }
 
   /** @param {'pre' | 'post'} stage @param {string} title */
@@ -622,7 +630,7 @@ function renderResults() {
   Object.assign(state, maskTarget(state, state.shape));
   try {
     resultsBox.replaceChildren(results());
-    blankBox.replaceChildren(...(isBlankPlanner(state) ? [blankState({ lead: LEAD.p, example: loadExample })] : []));
+    blankBox.replaceChildren(...(isBlankPlanner(state) ? [blankState({ lead: real.shape ? LEAD.p : LEAD.pShape, example: loadExample })] : []));
     saveFields('p', encodePlanner(state));
   } finally {
     Object.assign(state, real);

@@ -292,11 +292,19 @@ C11 blank states · C12 Load example · C13 docs.
   bottom edge, or at the end of the page with that section open; nothing is active at the top. An open help
   closes on focus or a click outside it. A stat-search blur by click settles like Tab (exact label, then a
   single match).
-- **Planner shape**: a segmented Any / ++ / ++- / +++ / +++- control (Any by default) before the stat boxes.
-  The target shows only the boxes the shape has (++: Positive 1-2, no Negative; ++-: Positive 1-2 and Negative;
-  +++: Positive 1-3; +++- and Any: all four). A hidden box keeps its value, and switching back restores it,
-  but the plan, the blank check and the link ignore it (a link carries only shown values; src/planner-shape.js).
-  A shape that cannot hold the shown positives plus the spliced stat is disabled, not removed.
+- **Planner shape**: the shape banner (`shapeBanner` in dom.js): a bordered block with an accent header,
+  "Choose your riven shape", over equal-width ++ / ++- / +++ / +++- buttons, the + and - in `--pos-ink` /
+  `--neg-ink`. It is a radio group (the header names it; Tab reaches the chosen or first usable button, the
+  arrows, Home and End move and choose; `stepRadio` in src/radio.js). The goal calculator uses the same banner
+  on its own line (++ by default). The planner starts with no shape: only the banner and a small "Not sure?
+  Find the cheapest shape" button show, and the blank sentence says to choose a shape. Choosing one shows
+  only the boxes it has (++: Positive 1-2, no Negative; ++-: Positive 1-2 and Negative; +++: Positive 1-3; +++-: all four). The
+  cheapest-shape button is today's Any mode with all four boxes; an old link with stats and no shape (or
+  shape=any) opens in it. A hidden box keeps its value and switching back restores it, but the plan, the
+  blank check and the link ignore it (src/planner-shape.js). A shape that cannot hold the shown positives
+  plus the spliced stat is disabled (greyed, struck through), not removed. Load example from no shape picks +++-.
+- **Stat search**: typed words must start words of the label, in order ("crit ch" finds Critical Chance);
+  a plain substring and aliases still match.
 - **Correction**: the -58.5 Ammo Maximum Splice example is in range for shotgun, pistol and archgun, not
   "shotgun only".
 - Not verified in a browser (none available to the builder): combobox DOM, list placement, focus after a pick,

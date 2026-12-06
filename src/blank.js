@@ -9,6 +9,7 @@ export const LEAD = {
   v: 'Drop or paste a screenshot above, or add the stats by hand. Each one gets its roll on the ±10% scale and a letter grade.',
   p: "Choose the riven you want. The planner finds the cheapest order of cycles, locks and splices, and the Kuva it's likely to cost.",
   rSplice: 'Enter the value the game shows (a curse with its minus sign, e.g. -58.5) to see what it splices into.',
+  pShape: "Choose a shape to start, then the riven you want. The planner finds the cheapest order of cycles, locks and splices, and the Kuva it's likely to cost.",
   a: 'Pick a weapon to see the rolls the community and Brozime recommend for its riven.',
 };
 

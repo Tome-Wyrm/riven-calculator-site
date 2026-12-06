@@ -159,6 +159,10 @@ html { scroll-padding-top: var(--nav-h); }
 .sh-pos { color: var(--pos-ink); }
 .sh-neg { color: var(--neg-ink); }
 .shape-alt { margin: 0 0 8px; }
+.shape-alt button { font: inherit; font-size: 0.9rem; color: var(--accent); background: transparent; border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 10px; cursor: pointer; max-width: 100%; }
+.shape-alt button:hover { background: var(--surface); border-color: var(--accent); }
+.shape-alt button[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); }
+.shape-alt button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .field { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); max-width: 100%; min-width: 0; }
 
