@@ -423,6 +423,9 @@ function orButton(i, pool, set) {
 /** A slot's stats as text: "Cold or Toxin". @param {number} i */
 const slotText = i => slot(i).map(name).join(' or ');
 
+/** Whether "Show all cases" is open (kept across re-renders). */
+let casesOpen = false;
+
 /** Whether the lock comparison is open (kept across re-renders). */
 let oddsOpen = false;
 
@@ -529,16 +532,22 @@ function results() {
     ? [el('p', { class: 'note' }, [`Cheapest shape: ${T}. `
       + tried.slice(1).map(x => `${x.shape} would average ${kuva(x.plan.expectedKuva)}`).join('; ') + '.'])]
     : [];
+  const from = state.from === 'mine' ? 'From your riven' : 'From a fresh riven';
+  /** One summary figure: Kuva big, cycles under it. @param {string} label @param {number} k @param {number} c */
+  const figure = (label, k, c) => el('div', { class: 'plan-figure' }, [
+    el('span', { class: 'figure-label' }, [label]), el('span', { class: 'figure-kuva' }, [kuva(k)]), el('span', { class: 'figure-cycles' }, [cyc(c)])]);
   const out = [
+    stageHead('Your plan', helpTip('plan-assumptions', 'what the costs assume',
+      'Costs assume the riven is past its 10th cycle (3,500 Kuva, 7,000 with a lock). Odds use the community model: '
+      + 'each shape equally likely when unlocked, stats drawn evenly with no repeats. Values are at rank 8, with every roll equally likely.')),
     ...trivial.map(t => el('p', { class: 'note warn' }, [t])),
-    el('p', { class: 'summary', 'data-summary': '' }, [
-      plan.expectedCycles < 0.005
-        ? 'From your riven: no Kuva needed.'
-        : `${state.from === 'mine' ? 'From your riven' : 'From a fresh riven'}: about ${kuva(plan.expectedKuva)} (${cyc(plan.expectedCycles)}) on average.`]),
-    el('p', { class: 'note' }, [
-      `Half of runs finish within ${cyc(plan.median.cycles)} (about ${kuva(plan.median.kuva)}); `
-      + `9 in 10 within ${cyc(plan.likely.cycles)} (about ${kuva(plan.likely.kuva)}).`
-      + (plan.alternatives.length ? ` Splicing from ${plan.alternatives.map(a => `${a.parents.map(name).join(' + ')} would average ${kuva(a.kuva)}`).join('; ')}.` : '')]),
+    plan.expectedCycles < 0.005
+      ? el('p', { class: 'summary', 'data-summary': '' }, ['From your riven: no Kuva needed.'])
+      : el('div', { class: 'plan-figures', 'data-summary': '', role: 'group', 'aria-label': `${from}: what it costs` }, [
+        figure('On average', plan.expectedKuva, plan.expectedCycles),
+        figure('Half of runs within', plan.median.kuva, plan.median.cycles),
+        figure('9 in 10 within', plan.likely.kuva, plan.likely.cycles)]),
+    el('p', { class: 'note' }, [`${from}.${plan.alternatives.length ? ` Splicing from ${plan.alternatives.map(a => `${a.parents.map(name).join(' + ')} would average ${kuva(a.kuva)}`).join('; ')}.` : ''}`]),
     ...shapeNote,
   ];
   if (state.from === 'mine') {
@@ -548,111 +557,116 @@ function results() {
         + (state.shape !== 'any' && mineNow?.shape ? ` (Or use "Not sure? Find the cheapest shape" to also plan for its own ${mineNow.shape} shape.)` : '')]));
   }
 
-  /** @param {'pre' | 'post'} stage @param {string} title */
-  const table = (stage, title) => {
-    const steps = plan.steps.filter(s => s.stage === stage);
-    if (!steps.length) return [];
-    // The table as a short rule list, read top-down (the first row that matches is the one): each
-    // row is the fewest traits that pick out situations sharing one move, so a dozen situations
-    // that all say "lock Magazine Capacity" become one "Has Magazine Capacity" row.
-    const situation = (/** @type {typeof steps[number]} */ s) => (s.have.length
-      ? s.have.map(id => name(id) + (s.good.includes(id.replace(/^-/, '')) ? ' (good roll)' : s.high.includes(id.replace(/^-/, '')) ? ' (rolled too high)' : '')).join(', ')
-      : 'None of them');
-    /** Traits a situation has: each stat, its roll note, and "a parent rolled well". @param {typeof steps[number]} s */
-    const traits = s => new Set([...s.have, ...s.have.flatMap(id => {
-      const bare = id.replace(/^-/, '');
-      return s.good.includes(bare) ? [`${id}:good`] : s.high.includes(bare) ? [`${id}:high`] : [];
-    }), ...(s.good.length ? ['anygood'] : [])]);
-    const traitText = (/** @type {string} */ t) => (t === 'anygood' ? 'a good roll on a parent'
-      : t.endsWith(':good') ? `${name(t.slice(0, -5))} (good roll)` : t.endsWith(':high') ? `${name(t.slice(0, -5))} (rolled too high)` : name(t));
-    const moveOf = (/** @type {typeof steps[number]} */ s) => actionText(s.action, parents, s.have, s.stage === 'post' && !!state.spliced);
-    const all = [...new Set(steps.flatMap(s => [...traits(s)]))];
-    /** @type {string[][]} */
-    const conditions = [[]];
-    for (let i = 0; i < all.length; i++) {
-      conditions.push([all[i]]);
-      for (let j = i + 1; j < all.length; j++) {
-        conditions.push([all[i], all[j]]);
-        for (let k = j + 1; k < all.length; k++) conditions.push([all[i], all[j], all[k]]);
-      }
-    }
-    // Skip "X and X (good roll)": the second says it all.
-    const base = (/** @type {string} */ t) => t.replace(/:(good|high)$/, '');
-    // ("A good roll on a parent" only alongside a stat, or it reads as a riddle.)
-    const usable = conditions.filter(c => new Set(c.map(base)).size === c.length && !(c.length === 1 && c[0] === 'anygood'));
-    const fits = (/** @type {string[] | null} */ c, /** @type {typeof steps[number]} */ s) => c !== null && c.every(x => traits(s).has(x));
-    let left = [...steps];
-    /** @type {{label: string, c: string[] | null, covered: typeof steps}[]} */
-    const rules = [];
-    while (left.length) {
-      let best = null;
-      for (const c of usable) {
-        const hit = left.filter(s => { const t = traits(s); return c.every(x => t.has(x)); });
-        if (!hit.length || hit.some(s => moveOf(s) !== moveOf(hit[0]))) continue;
-        if (!best || hit.length > best.hit.length || (hit.length === best.hit.length && c.length < best.c.length)) best = { c, hit };
-      }
-      // No short rule fits: the situation on its own.
-      if (!best) best = { c: null, hit: [left[0]] };
-      const label = best.c === null ? situation(left[0])
-        : best.c.length === 0 ? (rules.length ? 'Anything else' : 'Any of them')
-          : `Has ${best.c.map(traitText).join(' and ')}`;
-      rules.push({ label, c: best.c, covered: best.hit });
-      left = left.filter(s => !best.hit.includes(s));
-    }
-    // Drop a row when the rows after it would give every situation it covers the same move.
-    for (let i = rules.length - 2; i >= 0; i--) {
-      const later = rules.slice(i + 1);
-      const moves = rules[i].covered.map(s => later.find(r => fits(r.c, s)));
-      if (moves.every(r => r && moveOf(r.covered[0]) === moveOf(rules[i].covered[0]))) {
-        rules[i].covered.forEach((s, j) => /** @type {any} */ (moves[j]).covered.push(s));
-        rules.splice(i, 1);
-      }
-    }
-    const span = (/** @type {number[]} */ xs, /** @type {(n: number) => string} */ f) => {
-      const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
-      return f(lo) === f(hi) ? f(lo) : `${f(lo).replace(/ \D+$/, '')}–${f(hi)}`;
-    };
-    const rows = rules.map(({ label, covered }) => el('tr', mine && covered.includes(mine) ? { class: 'best' } : {}, [
-      el('th', { scope: 'row' }, [el('div', {}, [label]),
-        ...(mine && covered.includes(mine) && covered.length > 1 ? [el('div', { class: 'sub mine' }, [`Yours: ${situation(mine)}`])] : [])]),
-      el('td', {}, [moveOf(covered[0])]),
-      el('td', {}, [`${span(covered.map(s => s.kuva), kuva)} · ${span(covered.map(s => s.cycles), cyc)}`]),
-    ]));
-    return [
-      el('h3', { class: 'plan-stage' }, [title]),
-      tableWrap([el('table', { class: 'ranges goals plan' }, [
-        el('thead', {}, [el('tr', {}, ['If the riven has (first row that fits)', 'Do this', 'Expected to finish'].map(h => el('th', { scope: 'col' }, [h])))]),
-        el('tbody', {}, rows)])]),
-    ];
-  };
   const goals = valueGoals();
   const goalList = [...state.want.flatMap((id, i) => (!id ? [] : [goals[id] ? `${slotText(i)} ${OP_TEXT[goals[id].op]} ${goals[id].value}` : slotText(i)])),
     ...(state.negative ? [name(`-${negSlot().join('|')}`) + (ng ? ` ${OP_TEXT[ng.op]} ${ng.value}` : '')] : [])].join(', ');
+  // What the spliced stat's parents must roll, in their own numbers: a muted clause on the splice step.
+  let needText = '';
   if (state.spliced) {
-    const curseOk = SHAPES[T].negatives > 0 && parents.some(id => pools(state.cls, ipsOf(state.weapon)).negative.includes(id));
     // The spliced stat keeps the better parent roll: with a goal, say what the parents need.
     const win = splicedRollWindow({ cls: state.cls, positives: [], spliced: state.spliced, negative: null, shape: T, goals });
     const g = goals[state.spliced];
-    // In the parents' own numbers on this shape ("Attack Speed +9.7% or Range +1.2 m"), the
-    // roll after it.
+    // In the parents' own numbers on this shape ("Attack Speed +9.7% or Range +1.2 m"), the roll after it.
     const at = (/** @type {number} */ u, join = ' or ') => parents.map(id => parentText(STAT_BY_ID[id], state.cls, T, '+', u) + ` ${name(id)}`).join(join);
     /** Each parent's values for a roll window: "+67.7% to +67.8% Attack Speed", or one number when they round the same. @param {number} lo @param {number} hi */
     const between = (lo, hi) => parents.map(id => `${parentWindowText(STAT_BY_ID[id], state.cls, T, lo, hi)} ${name(id)}`).join(' or ');
-    const needText = win === null ? ''
-      : `, with ${g.op === 'gte' ? `one of them at least ${at(win.lo)} (roll ${rollText(win.lo)})`
+    needText = win === null ? ''
+      : `With ${g.op === 'gte' ? `one of them at least ${at(win.lo)} (roll ${rollText(win.lo)})`
         : g.op === 'lte' ? `both at most ${at(win.hi, ' and ')} (roll ${rollText(win.hi)})`
           : `one of them at ${between(win.lo, win.hi)} (roll ${rollText(win.lo)} to ${rollText(win.hi)}) and the other no higher`}`
-        + ` (for ${name(state.spliced)} ${OP_TEXT[g.op]} ${g.value}; it keeps the better roll)`;
-    out.push(...table('pre', `1. Get ${parents.map(name).join(' and ')}${curseOk ? ' (one of them can be the curse)' : ''}${needText} on a ${T} riven, then splice ${name(state.spliced)}`));
-    out.push(...table('post', `2. With ${name(state.spliced)} in place, cycle for ${goalList}`));
-  } else {
-    out.push(...table('post', `Cycle for ${goalList} on a ${T} riven`));
+        + ` (for ${name(state.spliced)} ${OP_TEXT[g.op]} ${g.value}; it keeps the better roll).`;
+  }
+
+  // The route: the plan's own moves in the usual order, with each step's Kuva and the running total.
+  const route = state.from === 'mine' && !mine ? null
+    : planRoute(plan.steps, parents, state.from === 'mine' ? mine : null, { stage: state.spliced ? 'pre' : 'post', total: plan.expectedKuva });
+  if (route?.length) {
+    const TAG = { cycle: 'Cycle', lock: 'Lock', splice: 'Splice' };
+    out.push(stageHead('The route', helpTip('plan-route', 'how the route is worked out',
+      'This is the usual order: each step waits for the next stat you want to show. Luck changes the real order, and the table below covers every case. '
+      + "A step's Kuva is the part of the average it accounts for: the expected Kuva still to pay before the step, less what is still to pay after it. "
+      + 'So the steps add up to the average. A splice is free.')));
+    out.push(el('ol', { class: 'route' }, route.map(r => {
+      const base = actionText(r.action, parents, r.from.have, r.from.stage === 'post' && !!state.spliced);
+      const text = r.kind === 'splice' ? base
+        : `${base} until ${r.gain.length ? `${r.gain.map(name).join(' or ')} shows` : 'the riven matches the target'}`;
+      return el('li', { class: `route-step route-${r.kind}` }, [
+        el('span', { class: 'route-tag' }, [TAG[r.kind]]),
+        el('span', { class: 'route-text' }, [text]),
+        ...(r.kind === 'splice' && needText ? [el('span', { class: 'route-note' }, [needText])] : []),
+        el('span', { class: 'route-cost' }, [r.kind === 'splice' ? `Free. Running total ${kuva(r.running)}` : `About ${kuva(r.kuva)}. Running total ${kuva(r.running)}`]),
+      ]);
+    })));
+  }
+
+  // Where are you now?: the rule list for each stage, mirror-image rows merged, the full list folded.
+  const moveOf = (/** @type {import('../planner.js').Step} */ s) => actionText(s.action, parents, s.have, s.stage === 'post' && !!state.spliced);
+  const situation = (/** @type {import('../planner.js').Step} */ s) => (s.have.length
+    ? s.have.map(id => name(id) + (s.good.includes(id.replace(/^-/, '')) ? ' (good roll)' : s.high.includes(id.replace(/^-/, '')) ? ' (rolled too high)' : '')).join(', ')
+    : 'None of them');
+  const traitText = (/** @type {string} */ t) => (t === 'anygood' ? 'a good roll on a parent'
+    : t.endsWith(':good') ? `${name(t.slice(0, -5))} (good roll)` : t.endsWith(':high') ? `${name(t.slice(0, -5))} (rolled too high)` : name(t));
+  const labelOf = (/** @type {import('../plan-route.js').Rule} */ r) => (r.c === null ? situation(r.covered[0])
+    : r.c.length === 0 ? (r.first ? 'Any of them' : 'Anything else')
+      : `Has ${r.c.map(traitText).join(' and ')}`);
+  const span = (/** @type {number[]} */ xs, /** @type {(n: number) => string} */ f) => {
+    const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
+    return f(lo) === f(hi) ? f(lo) : `${f(lo).replace(/ \D+$/, '')}–${f(hi)}`;
+  };
+  const costOf = (/** @type {import('../plan-route.js').Rule} */ r) => `${span(r.covered.map(s => s.kuva), kuva)} · ${span(r.covered.map(s => s.cycles), cyc)}`;
+  const header = ['If the riven has (first row that fits)', 'Do this', 'Expected to finish'];
+  const stages = state.spliced ? /** @type {const} */ (['pre', 'post']) : /** @type {const} */ (['post']);
+  const titleOf = (/** @type {'pre' | 'post'} */ stage) => {
+    if (!state.spliced) return `Cycle for ${goalList} on a ${T} riven`;
+    if (stage === 'post') return `2. With ${name(state.spliced)} in place, cycle for ${goalList}`;
+    const curseOk = SHAPES[T].negatives > 0 && parents.some(id => pools(state.cls, ipsOf(state.weapon)).negative.includes(id));
+    return `1. Get ${parents.map(name).join(' and ')}${curseOk ? ' (one of them can be the curse)' : ''} on a ${T} riven, then splice ${name(state.spliced)}`;
+  };
+  const built = stages.map(stage => ({ stage, rules: ruleList(plan.steps.filter(s => s.stage === stage), moveOf) })).filter(b => b.rules.length);
+  const trOf = (/** @type {(string | Node)[]} */ cells, /** @type {boolean} */ best) => el('tr', best ? { class: 'best' } : {}, cells.map((c, i) => (i === 0 ? el('th', { scope: 'row' }, [c]) : el('td', {}, [c]))));
+  const tableOf = (/** @type {HTMLElement[]} */ trs) => tableWrap([el('table', { class: 'ranges goals plan' }, [
+    el('thead', {}, [el('tr', {}, header.map(h => el('th', { scope: 'col' }, [h])))]),
+    el('tbody', {}, trs)])]);
+  /** One table row, marked when your riven is on it. @param {import('../plan-route.js').Rule[]} group */
+  const rowOf = group => {
+    const mineHere = !!mine && group.some(r => r.covered.includes(mine));
+    const first = group[0];
+    const merged = group.length > 1;
+    /** @type {(string | HTMLElement)[]} */
+    const labelKids = [];
+    if (merged && group.every(r => r.c && r.c.length === 1)) labelKids.push(`Has ${group.map(r => traitText(/** @type {string[]} */ (r.c)[0])).join(' or ')}`);
+    else {
+      labelKids.push(labelOf(first));
+      if (merged) labelKids.push(el('div', { class: 'sub' }, [`Same with the stats swapped: ${group.slice(1).map(labelOf).join('; ')}`]));
+    }
+    if (mineHere && (merged || first.covered.length > 1)) labelKids.push(el('div', { class: 'sub mine' }, [`Yours: ${situation(/** @type {any} */ (mine))}`]));
+    const moves = [...new Set(group.map(r => moveOf(r.covered[0])))];
+    const ids = group.map(r => r.covered[0].action);
+    const plain = ids.every(a => !/^-|\||^(cycle|splice)$/.test(a) && a.length > 0);
+    const move = moves.length === 1 ? moves[0]
+      : plain && first.covered[0].action !== 'splice'
+        ? `Lock the one it has${first.covered[0].stage === 'post' && state.spliced ? ` (with ${name(state.spliced)})` : ''} and cycle`
+        : moves.join(' / ');
+    return trOf([el('div', {}, labelKids), move, costOf(first)], mineHere);
+  };
+  const tablesFor = (/** @type {boolean} */ full) => built.flatMap(({ stage, rules }) => {
+    const groups = full ? rules.map(r => [r]) : mirrorGroups(rules, costOf);
+    return [el('h4', { class: 'plan-sub' }, [titleOf(stage)]), tableOf(groups.map(rowOf))];
+  });
+  const allCount = built.reduce((n, b) => n + b.rules.length, 0);
+  const mergedCount = built.reduce((n, b) => n + mirrorGroups(b.rules, costOf).length, 0);
+  out.push(stageHead('Where are you now?', helpTip('plan-where', 'where you are now',
+    'Find the case your riven is in. The first row that fits is the one. Each row shows the move and what is still to pay from there. '
+    + 'Cases that are the same with the other stat as the curse are shown as one row.')));
+  out.push(el('p', { class: 'note' }, [`Rows are for a ${T} riven; on any other shape, cycle unlocked until it changes.`]));
+  out.push(...tablesFor(false));
+  if (allCount > mergedCount) {
+    const all = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs', ...(casesOpen ? { open: '' } : {}) }, [
+      el('summary', {}, [`Show all ${allCount} cases`]), ...tablesFor(true)]));
+    all.addEventListener('toggle', () => { casesOpen = all.open; });
+    out.push(all);
   }
   out.push(...lockOddsBox(targetFor(T)));
-  out.push(el('p', { class: 'note' }, [
-    `Rows are for a ${T} riven; on any other shape, cycle unlocked until it changes. `
-    + 'Costs assume the riven is past its 10th cycle (3,500 Kuva, 7,000 with a lock). Odds use the community model: '
-    + 'each shape equally likely when unlocked, stats drawn evenly with no repeats. Values are at rank 8, with every roll equally likely.']));
   return el('div', {}, out);
 }
 

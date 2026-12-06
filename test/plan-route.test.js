@@ -28,7 +28,7 @@ test('the Felarx Viral route: shares add up to the average, in order, ending at 
 test('a route without a splice, and one that starts from a riven you have', () => {
   const p = planBuild({ cls: 'rifle', positives: ['critChance', 'critDamage'], spliced: null, negative: null, shape: '++' });
   const route = planRoute(p.steps, [], null, { stage: 'post', total: p.expectedKuva });
-  assert.deepEqual(route.map(r => r.kind), ['cycle', 'lock']);
+  assert.deepEqual(route.map(r => r.kind), ['lock', 'lock']);   // ("+?": lock a positive you do not need)
   near(sum(route.map(r => r.kuva)), p.expectedKuva);
   const mine = p.steps.find(s => s.have.join() === 'critChance');
   const from = planRoute(p.steps, [], mine, { stage: 'post', total: 0 });

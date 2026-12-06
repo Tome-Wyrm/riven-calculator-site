@@ -154,7 +154,7 @@ export function planRoute(steps, parents, start, fresh) {
     const id = `${here.stage}|${[...here.have].sort().join()}|${here.good}|${here.high}`;
     if (seen.has(id)) break;
     seen.add(id);
-    const kind = here.action === 'splice' ? 'splice' : here.action === 'cycle' || here.action === '-?' || here.action === '+?' ? 'cycle' : 'lock';
+    const kind = here.action === 'splice' ? 'splice' : here.action === 'cycle' ? 'cycle' : 'lock';
     /** @type {Step | null} */
     let next = null;
     /** @type {string[]} */
