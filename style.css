@@ -131,6 +131,9 @@ html { scroll-padding-top: var(--nav-h); }
 
 .segmented button:last-child { border-right: 0; }
 .segmented button:hover { background: var(--bg); }
+/* A choice that can't be taken: greyed, struck-through look, no hover, no pointer */
+.segmented button:disabled { color: var(--muted); opacity: 0.5; background: transparent; cursor: not-allowed; text-decoration: line-through; }
+.segmented button:disabled:hover { background: transparent; }
 .segmented button[aria-checked="true"] { background: var(--accent); color: #fff; }
 /* The container clips (rounded corners), so the ring goes inside the button; on the filled one it takes the page colour to show */
 .segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
