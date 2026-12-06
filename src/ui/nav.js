@@ -7,14 +7,18 @@ import { openSection, SECTIONS } from './sections.js';
 
 /**
  * Which section the viewer is in: the index of the last section whose top has reached the bar (with a
- * little slack), or the last one when the page is scrolled to its end; -1 above the first.
+ * little slack), or the last one when the page is scrolled to its end; -1 above the first. A page at the
+ * very top marks nothing (on a zoomed page the closed sections can all sit under the bar). The last
+ * section needs its heading at the bar (no slack), or the page scrolled to the end with that section open.
  * @param {number[]} tops each section's top in the viewport, in page order @param {number} navBottom @param {boolean} atPageBottom
+ * @param {boolean} [scrolled]  the page has been scrolled down at all  @param {boolean} [lastOpen]  the last section is open
  */
-export function activeSection(tops, navBottom, atPageBottom) {
-  if (!tops.length) return -1;
-  if (atPageBottom) return tops.length - 1;
+export function activeSection(tops, navBottom, atPageBottom, scrolled = true, lastOpen = true) {
+  if (!tops.length || !scrolled) return -1;
+  const last = tops.length - 1;
+  if (atPageBottom && lastOpen) return last;
   let at = -1;
-  tops.forEach((t, i) => { if (t <= navBottom + 24) at = i; });
+  tops.forEach((t, i) => { if (t <= navBottom + (i === last ? 0 : 24)) at = i; });
   return at;
 }
 
@@ -67,7 +71,7 @@ function highlight() {
   const prefixes = /** @type {(keyof typeof SECTIONS)[]} */ (Object.keys(SECTIONS));
   const tops = prefixes.map(p => /** @type {HTMLElement} */ (document.getElementById(SECTIONS[p])).getBoundingClientRect().top);
   const root = document.documentElement;
-  const at = held >= 0 ? held : activeSection(tops, nav.getBoundingClientRect().bottom, atBottom(window.scrollY, window.innerHeight, root.scrollHeight));
+  const at = held >= 0 ? held : activeSection(tops, nav.getBoundingClientRect().bottom, atBottom(window.scrollY, window.innerHeight, root.scrollHeight), window.scrollY > 0, /** @type {HTMLDetailsElement} */ (document.getElementById(SECTIONS[prefixes[prefixes.length - 1]])).open);
   for (const a of /** @type {HTMLElement[]} */ ([...strip.querySelectorAll('a[data-section]')])) {
     if (a.dataset.section === prefixes[at]) {
       a.setAttribute('aria-current', 'location');

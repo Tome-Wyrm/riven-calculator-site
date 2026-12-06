@@ -6,7 +6,8 @@ test('activeSection: the last section whose top has reached the bar', () => {
   assert.equal(activeSection([300, 900, 1500], 100, false), -1);      // above the first section
   assert.equal(activeSection([90, 900, 1500], 100, false), 0);
   assert.equal(activeSection([-800, 60, 700], 100, false), 1);
-  assert.equal(activeSection([-800, -200, 110], 100, false), 2);      // within the slack of the bar
+  assert.equal(activeSection([-800, 80, 110], 100, false), 1);        // the last needs its heading at the bar (no slack)
+  assert.equal(activeSection([-800, -200, 100], 100, false), 2);
   assert.equal(activeSection([-800, -200, 300], 100, false), 1);
 });
 
@@ -29,4 +30,12 @@ test('atBottom: only a page that can scroll, and has scrolled, is at its bottom'
   assert.equal(atBottom(800, 800, 1600), true);
   assert.equal(atBottom(799, 800, 1600), true);    // within the slack
   assert.equal(atBottom(500, 800, 1600), false);
+});
+
+test('activeSection: nothing at the top of the page; the last link needs its heading at the bar or an open last section at the end', () => {
+  assert.equal(activeSection([-300, -200, -100], 100, false, false), -1);       // fresh load, zoomed: all sit under the bar
+  assert.equal(activeSection([-300, -200, 50], 100, false, true), 2);            // last heading reached the bar
+  assert.equal(activeSection([-300, -200, 110], 100, false, true), 1);           // last heading still below it (no slack for the last)
+  assert.equal(activeSection([-300, -200, 300], 100, true, true, false), 1);     // at the end, but the last section is closed
+  assert.equal(activeSection([-300, -200, 300], 100, true, true, true), 2);      // at the end with it open
 });
