@@ -11,7 +11,7 @@ import { PICKS_SOURCE, PICKS_UPDATED } from '../data/picks.js';
 import { BROZIME_PICKS_SOURCE, BROZIME_PICKS_UPDATED } from '../data/brozime-picks.js';
 import { pools } from '../cycle.js';
 import { picksFor, pickFamily, brozimePick, plannable, forWeapon, topRoll, toTarget, noteText } from '../picks.js';
-import { el, blankState, rerender, statName, weaponPicker, copyLinkButton, ipsOf, recipeText, onlyHereToggle, overrideLine } from './dom.js';
+import { el, blankState, helpTip, rerender, statName, weaponPicker, copyLinkButton, ipsOf, recipeText, onlyHereToggle, overrideLine } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
@@ -36,6 +36,34 @@ const state = {
 
 /** @type {HTMLElement} */
 let root;
+
+/** Whether the damage analysis is open; kept as the section redraws. The model is built only while it is. */
+let analysisOpen = false;
+
+const ANALYSIS_LEAD = 'Community picks are what players recommend. The damage analysis is this site’s own calculation from a model, so the two can disagree.';
+const ANALYSIS_ASSUMES = [
+  'The model works out the best build it can find around each riven (eight mod slots, the riven in one, and an arcane), '
+  + 'then judges it in fights against the target you set, at the gun’s sustained rate with reloads counted.',
+  'Rolls are medians on the riven shape you set; spliced stats keep the better of two rolls, so theirs come out higher.',
+  'The kind of fight (room clearing, single target, weak points, slam) decides what counts: on-kill stacks, weak point hits, how many enemies.',
+  'It is a guide, not proof of a best riven. It cannot see ammo economy or your frame.',
+  'Every setting and the full rules are under “How builds are judged” in the analysis.',
+];
+
+/** The collapsed damage analysis: what it is, what it assumes, then the model. @param {string} weapon @param {WeaponClass} cls */
+function analysisBlock(weapon, cls) {
+  const d = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs analysis', ...(analysisOpen ? { open: '' } : {}) }, [
+    el('summary', {}, ['Damage analysis (the site’s own calculation)']),
+    ...(modelFor ? [
+      el('p', { class: 'note' }, [
+        'What this assumes ', helpTip('advisor-assumes', 'what the damage analysis assumes', ANALYSIS_ASSUMES.map(t => el('p', {}, [t]))),
+        ' The Community column marks each stat against the picks above.']),
+      ...modelBlock(weapon, cls, render),
+    ] : []),
+  ]));
+  d.addEventListener('toggle', () => { if (d.open !== analysisOpen) { analysisOpen = d.open; render(); } });
+  return d;
+}
 
 /** @param {string} weapon */
 const classOf = weapon => /** @type {WeaponClass} */ (WEAPONS.find(w => w[0] === weapon)?.[1]);
@@ -174,7 +202,7 @@ function render() {
           + 'Each slot lists its picks best first (› = then); picks in the same group are about as good. '
           + 'Dashed picks are spliced stats (hover for what splices into them). Click a pick to choose it, then plan that roll.']),
         ...(sheet.length ? [] : [el('p', { class: 'note' }, [`No recommendations for ${state.weapon} in the sheet yet.`])]),
-        ...sheet.map((row, r) => rowCard(row, r, pool, r === 0 ? 'Roll 1 (best)' : `Roll ${r + 1}`)),
+        ...sheet.map((row, r) => rowCard(row, r, pool, r === 0 ? 'Roll 1 (best)' : `Roll ${r + 1}`, [['From the Rolls & Resources sheet.']])),
         ...(brozime ? [brozimeCard(brozime, sheet.length, pool)] : []),
       ];
   const credit = el('p', { class: 'note' }, ['Numbered rolls from the ',
@@ -184,13 +212,15 @@ function render() {
     'This section is unfinished. Its numbers may be wrong and their accuracy is not guaranteed: use it at your own risk.']);
   // The damage model is the costly part: build it only while the section is open (see mountPicks).
   const details = root.closest('details');
-  modelFor = state.weapon && (!details || details.open) ? { weapon: state.weapon, cls: state.cls } : null;
+  modelFor = state.weapon && analysisOpen && (!details || details.open) ? { weapon: state.weapon, cls: state.cls } : null;
   rerender(root, () => [
     warning,
     ...(isBlankPicks(state.weapon) ? [blankState({ lead: LEAD.a })] : []),
     el('div', { class: 'controls' }, [weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)), onlyHereToggle(bind)]),
     ...[overrideLine(bind)].filter(x => x !== null),
-    ...body, credit, ...(modelFor ? modelBlock(modelFor.weapon, modelFor.cls, render) : []), copyLinkButton('a')]);
+    ...body, credit,
+    ...(state.weapon && !isBlankPicks(state.weapon) ? [el('p', { class: 'note' }, [ANALYSIS_LEAD]), analysisBlock(state.weapon, state.cls)] : []),
+    copyLinkButton('a')]);
   saveFields('a', state.weapon ? encodeModel(modelState) : {});
 }
 
@@ -203,7 +233,7 @@ export function mountPicks(container) {
   // Opening the section builds the model block if the weapon changed while it was closed.
   root.closest('details')?.addEventListener('toggle', () => {
     const details = /** @type {HTMLDetailsElement} */ (root.closest('details'));
-    if (details.open && !modelFor && state.weapon) render();
+    if (details.open && analysisOpen && !modelFor && state.weapon) render();
   });
 }
 
