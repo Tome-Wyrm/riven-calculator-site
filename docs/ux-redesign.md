@@ -408,3 +408,35 @@ C11 blank states · C12 Load example · C13 docs.
   Felarx Viral golden and the rest of the engine tests are untouched; `npm run baseline`: nothing moved.
 - Not verified in a browser (none available to the builder): layout, help placement, touch target size, focus
   after a comparison change, the narrow-width wrap. See docs/phase3-firefox-check.md.
+
+## Phase 3.4 — what was built
+
+- **Input choice** (src/input-mode.js pure, src/ui/inputs.js DOM): a compact `segmented` (roving, `.input-mode`,
+  40px buttons) "Enter a riven by: Screenshot · Manual · Inventory", Screenshot first, held in memory only (no URL
+  field). Choosing only shows and hides parts of the section (`visibleParts`); nothing is cleared, so grader rows, a
+  read's status and import results survive switching away and back. A link that carries grader rows starts on Manual.
+- **Section layout** (index.html): `#grader-input` (the choice), `#grader-blank`, `#ocr-body` (the zone), `#grader-body`,
+  `#ocr-status` (the read's result, now after the grader so "above" is true and the grader leads), `#import-body`.
+- **Screenshot**: paste or drop anywhere still reads, from any choice, and switches to Screenshot with the section
+  opened. A good read loads the grader, collapses the zone and folds the choice into "Read from your screenshot. Check
+  each value below and fix any that is wrong." with **Try another input method** (focus goes to the chosen input). Multi-card
+  screens work the same. A failed read keeps the image in memory (`lastShot`): the message and "Try this screenshot
+  again", zone still open. An image with no stats says to crop and drop it again. OCR code is untouched.
+- **Manual**: the same grader inputs as OCR; a one-line hint (format, padlock). On a narrow window the stat takes a line,
+  the value, padlock and remove wrap under it with a divider, and touch-sized buttons on coarse pointers.
+- **Blank lead** is shorter and no longer says "above"; "Load example" switches to Manual so the rows show.
+- **Inventory**: titled "Import your whole inventory": grades every unveiled riven at once from the exact rolls the
+  game stored; to grade one riven use Screenshot or Manual. Errors sit in a message line above the results and never clear
+  the last good import; each says what to do next, and the file box resets so the same file can be chosen again.
+  "Open in grader" switches to Manual.
+- **Privacy wording** (matches the code): screenshot and inventory file are read in the browser and not uploaded. The
+  OCR library and English data are downloaded from CDNs on first use (src/ocr-read.js loads tesseract.js from
+  cdn.jsdelivr.net). Only the share card sends anything, and only on "Send anonymously", to the site's Discord webhook
+  (src/ui/share.js): for a screenshot the image (if under 8 MB), the read rows, the corrected grader rows, the OCR text
+  and the page address; for an import each riven's weapon, rank, rerolls, mastery requirement and exact rolls (not the
+  file). "Don't ask again" stores a flag in localStorage. Each is behind a `?` beside its controls.
+- **Results**: a large overall letter with "Average roll · Shape · rank" and a `?`; per-stat grade cells tinted by tier
+  (S and A, B, C and F; the letter is always shown). Column order is unchanged (moving Grade first would have meant
+  reworking the splice and "can't be" rows). The `?` holds the scale, the rounding spans, how the overall grade is
+  averaged and the curse setting; the long note under the table became one line.
+- Not verified in a browser (none available to the builder): see docs/phase3-firefox-check.md.
