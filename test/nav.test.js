@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { activeSection, atBottom, overflowCue } from '../src/ui/nav.js';
+import { activeSection, atBottom, navTooTall, overflowCue } from '../src/ui/nav.js';
 
 test('activeSection: the last section whose top has reached the bar', () => {
   assert.equal(activeSection([300, 900, 1500], 100, false), -1);      // above the first section
@@ -38,4 +38,11 @@ test('activeSection: nothing at the top of the page; the last link needs its hea
   assert.equal(activeSection([-300, -200, 110], 100, false, true), 1);           // last heading still below it (no slack for the last)
   assert.equal(activeSection([-300, -200, 300], 100, true, true, false), 1);     // at the end, but the last section is closed
   assert.equal(activeSection([-300, -200, 300], 100, true, true, true), 2);      // at the end with it open
+});
+
+test('navTooTall: a bar over 40% of the window stops being pinned', () => {
+  assert.equal(navTooTall(100, 900), false);
+  assert.equal(navTooTall(100, 240), true);   // zoomed in
+  assert.equal(navTooTall(360, 900), false);
+  assert.equal(navTooTall(361, 900), true);
 });

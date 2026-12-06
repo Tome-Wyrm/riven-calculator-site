@@ -39,10 +39,22 @@ export function overflowCue(scrollLeft, clientWidth, scrollWidth) {
   return { left: scrollLeft > 1, right: scrollLeft + clientWidth < scrollWidth - 1 };
 }
 
-/** Sets --nav-h to the sticky bar's height, for the scroll margins in style.css. */
+/**
+ * Whether the bar is too tall to stay pinned: on a short or zoomed-in window it would cover most of the
+ * view, and the page below (and the bar's own lower rows) could not be scrolled to or tabbed through.
+ * @param {number} navHeight @param {number} viewportHeight
+ */
+export function navTooTall(navHeight, viewportHeight) {
+  return navHeight > viewportHeight * 0.4;
+}
+
+/** Sets --nav-h to the sticky bar's height, for the scroll margins in style.css; a too-tall bar stops sticking (and counts as 0). */
 function measure() {
   const nav = /** @type {HTMLElement | null} */ (document.querySelector('.site-nav'));
-  if (nav) document.documentElement.style.setProperty('--nav-h', `${nav.offsetHeight}px`);
+  if (!nav) return;
+  const tall = navTooTall(nav.offsetHeight, window.innerHeight);
+  nav.classList.toggle('nav-static', tall);
+  document.documentElement.style.setProperty('--nav-h', tall ? '0px' : `${nav.offsetHeight}px`);
 }
 
 /** Shows or hides a sideways-scrolling strip's edge cues (classes on its wrapper). @param {HTMLElement} strip */

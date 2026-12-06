@@ -403,6 +403,7 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
   position: sticky; top: 0; z-index: 30; margin-top: 12px;
   background: var(--bg); border-bottom: 1px solid var(--border);
 }
+.site-nav.nav-static { position: static; }   /* too tall to pin (see navTooTall) */
 .nav-row { max-width: 1100px; margin: 0 auto; padding: 4px var(--gap); display: flex; align-items: center; gap: 8px; }
 .strip-wrap { position: relative; flex: 1; min-width: 0; }
 .strip { position: relative; display: flex; overflow-x: auto; scrollbar-width: thin; }
