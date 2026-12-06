@@ -7,7 +7,7 @@ import { canRoll, weaponCanRoll, format, gradeRoll, letterGrade, range, rollScor
 import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
+import { CLASS_LABEL, el, helpTip, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
@@ -54,6 +54,25 @@ function scoreText(/** @type {number} */ lo, /** @type {number} */ hi) {
 function gradeText(/** @type {number} */ lo, /** @type {number} */ hi) {
   const [a, b] = [letterGrade(lo), letterGrade(hi)];
   return a === b ? a : `${a} / ${b}`;
+}
+
+/** How a score looks at a glance: S and A are high, B middling, C and F low (the letter is always shown too). @param {number} score */
+const tier = score => ({ S: 'high', A: 'high', B: 'mid' }[/** @type {'S'} */ (letterGrade(score)[0])] ?? 'low');
+
+/** The "?" for the results: what the roll and the letters mean, as the code works them out. */
+function gradeHelp() {
+  return helpTip('grade-results', 'how the grades work', [
+    el('p', {}, ['A stat’s roll is where it landed between the worst and best value it could have on this shape and rank. −10% is the worst, 0% is average and +10% is the best.']),
+    el('p', {}, ['The game rounds the values it shows, so the site works back from the shown value. When rounding leaves real doubt, you see a span (+8.9 to +9.2%) and both letters (A / A+).']),
+    el('p', {}, ['The letter comes from the roll: S from +9.5%, A+ from +7.5, A from +5.5, A- from +3.5, B+ from +1.5, B from −1.5, B- from −3.5, C+ from −5.5, C from −7.5, C- from −9.5, and F below that.']),
+    el('p', {}, ['The overall grade is the average roll of every stat, the curse included, turned into a letter the same way. ',
+      state.curse === 'size'
+        ? 'The curse is scored by its size, like the positives, because a big curse splices into a big stat. '
+        : 'The curse is scored by how mild it is, because a small curse hurts less. ',
+      'You can change this under Curse grading.']),
+    el('p', {}, ['A grade says how good the roll is, not whether the stat is worth having. The Community columns (where there are picks for the weapon) show that.']),
+    el('p', {}, ['"Splices into" rows show what a stat could become. They use the better of the two parents’ rolls.']),
+  ]);
 }
 
 function controls() {
@@ -168,7 +187,7 @@ function results() {
     if (into.length) name.prepend(spliceToggle(stat.id), ' ');
     return [el('tr', {}, [name, shownCell, rangeCell,
       el('td', { class: curse ? 'neg' : 'pos' }, [scoreText(sLo, sHi)]),
-      el('td', { class: 'grade' }, [gradeText(sLo, sHi)]), ...comm]),
+      el('td', { class: `grade ${tier(mid)}` }, [gradeText(sLo, sHi)]), ...comm]),
     ...(open.has(stat.id) ? into : [])];
   }).flat();
 
@@ -177,15 +196,17 @@ function results() {
     .map(h => el('th', { scope: 'col' }, [h])))]);
   const avg = averageScore(scores);
   return el('div', {}, [
-    el('p', { class: 'summary', 'data-summary': '' }, [`Shape ${shape}` + (avg === null ? '' : ` · average roll ${signed(avg)}% (${letterGrade(avg)})`)]),
+    el('div', { class: 'grade-overall summary', 'data-summary': '' }, [
+      ...(avg === null ? [] : [el('span', { class: `grade-letter ${tier(avg)}`, 'aria-hidden': 'true' }, [letterGrade(avg)])]),
+      el('div', { class: 'grade-overall-text' }, [
+        el('strong', {}, [avg === null ? 'No grade yet' : `Overall grade ${letterGrade(avg)}`]),
+        el('span', { class: 'sub' }, [(avg === null ? '' : `Average roll ${signed(avg)}% · `) + `Shape ${shape} · rank ${rank}`]),
+      ]),
+      gradeHelp(),
+    ]),
     planButton(parsed, shape),
     ...(blanks ? [el('p', { class: 'note' }, [`${blanks} stat${blanks > 1 ? "s have" : " has"} no value yet: it still counts toward the shape (as whichever sign fits the other values), but isn't graded.`])] : []),
-    el('p', { class: 'note' }, [
-      'Roll: how far each stat landed from average, from −10% (worst) to +10% (best). ',
-      state.curse === 'size'
-        ? 'The curse is scored by its size, like the positives (a big curse splices into a big stat). '
-        : 'The curse is scored by how mild it is (a small curse hurts less). ',
-      'Grades: S ≥ +9.5, A+ ≥ +7.5, A ≥ +5.5, A- ≥ +3.5, B+ ≥ +1.5, B ≥ −1.5, B- ≥ −3.5, C+ ≥ −5.5, C ≥ −7.5, C- ≥ −9.5, else F.']),
+    el('p', { class: 'note' }, ['Roll: from −10% (worst) to +10% (best). The ? above has the grade scale.']),
     tableWrap([el('table', { class: 'ranges goals' }, [head, el('tbody', {}, rows)])]),
     ...(oddities.length ? [reportLink(oddities)] : []),
   ]);
@@ -272,7 +293,7 @@ function splicesInto(stat, g, parsed, shape) {
       el('td', {}, [exact ? value : `At least ${value}`,
         ...(exact && best.from !== stat ? [el('span', { class: 'sub' }, [`${statName(best.from, cls)}'s roll is better`])] : [])]),
       el('td', { colspan: '2' }, [`${statName(stat, cls)} + ${others.map(id => statName(STAT_BY_ID[id], cls)).join(' or ')}`]),
-      el('td', { class: 'grade' }, [gradeText(rollScore(best.lo), rollScore(best.hi))]),
+      el('td', { class: `grade ${tier(rollScore((best.lo + best.hi) / 2))}` }, [gradeText(rollScore(best.lo), rollScore(best.hi))]),
       ...communityCell(s, false),
     ]);
   });
@@ -340,7 +361,8 @@ function render() {
   resultsBox = el('div', { 'aria-live': 'polite' });
   // The blank state sits above the screenshot drop zone, outside this section's own body.
   blankBox = document.getElementById('grader-blank') ?? el('div');
-  rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null), statRows(), resultsBox, copyLinkButton('v')]);
+  rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null),
+    statRows(), resultsBox, copyLinkButton('v')]);
   renderResults();
 }
 

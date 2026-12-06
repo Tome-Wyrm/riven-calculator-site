@@ -555,3 +555,16 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 .blank-state { margin: 4px 0 var(--gap); padding: 12px 14px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
 .blank-lead { margin: 0; }
 .blank-state .copy-link { margin-top: 10px; }
+
+/* The overall grade: a large letter, then what it is made of */
+.grade-overall { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.grade-letter { min-width: 2.2em; padding: 2px 8px; border-radius: var(--radius); text-align: center; font-size: 2rem; font-weight: 800; line-height: 1.2; }
+.grade-letter.high { background: var(--pos-bg); color: var(--pos-text); }
+.grade-letter.mid { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.grade-letter.low { background: var(--neg-bg); color: var(--neg-text); }
+.grade-overall-text strong { display: block; font-size: 1.1rem; }
+.grade-overall-text .sub { color: var(--muted); font-size: 0.85rem; }
+/* Each stat's grade, tinted by how good it is (the letter is always there too) */
+.goals td.grade { font-size: 1.05rem; text-align: center; }
+.goals td.grade.high { background: var(--pos-bg); color: var(--pos-text); }
+.goals td.grade.low { background: var(--neg-bg); color: var(--neg-text); }
