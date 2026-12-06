@@ -3,14 +3,16 @@
 // with Tesseract.js in the browser and the result fills the grader for checking. Tesseract is
 // loaded from a CDN only when someone first uses this, so the rest of the site stays
 // dependency-free. The image never leaves the browser (only Tesseract's code and language data
-// are downloaded).
+// are downloaded), unless the viewer chooses to send it through the share offer (src/ui/share.js).
 
 import { readScreenshot } from '../ocr-read.js';
 import { STAT_BY_ID } from '../data/stats.js';
 import { gradeRoll, inferSign, letterGrade, rollScore, shapeFor } from '../engine.js';
-import { el, statName, tableWrap } from './dom.js';
+import { el, helpTip, statName, tableWrap } from './dom.js';
 import { graderSnapshot, loadIntoGrader } from './grader.js';
 import { offerShare } from './share.js';
+import { inputs } from './inputs.js';
+import { openSection } from './sections.js';
 import { refreshTables } from './table-scroll.js';
 
 /** @type {HTMLElement} */
@@ -71,19 +73,37 @@ function showCards(cards) {
   });
   const head = el('thead', {}, [el('tr', {}, ['Card (left to right)', 'Stats', 'Average', ''].map(h => el('th', { scope: 'col' }, [h])))]);
   const what = splice ? 'a splice screen' : cycle ? 'a cycle screen' : `${cards.length} riven cards side by side`;
-  say([`Found ${what} and read each card on its own. The ${cycle ? 'new roll' : 'first card'} is in the grader above; `
+  say([`Found ${what} and read each card on its own. The ${cycle ? 'new roll' : 'first card'} is in the grader; `
     + 'open another with its button. Check the values against the screenshot.']);
   status.append(tableWrap([el('table', { class: 'ranges imports' }, [head, el('tbody', {}, rows)])]));
+  inputs.readDone();
   const missing = cards.flatMap((c, i) => c.issues.map(x => `card ${i + 1}: ${x}`));
   if (missing.length) status.append(el('p', { class: 'note warn' }, [`Couldn't read ${missing.join('; ')}.`]));
 }
 
+/** The last screenshot given, kept in memory so a failed read can be tried again without choosing the file again. @type {Blob | null} */
+let lastShot = null;
+
+/** A failed or empty read: the message, the screenshot kept, and the zone left open. @param {string} message @param {boolean} retry */
+function failed(message, retry) {
+  say([message], 'note warn');
+  if (!retry || !lastShot) return;
+  const again = el('button', { type: 'button', class: 'copy-link', 'data-key': 'ocr-retry' }, ['Try this screenshot again']);
+  again.addEventListener('click', () => { if (lastShot) showScreenshot(lastShot); });
+  status.append(el('p', { class: 'note' }, ['Your screenshot is kept. ', again, ' or drop or paste another.']));
+}
+
 /** @param {Blob} file */
 async function showScreenshot(file) {
+  // Paste and drop work anywhere on the page: show the screenshot input (and the section) whichever one was showing.
+  inputs.readStarted();
+  if (!document.getElementById('grader')?.hasAttribute('open')) openSection('v');
   say(['Reading the screenshot… (the first time also downloads the text recogniser, a few MB)']);
   try {
     // A copy in memory: a File still points at the disk, and sending it later fails if it has changed.
+    lastShot = null;
     const blob = new Blob([await file.arrayBuffer()], { type: file.type });
+    lastShot = blob;
     const read = await readScreenshot(blob);
     setTimeout(refreshTables, 0);   // (after the results below are drawn)
     const raw = el('details', {}, [el('summary', {}, ['Text that was read']), el('pre', { class: 'ocr-raw' }, [read.text])]);
@@ -96,19 +116,20 @@ async function showScreenshot(file) {
     }
     const { rows, rank, issues, positives } = read;
     if (!rows.length) {
-      say(['No riven stats found in that image. Try a tighter crop around the riven card.'], 'note warn');
+      failed('No riven stats found in that image. Try a tighter crop around the riven card, then drop or paste it again.', false);
       status.append(raw);
       return;
     }
     loadIntoGrader({ weapon: read.weapon?.name ?? '', cls: read.cls, rank: rank ?? 8, rows });
+    inputs.readDone();
 
     const found = rows.map(r => `${r.value} ${STAT_BY_ID[r.statId].name}`).join(', ');
-    say([`Read ${read.weapon?.name ?? 'a riven'}${rank === null ? '' : `, rank ${rank}`}: ${found}. Check the values above.`],
+    say([`Read ${read.weapon?.name ?? 'a riven'}${rank === null ? '' : `, rank ${rank}`}: ${found}. Check them against your screenshot.`],
       issues.length ? 'note warn' : 'note');
     if (read.market) {
       status.append(el('p', { class: 'note warn' }, [
         "This looks like a warframe.market listing, not the game: its stat boxes don't read well, so some may be missing. "
-        + 'Check the values above against the listing, or use a screenshot from the game.']));
+        + 'Check the values in the grader against the listing, or use a screenshot from the game.']));
     }
     if (read.twoCards) {
       status.append(el('p', { class: 'note warn' }, [
@@ -136,22 +157,34 @@ async function showScreenshot(file) {
       }),
     });
   } catch (e) {
-    say([e instanceof Error ? e.message : String(e)], 'note warn');
+    failed(e instanceof Error ? e.message : String(e), true);
   }
 }
 
 /** @param {DataTransfer | null} dt */
 const imageFrom = dt => [...(dt?.files ?? [])].find(f => f.type.startsWith('image/'));
 
-/** @param {HTMLElement} container */
-export function mountOcr(container) {
+/** What leaves the browser, for the "?" beside the zone. Matches the code: ocr-read.js, share.js. */
+const privacyTip = () => [
+  el('p', {}, ['The image is read in your browser and is not uploaded.']),
+  el('p', {}, ['The first time, your browser downloads the text-reading code and its English language data from public CDNs (the code comes from cdn.jsdelivr.net). That is a download only: nothing about your image goes with it.']),
+  el('p', {}, ['After a read, a small card offers to send the screenshot and the values as test data. It sends nothing unless you press "Send anonymously". Then the image (if it is under 8 MB), the stats it read, your corrections, the text it read and this page’s address go to the site’s Discord. "Don’t ask again" turns the card off (it remembers that in your browser).']),
+];
+
+/**
+ * @param {HTMLElement} container  the drop zone's place
+ * @param {HTMLElement} statusBox  where the read's result goes (after the grader, so the grader leads once a read is done)
+ */
+export function mountOcr(container, statusBox) {
   const file = /** @type {HTMLInputElement} */ (el('input', { type: 'file', accept: 'image/*', 'aria-label': 'Riven screenshot' }));
   file.addEventListener('change', () => { const f = file.files?.[0]; if (f) showScreenshot(f); });
   const zone = el('div', { class: 'drop-zone', tabindex: '0' }, [
     el('strong', {}, ['Grade from a screenshot']),
     el('span', {}, [' — drop an image here, paste one (Ctrl+V), or ']),
     el('label', { class: 'file-link' }, ['choose a file', file]),
-    el('span', { class: 'sub' }, ['Crop close to the riven card for the best results. The image stays in your browser.']),
+    el('span', { class: 'sub' }, [
+      'Crop close to the riven card for the best results. The image is read in your browser, and you can edit the values afterwards. ',
+      helpTip('ocr-privacy', 'what leaves your browser', privacyTip())]),
   ]);
   zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
   zone.addEventListener('dragleave', () => zone.classList.remove('over'));
@@ -180,5 +213,6 @@ export function mountOcr(container) {
     if (f) { e.preventDefault(); showScreenshot(f); }
   });
   status = el('div', { 'aria-live': 'polite' });
-  container.replaceChildren(zone, status);
+  statusBox.replaceChildren(status);
+  container.replaceChildren(zone);
 }

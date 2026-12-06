@@ -39,7 +39,7 @@ test('splice lookup and picks', () => {
 
 test('the leads are the plain drafts from the design doc', () => {
   assert.match(LEAD.g, /^Choose a weapon and a stat, enter the value you want/);
-  assert.match(LEAD.v, /^Drop or paste a screenshot above/);
+  assert.match(LEAD.v, /^Read a screenshot, enter the stats by hand/);
   assert.match(LEAD.p, /^Choose the riven you want/);
   assert.match(LEAD.rSplice, /^Enter the value the game shows/);
   assert.match(LEAD.a, /^Pick a weapon/);

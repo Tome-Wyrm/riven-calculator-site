@@ -556,6 +556,17 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 .blank-lead { margin: 0; }
 .blank-state .copy-link { margin-top: 10px; }
 
+/* Riven grader: the input choice (Screenshot, Manual, Inventory) and, after a read, the line that folds it away */
+.input-choice { margin-bottom: 10px; }
+.input-choice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.input-label { color: var(--muted); }
+.segmented.input-mode button { min-height: 2.5rem; padding: 6px 16px; }
+.segmented.input-mode button[aria-checked="true"] { font-weight: 700; }
+.results-bar { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.results-bar .copy-link { margin-top: 0; }
+.import-privacy { margin: 0 0 12px; }
+.manual-hint { margin: 0 0 8px; }
+
 /* The overall grade: a large letter, then what it is made of */
 .grade-overall { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .grade-letter { min-width: 2.2em; padding: 2px 8px; border-radius: var(--radius); text-align: center; font-size: 2rem; font-weight: 800; line-height: 1.2; }
@@ -568,3 +579,12 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 .goals td.grade { font-size: 1.05rem; text-align: center; }
 .goals td.grade.high { background: var(--pos-bg); color: var(--pos-text); }
 .goals td.grade.low { background: var(--neg-bg); color: var(--neg-text); }
+
+/* Manual entry on a narrow screen: the stat takes a line, the value, padlock and remove sit under it, touch-sized */
+@media (max-width: 600px) {
+  .grade-rows { justify-items: stretch; }
+  .grade-row { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .grade-row .field.target { flex: 1 1 8em; }
+  .grade-row .field.target input { width: 100%; }
+}
+@media (pointer: coarse) { .grade-row .icon-button { width: 2.75rem; height: 2.75rem; } }

@@ -14,6 +14,7 @@ import { statPicker } from './combobox.js';
 import { LEAD, isBlankGrader } from '../blank.js';
 import { decodeExample } from '../examples.js';
 import { sectionBinding } from './binding.js';
+import { inputs } from './inputs.js';
 import { openSection } from './sections.js';
 import { fitRows } from '../choices.js';
 import { MAX_ROWS, decodeGrader, encodeGrader } from '../url-v1.js';
@@ -362,6 +363,7 @@ function render() {
   // The blank state sits above the screenshot drop zone, outside this section's own body.
   blankBox = document.getElementById('grader-blank') ?? el('div');
   rerender(root, () => [controls(), ...[overrideLine(bind)].filter(x => x !== null),
+    el('p', { class: 'note manual-hint' }, ['Pick each stat and type its value as the game shows it, for example +267.2 or x1.6. Tick the padlock on a stat you locked in the game.']),
     statRows(), resultsBox, copyLinkButton('v')]);
   renderResults();
 }
@@ -370,6 +372,7 @@ function render() {
 function loadExample() {
   Object.assign(state, decodeExample('v', state));
   hiddenRows = [];
+  inputs.openedInGrader();   // the grader's rows must be showing, whichever input was
   if (!bind.carry(state.weapon, state.cls)) render();
   focusSummary(root);
 }

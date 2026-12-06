@@ -4,9 +4,10 @@
 import { WEAPONS_UPDATED } from './data/weapons.js';
 import { mountRanges } from './ui/ranges.js';
 import { mountCalculator } from './ui/calculator.js';
-import { mountGrader } from './ui/grader.js';
+import { graderSnapshot, mountGrader } from './ui/grader.js';
 import { mountImporter } from './ui/importer.js';
 import { mountOcr } from './ui/ocr.js';
+import { mountInputs } from './ui/inputs.js';
 import { mountPlanner } from './ui/planner.js';
 import { mountPicks } from './ui/picks.js';
 import { initHash, watchHash } from './ui/hash.js';
@@ -32,7 +33,8 @@ mountPicks(byId('advisor-body'));
 mountPlanner(byId('planner-body'));
 mountGrader(byId('grader-body'));
 mountImporter(byId('import-body'));
-mountOcr(byId('ocr-body'));
+mountOcr(byId('ocr-body'), byId('ocr-status'));
+mountInputs(byId('grader-input'), graderSnapshot().rows.length > 0);
 byId('weapons-updated').textContent = WEAPONS_UPDATED;
 
 // `linked.target` (for the open rule, see src/ui/sections.js) is the link's `s` (or a v1 single-prefix link's section). The bar was already rewritten

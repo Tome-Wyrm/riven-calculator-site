@@ -1,14 +1,16 @@
 // @ts-check
 // Inventory import: grades every riven in a WFHelper/game inventory JSON or an AlecaFrame
 // lastData.dat, using the exact rolls stored in each riven's fingerprint. Everything is read in
-// the browser; the file never leaves the machine.
+// the browser; the file never leaves the machine (only the rivens it read, and only if the viewer
+// presses "Send anonymously" on the share offer, src/ui/share.js).
 
 import { STAT_BY_ID } from '../data/stats.js';
 import { displayValue, format, letterGrade, shapeFor } from '../engine.js';
 import { extractRivens, readInventoryFile, unwrapInventory } from '../import.js';
-import { el, statName, tableWrap } from './dom.js';
+import { el, helpTip, statName, tableWrap } from './dom.js';
 import { loadIntoGrader } from './grader.js';
 import { offerShare } from './share.js';
+import { inputs } from './inputs.js';
 import { refreshTables } from './table-scroll.js';
 import { averageScore, importedScore } from '../ui-math.js';
 
@@ -19,8 +21,13 @@ const signed = (/** @type {number} */ x) => `${x < 0 ? '-' : '+'}${Math.abs(x).t
 
 /** @type {HTMLElement} */
 let root;
-/** @type {HTMLElement} */
+/** The results. An error never clears them: the last good import stays under the message. @type {HTMLElement} */
 let out;
+/** The message above the results: reading, or what went wrong and what to do. @type {HTMLElement} */
+let msg;
+
+/** @param {string} text @param {string} [cls] */
+const say = (text, cls = 'note') => msg.replaceChildren(el('p', { class: cls }, [text]));
 
 /**
  * Display text and grade for each stat, at the riven's own rank.
@@ -54,13 +61,16 @@ function showRivens(rivens, veiled) {
 
   const rows = graded.map(({ r, stats, avg }) => {
     const load = el('button', { type: 'button', class: 'copy-link' }, ['Open in grader']);
-    load.addEventListener('click', () => loadIntoGrader({
+    load.addEventListener('click', () => {
+      inputs.openedInGrader();   // show the grader's rows (the import stays here for when you come back)
+      loadIntoGrader({
       weapon: r.knownWeapon ? r.weapon : '',
       cls: r.cls ?? 'rifle',
       rank: r.rank,
       rows: stats.filter(d => d.stat && d.value !== null)
         .map(d => ({ statId: /** @type {any} */ (d.stat).id, value: (/** @type {number} */ (d.value)).toFixed(d.stat?.unit === 'mult' ? 2 : 1) })),
-    }));
+      });
+    });
     const info = [`rank ${r.rank}`, r.mr ? `MR ${r.mr}` : '', `${r.rerolls} reroll${r.rerolls === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
     const cells = [
       el('th', { scope: 'row' }, [r.weapon, el('span', { class: 'sub' }, [info])]),
@@ -78,6 +88,7 @@ function showRivens(rivens, veiled) {
     `${rivens.length} riven${rivens.length === 1 ? '' : 's'}` + (veiled ? ` (+${veiled} veiled)` : '') + ', best average first. Grades use the exact rolls, so no rounding.'])];
   if (unknown) notes.push(el('p', { class: 'note warn' }, [`${unknown} riven(s) have a weapon or stat this site doesn't recognise yet.`]));
   const head = el('thead', {}, [el('tr', {}, ['Riven', 'Stats', 'Average', ''].map(h => el('th', { scope: 'col' }, [h])))]);
+  msg.replaceChildren();
   out.replaceChildren(...notes, tableWrap([el('table', { class: 'ranges imports' }, [head, el('tbody', {}, rows)])]));
   // Only the rivens read (weapon, rank, cycles, exact rolls), never the inventory itself.
   offerShare({
@@ -98,14 +109,14 @@ function showRivens(rivens, veiled) {
 function useInventory(inventory) {
   const { rivens, veiled } = extractRivens(inventory);
   if (!rivens.length) {
-    out.replaceChildren(el('p', { class: 'note warn' }, [`No unveiled rivens found${veiled ? ` (${veiled} veiled)` : ''}.`]));
+    say(`No unveiled rivens found${veiled ? ` (${veiled} still veiled)` : ''}. A veiled riven has no stats yet: unveil it in the game, export again, and choose the file again.`, 'note warn');
     return;
   }
   showRivens(rivens, veiled);
 }
 
 /** @param {unknown} err */
-const fail = err => out.replaceChildren(el('p', { class: 'note warn' }, [err instanceof Error ? err.message : String(err)]));
+const fail = err => say(`${err instanceof Error ? err.message : String(err)} Choose another file or paste the JSON below.`, 'note warn');
 
 /** @param {HTMLElement} container */
 export function mountImporter(container) {
@@ -114,8 +125,9 @@ export function mountImporter(container) {
   file.addEventListener('change', async () => {
     const f = file.files?.[0];
     if (!f) return;
-    out.replaceChildren(el('p', { class: 'note' }, [`Reading ${f.name}…`]));
+    say(`Reading ${f.name}…`);
     try { useInventory(await readInventoryFile(await f.arrayBuffer())); } catch (e) { fail(e); }
+    file.value = '';   // so the same file can be chosen again after fixing it
     refreshTables();
   });
   const paste = /** @type {HTMLTextAreaElement} */ (el('textarea', {
@@ -124,15 +136,25 @@ export function mountImporter(container) {
   paste.addEventListener('input', () => {
     if (!paste.value.trim()) return;
     const inv = unwrapInventory(paste.value) ?? unwrapInventory(`{"Upgrades":[${paste.value.trim().replace(/,\s*$/, '')}]}`);
-    if (inv) useInventory(inv); else fail('That doesn’t look like inventory JSON (or a list of its Upgrades entries).');
+    if (inv) useInventory(inv); else say('That doesn’t look like inventory JSON (or a list of its Upgrades entries). Paste the whole text, or choose the file instead.', 'note warn');
   });
-  out = el('div', { 'aria-live': 'polite' });
+  msg = el('div', { 'aria-live': 'polite' });
+  out = el('div');
   root.replaceChildren(
-    el('h3', {}, ['Import your rivens']),
+    el('h3', {}, ['Import your whole inventory']),
     el('p', { class: 'note' }, [
-      'Load a WFHelper inventory export or game inventory JSON, or AlecaFrame’s lastData.dat ',
-      '(in %LOCALAPPDATA%\\AlecaFrame). It’s read in your browser; nothing is uploaded.']),
+      'This grades every unveiled riven in your inventory at once, using the exact rolls the game stored. ',
+      'To grade a single riven, use Screenshot or Manual instead.']),
+    el('p', { class: 'note' }, [
+      'Use a WFHelper inventory export or game inventory JSON, or AlecaFrame’s lastData.dat (in %LOCALAPPDATA%\\AlecaFrame).']),
     el('div', { class: 'controls' }, [el('label', { class: 'field' }, [el('span', {}, ['File']), file])]),
     paste,
+    el('p', { class: 'note import-privacy' }, [
+      'Your file is read in your browser and is not uploaded. ',
+      helpTip('import-privacy', 'what leaves your browser', [
+        el('p', {}, ['The file is opened and read in your browser. It is not uploaded, and nothing is downloaded to read it (AlecaFrame files are decrypted in your browser too).']),
+        el('p', {}, ['After an import, a small card offers to send the rivens it read as test data. It sends nothing unless you press "Send anonymously". Then only the rivens go to the site’s Discord: each one’s weapon, rank, rerolls, mastery requirement and exact rolls, plus this page’s address. The file itself and the rest of your inventory do not. "Don’t ask again" turns the card off (it remembers that in your browser).']),
+      ])]),
+    msg,
     out);
 }
