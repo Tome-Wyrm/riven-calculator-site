@@ -90,13 +90,19 @@ export function statPicker(labelText, options, value, onChange, opts = {}) {
     } else input.removeAttribute('aria-activedescendant');
   }
 
-  /** @param {import('./combo-model.js').ComboEvent} ev @returns {boolean} whether the key's default must be stopped */
-  function dispatch(ev) {
+  /** @param {import("./combo-model.js").ComboEvent} ev @param {boolean} [afterPointer] hold the change back while a button is down @returns {boolean} whether the key default must be stopped */
+  function dispatch(ev, afterPointer = false) {
     const before = state.committed;
     const r = reduce(state, ev, items);
     state = r.state;
     paint();
-    if (r.commit !== undefined && r.commit !== before) onChange(r.commit);
+    if (r.commit !== undefined && r.commit !== before) {
+      const value = r.commit;
+      // Only the change is held back while a button is down (it re-renders the section, which would swallow
+      // the click). The box itself settles at once, by the same rule as Tab, and the change still goes out
+      // if the click's own handler has already replaced this box.
+      if (afterPointer && pointerDown) afterRelease.push(() => onChange(value)); else onChange(value);
+    }
     return !!r.prevent;
   }
 
@@ -111,10 +117,7 @@ export function statPicker(labelText, options, value, onChange, opts = {}) {
     if (dispatch({ type: 'key', key: e.key, altKey: e.altKey })) e.preventDefault();
   });
   // After the focus has moved on: a pick made on blur re-renders the section, and that must not eat the Tab.
-  input.addEventListener('blur', () => {
-    const commit = () => { if (input.isConnected) dispatch({ type: 'blur' }); };
-    setTimeout(() => { if (pointerDown) afterRelease.push(commit); else commit(); }, 0);
-  });
+  input.addEventListener('blur', () => setTimeout(() => { if (input.isConnected) dispatch({ type: 'blur' }, true); }, 0));
   // mousedown, not click: the box keeps focus, so the blur rule does not fire first.
   list.addEventListener('mousedown', e => {
     e.preventDefault();

@@ -164,3 +164,13 @@ test('blur: an exact label wins over the single-match rule', () => {
   assert.equal(r2.commit, 'critChance');
   assert.equal(reduce({ ...s, text: 'crit' }, { type: 'blur' }, opts).commit, undefined);
 });
+
+test('blur by click and blur by Tab are the same event: exact label, then a single partial match', () => {
+  const opts = [...O, { value: 'parryAngle', label: 'Parry Angle' }];
+  const typed = text => ({ ...initialState(opts, ''), open: true, typed: true, text });
+  assert.equal(reduce(typed('parry'), { type: 'blur' }, opts).commit, 'parryAngle');   // one option showing, not the full name
+  assert.equal(reduce(typed('parry angle'), { type: 'blur' }, opts).commit, 'parryAngle');
+  assert.equal(reduce(typed('imp'), { type: 'blur' }, opts).commit, 'impact');
+  assert.equal(reduce(typed('crit'), { type: 'blur' }, opts).commit, undefined);       // two showing: dropped
+  assert.equal(reduce(typed('zzz'), { type: 'blur' }, opts).commit, undefined);
+});
