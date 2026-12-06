@@ -176,10 +176,13 @@ export function setupHelp() {
       /** @type {HTMLElement | null} */ (d.querySelector('summary'))?.focus();
     }
   });
-  document.addEventListener('click', e => {
-    const t = /** @type {Node | null} */ (e.target);
-    for (const d of opened()) if (!t || !d.contains(t)) d.open = false;
-  });
+  // A click or focus landing outside an open help closes it, whichever way the viewer moved (Tab included).
+  for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, e => {
+      const t = /** @type {Node | null} */ (e.target);
+      for (const d of opened()) if (!t || !d.contains(t)) d.open = false;
+    });
+  }
   // `toggle` does not bubble: listen in the capture phase.
   document.addEventListener('toggle', e => {
     const d = /** @type {HTMLDetailsElement} */ (e.target);
