@@ -6,7 +6,7 @@
 import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, displayValue, rollScore, letterGrade } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, shapeHelp, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
+import { CLASS_LABEL, shapeHelp, helpTip, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
@@ -72,8 +72,11 @@ const touched = { statId: false, spStat: false };
 const VIEW_NOTE = {
   table: 'Every stat’s possible positive and negative values for a weapon class.',
   compare: 'One stat’s range on each of the four shapes, side by side.',
-  splice: 'Enter a stat and value from a riven you have to see what it can splice into.',
+  splice: 'Enter a stat and value from one parent riven to see what it can splice into.',
 };
+
+/** The technical part of the Splice lookup, behind its "?". */
+const SPLICE_HELP = 'Enter the value the game shows on that parent riven, not a ±10% roll percentage. Type a curse with its minus sign, like -58.5. Pick that riven’s shape and rank, because the same value is a different roll on each. The table lists the stats it can splice into and the least value each one inherits. The other parent may give a better roll, so a result can be higher.';
 
 function controls() {
   const set = (/** @type {Partial<typeof state>} */ patch) => { Object.assign(state, patch); render(); };
@@ -248,7 +251,7 @@ function render() {
   ({ weapon: state.weapon, cls: state.cls } = bind.effective());
   const body = state.view === 'table' ? tableView() : state.view === 'splice' ? spliceView() : compareView();
   const blank = state.view === 'splice' && parseShown(state.spValue) === null && isBlankSplice({ spValue: state.spValue, spStatTouched: touched.spStat });
-  rerender(root, () => [...(blank ? [blankState({ lead: LEAD.rSplice, example: loadExample })] : []), controls(), ...[overrideLine(bind)].filter(x => x !== null), el('div', { class: 'note view-note' }, [VIEW_NOTE[state.view]]), body, copyLinkButton('r')]);
+  rerender(root, () => [...(blank ? [blankState({ lead: LEAD.rSplice, example: loadExample })] : []), controls(), ...[overrideLine(bind)].filter(x => x !== null), el('div', { class: 'note view-note' }, [VIEW_NOTE[state.view], ...(state.view === 'splice' ? [' ', helpTip('splice-lookup', 'the splice lookup', SPLICE_HELP)] : [])]), body, copyLinkButton('r')]);
   saveFields('r', encodeRanges({ ...state, ...(touched.statId ? {} : { statId: DEFAULT_STAT.statId }), ...(touched.spStat ? {} : { spStat: DEFAULT_STAT.spStat }) }));
 }
 
