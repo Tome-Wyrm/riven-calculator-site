@@ -4,7 +4,7 @@
 import { CLASSES, MAX_RANK, ORDINARY, SHAPES, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, evaluateGoal, format, quirks, rollScore, weaponCanRoll } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, shapeHelp, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap, shapeBanner } from './dom.js';
+import { CLASS_LABEL, helpTip, SHAPE_NOTATION, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap, shapeBanner } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { statPicker } from './combobox.js';
@@ -82,6 +82,9 @@ let fitKey = '';
 /** Whether the viewer has picked the stat. Until then it follows the class (the first stat) and is not written to the link. */
 let statTouched = false;
 
+/** The "?" on the calculator's shape banner. */
+const CONVERT_HELP = 'The same roll shows a different value on each shape. This only changes how the value you type converts to the ±10% roll, and back. It does not choose which shapes are checked: the results list every shape.';
+
 function controls() {
   const set = (/** @type {Partial<typeof state>} */ patch) => { Object.assign(state, patch); render(); };
   const stats = statOptions([...ORDINARY, ...SPLICED], state.cls, ipsOf(state.weapon), false);
@@ -133,7 +136,7 @@ function controls() {
     select('Rank', ranks, String(state.rank), v => set({ rank: Number(v) })),
   ]);
   // The shape the Value and Roll boxes convert on, on a line of its own.
-  return el('div', {}, [row, shapeBanner('calc-shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {any} */ (v) }), undefined, { help: shapeHelp('shape-calc') })]);
+  return el('div', {}, [row, shapeBanner('calc-shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {any} */ (v) }), undefined, { title: 'Shape for roll conversion', help: helpTip('shape-calc', 'the roll conversion shape', [el('p', {}, [CONVERT_HELP]), el('p', {}, [SHAPE_NOTATION])]) })]);
 }
 
 function results() {
