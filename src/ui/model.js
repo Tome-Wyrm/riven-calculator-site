@@ -352,7 +352,7 @@ export function modelBlock(weapon, cls, rerender) {
   const aboutBox = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs model-section', ...(isOpen('model-about') ? { open: '' } : {}) }, [el('summary', {}, ['How builds are judged']), about]));
   aboutBox.addEventListener('toggle', () => setOpen('model-about', aboutBox.open));
   const result = studyOf(input, rerender);
-  if (result === 'pending') return [head, controls, ...sections, aboutBox, el('p', { class: 'note busy' }, ['Working out the builds…'])];
+  if (result === 'pending') return [head, controls, ...sections, aboutBox, el('p', { class: 'note busy' }, ['Working out the builds… This runs a simulation live on your device, so it can take a while (longer on a phone or an older computer).'])];
   if ('error' in result) return [head, controls, ...sections, el('p', { class: 'note warn' }, [`The model failed: ${result.error}`])];
 
   const community = (/** @type {string} */ id, /** @type {boolean} */ negative) => {
