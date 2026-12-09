@@ -54,12 +54,12 @@ const shown = format;
 /** "Roll ≥ 74%" style description of the u-interval that meets the goal. @param {ShapeResult} r */
 const rollNeeded = r => rollNeededText(r, state.op);
 
-/** "×1.62 (off by 0.02)" with the percent it acts like under it, for a faction stat. @param {import('../data/stats.js').Stat} stat @param {ShapeResult} r */
+/** The closest value, then muted lines under it: the percent it acts like (a faction stat) and "Off by 0.02". @param {import('../data/stats.js').Stat} stat @param {ShapeResult} r */
 function closestText(stat, r) {
-  const off = `(off by ${(r.delta ?? 0).toFixed(stat.unit === 'mult' ? 2 : 1)})`;
-  if (stat.unit !== 'mult') return [`${format(stat, r.closest ?? 0)} ${off}`];
+  const off = el('span', { class: 'sub' }, [`Off by ${(r.delta ?? 0).toFixed(stat.unit === 'mult' ? 2 : 1)}`]);
+  if (stat.unit !== 'mult') return [format(stat, r.closest ?? 0), off];
   const f = factionDisplay(r.closest ?? 0);
-  return [`${f.main} ${off}`, el('span', { class: 'sub' }, [f.percent])];
+  return [f.main, el('span', { class: 'sub' }, [f.percent]), off];
 }
 
 /** @param {ShapeResult} r @param {import('../data/stats.js').Stat} stat */
