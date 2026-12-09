@@ -1572,6 +1572,7 @@ Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from th
   would show +195.1%) and Zenith (+292.6% Slash; 1.5 x 0.013333 would show +292.5%) settle it for guns too: Impact,
   Puncture and Slash are a flat 0.02 on every class, and the old 0.01333 / 0.013333 / 0.0133 split is gone.
   The Vinquibus melee riven (+195.1% Puncture; 1.5 x 0.01333 would show +194.6%) confirms melee Puncture.
+  The Obex riven (-117.1% Impact as a curse; 1.5 x 0.0133 would show -116.8%) confirms curses use it too.
   Archguns are taken as 0.015 (1.5 x 0.01), unchecked. A scratch script that lists which inventory rivens would
   show a different number under two candidate coefficients found these: of seven IPS rivens, five could tell. The grader's
   pre-Tau check now grades the value against `pre45` directly. The same riven's curse used the tag

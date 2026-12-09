@@ -123,6 +123,10 @@ const INGAME_U45 = [
   // Vinquibus melee, ++, rank 8: melee Puncture 0.02 too (1.5 x 0.01333 would show +194.6%).
   ['puncture',        'melee', '++', '+',  65769889, '+195.1%'],
   ['additionalCombo', 'melee', '++', '+', 837879988, '+73.7%'],
+  // Obex, ++-, rank 8: a curse at 0.02 (1.5 x 0.0133 would show -116.8%).
+  ['damage',          'melee', '++-', '+',  973737259, '+264.5%'],
+  ['heat',            'melee', '++-', '+',  625524962, '+135.9%'],
+  ['impact',          'melee', '++-', '-', 1046153858, '-117.1%'],
 ];
 
 test('in-game rivens after Update 45 match the display text', () => {
