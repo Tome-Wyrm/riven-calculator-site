@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node --test",
     "baseline": "node tools/baseline.mjs",
-    "serve": "python -m http.server 8000"
+    "serve": "python tools/serve.py 8000"
   },
   "devDependencies": {
     "tesseract.js": "^5.1.1"
