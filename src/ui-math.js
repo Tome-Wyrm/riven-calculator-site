@@ -37,9 +37,15 @@ export function valueOfScore(stat, score, { cls, shape, rank, target }) {
   let sign = target === null ? '+' : inferSign(stat, cls, target);
   if (!canRoll(stat, cls, shape, sign)) sign = sign === '+' ? '-' : '+';
   if (!canRoll(stat, cls, shape, sign)) return null;
-  const v = displayValue(stat, cls, shape, /** @type {Sign} */ (sign), u, rank);
+  const s = /** @type {Sign} */ (sign);
   const step = stat.unit === 'mult' ? 100 : 10;
-  return Math.round(v * step) / step;
+  // Round to the nearest step, but never past either end of the range: a +10% roll whose exact
+  // value is ×1.446 fills in ×1.44, not ×1.45, which no roll reaches (the goal would read as
+  // impossible). The 1e-9 keeps an end that is already on a step, such as 1.40, as it is.
+  const ends = [0, 1].map(x => displayValue(stat, cls, shape, s, x, rank) * step);
+  const lo = Math.ceil(Math.min(...ends) - 1e-9), hi = Math.floor(Math.max(...ends) + 1e-9);
+  const n = Math.round(displayValue(stat, cls, shape, s, u, rank) * step);
+  return (lo <= hi ? Math.min(hi, Math.max(lo, n)) : n) / step;
 }
 
 /** A roll on the grader's ±10% scale (−10% worst, +10% best): "+6.9200%". @param {number} u */

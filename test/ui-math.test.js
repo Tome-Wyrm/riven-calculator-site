@@ -29,8 +29,22 @@ function REF_valueOf(stat, score, state) {
   if (!canRoll(stat, state.cls, state.shape, sign)) return null;
   const v = displayValue(stat, state.cls, state.shape, sign, u, state.rank);
   const step = stat.unit === 'mult' ? 100 : 10;
-  return Math.round(v * step) / step;
+  // Changed from the old page on purpose: the result is kept inside the range (see valueOfScore).
+  const e = [0, 1].map(x => displayValue(stat, state.cls, state.shape, sign, x, state.rank) * step);
+  const lo = Math.ceil(Math.min(...e) - 1e-9), hi = Math.floor(Math.max(...e) + 1e-9);
+  const n = Math.round(v * step);
+  return (lo <= hi ? Math.min(hi, Math.max(lo, n)) : n) / step;
 }
+
+test('calculator: a typed roll fills in a value some roll reaches, even at ±10%', () => {
+  for (const cls of CLASSES) for (const shape of SHAPE_ORDER) for (const target of [null, -30]) {
+    const state = { cls, shape, rank: 8, target };
+    for (const stat of ORDINARY) for (const sc of [-10, -9.99, 0, 9.99, 10]) {
+      const v = valueOfScore(stat, sc, state);
+      if (v !== null) assert.notEqual(rollOfValue(stat, v, state), null, `${stat.id} ${sc} ${cls} ${shape} → ${v}`);
+    }
+  }
+});
 const REF_roll = u => { const x = rollScore(u); return `${x < 0 ? '-' : '+'}${Math.abs(x).toFixed(4)}%`; };
 function REF_rollNeeded(r, op) {
   if (!r.feasible || !r.uInterval) return '—';
