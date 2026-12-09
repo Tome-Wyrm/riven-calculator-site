@@ -7,7 +7,7 @@ names given in brackets here.
 ## 1. In progress
 
 - [ ] **Tau in the gun and melee model** (Update 45): Tau as a damage type (the Sensate mods are in the mod list
-      with Tau as a note), Bind / Marrow / Rend from IPS + Tau mods (a riven's IPS counts, seen in game; and the chat claim about negative IPS under
+      with Tau as a note), Bind / Marrow / Rend from IPS + Tau mods (a riven's IPS counts, seen in game; one below -100% doesn't combine; and the chat claim about negative IPS under
       -100%), and Tau stacks raising status chance in the fight model. Mechanics in docs/history.md, "Update 45: Tau".
 - [ ] **Update 45's new gun mods, the rest**: the Kinbound set bonus (x1.25 with both) and their Sentient damage (no
       Sentient enemy in the model); the Mercy Kill weak point mods and Point Attraction are notes. Once WFCD / Underframe have the new mods,
