@@ -87,10 +87,16 @@ const ELEMENT = [0.01, 0.01, 0.01, 0.0133, 0.01];
 /**
  * Update 45: Tau (2026-12-09) raised riven Impact, Puncture and Slash x1.5. Their rows below are the values from
  * before it, which in-game screenshots pinned down (0.01333 against 0.013333); each keeps them as `pre45`.
- * Not yet checked in game: whether the x1.5 lands on the coefficient (as here) or on the shown value.
+ * Melee is 0.02, not 1.5 x 0.0133: a Magistar riven read on 2026-12-09 shows +190.5% Impact (+++-, rank 8), where
+ * 0.02 gives 190.52 and 0.01995 gives 190.05. Melee Puncture and Slash take 0.02 by the same token (same old value).
+ * Guns are 1.5 x their old values until a roll shows otherwise.
  */
 export const IPS_U45 = 1.5;
-const ips = (/** @type {number[]} */ row) => ({ b: perClass(row.map(x => x * IPS_U45)), pre45: perClass(row) });
+const IPS_U45_MELEE = 0.02;
+const ips = (/** @type {number[]} */ row) => ({
+  b: perClass(row.map((x, i) => (i === 4 ? IPS_U45_MELEE : x * IPS_U45))),
+  pre45: perClass(row),
+});
 
 /** The 32 ordinary (rollable) stats. */
 export const ORDINARY = [

@@ -96,6 +96,22 @@ test('more in-game rivens across shapes match the display text', () => {
   }
 });
 
+// After Update 45: Magistar (PaladinMaceWeapon), +++-, rank 8, read 2026-12-09 without a reroll since the patch.
+// Decides melee IPS = 0.02 (1.5 x 0.0133 would show +190.0%).
+const INGAME_U45 = [
+  ['impact',      'melee', '+++-', '+', 219338343, '+190.5%'],
+  ['critDamage',  'melee', '+++-', '+', 640401523, '+103.2%'],
+  ['electricity', 'melee', '+++-', '+', 579044215, '+102.0%'], // the game drops the .0: +102%
+  ['infested',    'melee', '+++-', '-', 628512642, '×0.59'],
+];
+
+test('an in-game riven after Update 45 matches the display text', () => {
+  for (const [id, cls, shape, sign, value, text] of INGAME_U45) {
+    const d = displayValue(S[id], cls, shape, sign, fingerprintToU(value));
+    assert.equal(format(S[id], d), text, `${id} ${cls} ${shape}`);
+  }
+});
+
 test('quirks: melee crit doubles on heavies, fire rate doubles on bows only', () => {
   assert.deepEqual(quirks(S.critChance, 'melee', false), [{ label: 'Heavy attacks', factor: 2 }]);
   assert.deepEqual(quirks(S.critChance, 'rifle', false), []);

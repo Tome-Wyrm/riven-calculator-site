@@ -120,9 +120,12 @@ test('coefficients reproduce every positive ++- spreadsheet cell', () => {
   }
 });
 
-test('Update 45: Impact, Puncture and Slash are x1.5 their old coefficients, nothing else moved', () => {
+test('Update 45: Impact, Puncture and Slash are x1.5 their old coefficients (melee 0.02), nothing else moved', () => {
   for (const s of STATS) {
     if (!['impact', 'puncture', 'slash'].includes(s.id)) { assert.equal(s.pre45, undefined, s.id); continue; }
-    for (const cls of CLASSES) assert.ok(Math.abs(s.b[cls] - s.pre45[cls] * 1.5) < 1e-12, `${s.id}/${cls}`);
+    for (const cls of CLASSES) {
+      const want = cls === 'melee' ? 0.02 : s.pre45[cls] * 1.5;
+      assert.ok(Math.abs(s.b[cls] - want) < 1e-12, `${s.id}/${cls}`);
+    }
   }
 });

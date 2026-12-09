@@ -2,7 +2,7 @@
 // Riven grader: enter a riven's stats as the game shows them → each stat's roll on the community
 // ±10% scale, with a letter grade.
 
-import { CLASSES, IPS_U45, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
+import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { canRoll, weaponCanRoll, format, gradeRoll, letterGrade, range, rollScore } from '../engine.js';
 import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
@@ -177,8 +177,8 @@ function results() {
     const g = gradeRoll(stat, cls, shape, sign, /** @type {number} */ (shown), rank);
     const rangeCell = el('td', {}, [`${format(stat, r.at0)} to ${format(stat, r.at1)}`]);
     if (!g.possible) {
-      if (['impact', 'puncture', 'slash'].includes(stat.id)
-        && gradeRoll(stat, cls, shape, sign, /** @type {number} */ (shown) * IPS_U45, rank).possible) preTau = true;
+      if (stat.pre45
+        && gradeRoll({ ...stat, b: stat.pre45 }, cls, shape, sign, /** @type {number} */ (shown), rank).possible) preTau = true;
       oddities.push(`${format(stat, /** @type {number} */ (shown))} ${statName(stat, cls)} is outside the range ${format(stat, r.at0)} to ${format(stat, r.at1)} (${shape}, rank ${rank})`);
       return el('tr', {}, [name, shownCell, rangeCell, el('td', { class: 'miss', colspan: '2' }, ['Outside the range: check the value or the rank']), ...comm]);
     }

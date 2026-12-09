@@ -13,8 +13,8 @@ names given in brackets here.
 - [ ] **Update 45's new gun mods** once WFCD / Underframe have them: the Caustic corrosive mods, Focus Fire /
       Overkill / Crack Shot, the mercy-kill weak point mods, Kinbound Hornet Strike / Gunslinger (x1.33 to Sentients).
       Re-run `node tools/build-mods.mjs`, and drop `tools/data/patch-overrides.json` entries upstream now agrees with.
-- [ ] **Check in game** (Update 45): a riven's Impact / Puncture / Slash at x1.5 (coefficient or shown value?),
-      and whether Piercing Caliber, Breach Loader, Bore and Auger Strike give +180% Puncture or Impact.
+- [ ] **Check in game** (Update 45): a gun riven's Impact / Puncture / Slash, to tell 1.5 x the old coefficient
+      from 0.02 (melee turned out 0.02); a melee Puncture or Slash roll, to confirm it took 0.02 like Impact.
 - [ ] **Multi-card screens in the review page and `expected.json`.** The reader already splits an unveil, splice or
       cycle ("roll") screen into cards (`cards` in `src/ocr-read.js`), but the review page can only flag the image as
       `twoCards`, so those images give no answers to test. Review each card from the reader's split, store a list of

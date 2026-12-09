@@ -1553,17 +1553,25 @@ on flat typed arrays now: the Felarx case dropped from 11 s to 2 s.
 Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from the forum post's HTML).
 
 - **Riven Impact, Puncture and Slash x1.5.** `src/data/stats.js` keeps the old coefficients as `pre45` and
-  multiplies them (`IPS_U45`). The in-game screenshot tests check the old screenshots against `pre45`. Not yet
-  checked in game: whether the game multiplies the coefficient (as we do) or the shown value; the two can
-  differ by 0.1 in the display. A ++- curse at rank 8 now runs -96.2% to -117.6%, which matches stream chat's
+  multiplies them (`IPS_U45`; melee is 0.02, see below). The in-game screenshot tests check the old
+  screenshots against `pre45`. A ++- curse at rank 8 now runs -96.2% to -117.6%, which matches stream chat's
   "min negative on a ++- is 97" (unconfirmed).
 - **Grader:** an Impact, Puncture or Slash value outside the range that would fit at x1.5 shows "Your riven looks
   like it was rolled before Update 45: Tau". The general note now names Update 45 beside the Icebind hotfix.
 - **IPS mod rework:** 36 mods' new stats in `tools/data/patch-overrides.json`, which `tools/build-mods.mjs` puts
   in place of the upstream numbers (WFCD and Underframe still have the old ones). Those 36 skip the Underframe check.
   Piercing Caliber, Breach Loader, Bore and Auger Strike say "+180% Impact" in the notes, which looks like a copy
-  slip for Puncture. They're taken as Puncture until someone checks in game. Their "+1 max Puncture stacks" is a note only.
+  slip for Puncture, and the cards in game confirm Puncture. Their "+1 max Puncture stacks" is a note only.
   Meteor Crash, Nebula Bore, Astral Slash and Amar's Contempt aren't in our mod list (Archmelee / set mods).
+- **Checked in game (2026-12-09).** The four +1-stack mods' cards say +180% Puncture, as assumed. Meteor Crash,
+  Nebula Bore, Astral Slash (+150%) and Amar's Contempt (+90% Melee Damage, +60% Slash) match the notes. A
+  Magistar riven (+++-, rank 8, not rerolled since the patch, its fingerprint from a 2026-12-01 inventory) shows
+  +190.5% Impact. That decides two things: the game raised existing rivens too (it holds coefficients, not values), and
+  melee IPS is now 0.02, not 1.5 x the old 0.0133 (which would show +190.0%). Melee Puncture and Slash take
+  0.02 as well, since they shared 0.0133; guns stay at 1.5 x their old values until a gun roll is read. The grader's
+  pre-Tau check now grades the value against `pre45` directly. The same riven's curse used the tag
+  `WeaponMeleeFactionDamageInfested`, which the inventory import didn't know; it and the Grineer / Corpus
+  versions now map to the faction stats.
 - **Frames:** Brysko and Kullervo Prime, and the new Warframe, aura and augment mods, go into `FRAME_NAMES` /
   `FRAME_MOD_NAMES` via the same file, so Underframe links with them decode.
 - **Tau status** (from the wiki): Status Chance Vulnerability, x(1 + 0.1 per stack) on incoming status chance

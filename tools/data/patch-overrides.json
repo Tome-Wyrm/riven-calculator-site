@@ -16,7 +16,7 @@
   "Comet Blast":         {"effects": [{"stat": "impact", "value": 1.5}]},
 
   "Piercing Hit":        {"effects": [{"stat": "puncture", "value": 1.5}]},
-  "Piercing Caliber":    {"effects": [{"stat": "puncture", "value": 1.8}], "notes": ["+1 max stacks of Puncture Status"], "why": "The patch notes say +180% Impact for the four +1-Puncture-stack mods, which reads as a copy slip: taken as Puncture until seen in game."},
+  "Piercing Caliber":    {"effects": [{"stat": "puncture", "value": 1.8}], "notes": ["+1 max stacks of Puncture Status"], "why": "The patch notes say +180% Impact for the four +1-Puncture-stack mods, which was a copy slip: the cards in game say Puncture (checked 2026-12-09)."},
   "Flechette":           {"effects": [{"stat": "puncture", "value": 1.5}]},
   "Breach Loader":       {"effects": [{"stat": "puncture", "value": 1.8}], "notes": ["+1 max stacks of Puncture Status"]},
   "Accelerated Blast":   {"effects": [{"stat": "fireRate", "value": 0.6}, {"stat": "puncture", "value": 0.9}]},
