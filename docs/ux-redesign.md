@@ -440,3 +440,29 @@ C11 blank states · C12 Load example · C13 docs.
   reworking the splice and "can't be" rows). The `?` holds the scale, the rounding spans, how the overall grade is
   averaged and the curse setting; the long note under the table became one line.
 - Not verified in a browser (none available to the builder): see docs/phase3-firefox-check.md.
+
+## Phase 4 — what was built (fb25382)
+
+- One `:focus-visible` ring (2px accent) on every control; the special cases only move or recolour it.
+- `--on-accent` for text on the accent fill: dark-theme white on #a98bff was 2.7:1, dark text is about 6.8:1. Light is unchanged.
+- Placeholders use `--muted` (dark was 3.7:1). Checkboxes 1.1rem, 1.4rem on touch. The help `?` keeps its look but
+  gets a hit area 4px wider each side, 10px on touch. Link-buttons and the splice toggle are at least 24px tall.
+- Shape buttons carry names ("++-: 2 positives, 1 negative"). An open help shifts left to stay in the window.
+- Warnings start with ⚠ (read as "Warning:"). The Splice lookup's value box gets `aria-invalid` and points to its
+  warning. `prefers-reduced-motion` turns off transitions and smooth scrolling.
+- Audit (headless Chrome, both themes, 1280/800/390): no contrast failures, no unnamed controls, no skipped headings,
+  no page overflow. Hand check: the "Phase 4 hand check" artifact.
+
+## Phase 5 — automated checks (2026-12-08, at fb25382)
+
+- `npm test`: 485 pass. `npm run baseline`: nothing moved against 2026-11-10.
+- Headless Chrome, no console errors or warnings in any run:
+  - Shared weapon reaches all five sections; "Only here" overrides one; one and two overrides survive in links and
+    reloads; a shared change leaves an override alone; unticking reverts it; the hash drops the override.
+  - Links open just the sections they name; v1 links (r., g., p., v.) still decode; six malformed hashes load a clean
+    page; `#planner` opens and scrolls to it; open sections are kept in localStorage only, never in the hash.
+  - The page uses replaceState, so Back and Forward leave the page rather than step through edits.
+  - "Load example" is offered only in a blank section and sets that section's own weapon; the others keep theirs.
+  - Screenshot paste and drop (on Manual, on Inventory, with the grader closed) read the Cinta fixture; an inventory
+    file imports (4 rivens, 1 veiled) and "Open in grader" and "Plan from this riven" carry the riven on.
+- Left for the owner: Firefox, Safari, Pale Moon and the best-effort browsers (5.3), and the post-deploy smoke test.
