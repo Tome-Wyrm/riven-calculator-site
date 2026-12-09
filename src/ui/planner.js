@@ -247,7 +247,7 @@ function controls() {
   }, restore);
   Object.assign(state, fit.fields);
   stash = fit.stash;
-  const shown = shownBoxes(state.shape);
+  const shown = shownBoxes(state.shape, !!state.spliced);
   const picked = state.shape !== '';
 
   const recipes = state.spliced ? /** @type {string[][]} */ (STAT_BY_ID[state.spliced].from).filter(r => r.every(id => positive.includes(id))) : [];
@@ -684,7 +684,7 @@ let blankBox;
 function renderResults() {
   // The plan and the link see only the boxes the shape shows; the others keep their values in `state`.
   const real = { ...state };
-  Object.assign(state, maskTarget(state, state.shape));
+  Object.assign(state, maskTarget(state, state.shape, !!state.spliced));
   try {
     resultsBox.replaceChildren(results());
     blankBox.replaceChildren(...(isBlankPlanner(state) ? [blankState({ lead: real.shape ? LEAD.p : LEAD.pShape, example: loadExample })] : []));

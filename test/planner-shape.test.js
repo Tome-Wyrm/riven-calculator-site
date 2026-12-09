@@ -13,6 +13,11 @@ test('shownBoxes: each shape shows the boxes it has', () => {
   assert.deepEqual(shownBoxes('+++'), { positives: 3, negative: false });
   assert.deepEqual(shownBoxes('+++-'), { positives: 3, negative: true });
   assert.deepEqual(shownBoxes('any'), { positives: 3, negative: true });
+  // A spliced stat takes a positive box.
+  assert.deepEqual(shownBoxes('+++-', true), { positives: 2, negative: true });
+  assert.deepEqual(shownBoxes('++', true), { positives: 1, negative: false });
+  assert.deepEqual(shownBoxes('any', true), { positives: 2, negative: true });
+  assert.deepEqual(shownBoxes('', true), { positives: 0, negative: false });
 });
 
 test('maskTarget: hidden boxes are emptied, shown ones kept, the input untouched', () => {
