@@ -6,7 +6,7 @@
 import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, displayValue, rollScore, letterGrade } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
-import { CLASS_LABEL, shapeHelp, helpTip, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
+import { CLASS_LABEL, shapeName, shapeHelp, helpTip, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
 import { store } from './store.js';
 import { sectionBinding } from './binding.js';
@@ -97,14 +97,15 @@ function controls() {
   ];
   if (state.view === 'splice') {
     const opts = spOpts;
-    items.push(el('span', { class: 'shape-field' }, [segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })), shapeHelp('shape-ranges')]));
+    items.push(el('span', { class: 'shape-field' }, [segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) }), undefined, undefined, undefined, { names: shapeName }), shapeHelp('shape-ranges')]));
     items.push(statPicker('Stat', opts, state.spStat, v => { touched.spStat = true; set({ spStat: v }); }));
-    const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', value: state.spValue, placeholder: 'e.g. -58.5', inputmode: 'decimal', 'aria-label': 'Value shown', 'data-key': 'sp-value' }));
+    const input = /** @type {HTMLInputElement} */ (el('input', { type: 'text', value: state.spValue, placeholder: 'e.g. -58.5', inputmode: 'decimal', 'aria-label': 'Value shown', 'data-key': 'sp-value',
+      ...(spProblem() ? { 'aria-invalid': 'true', 'aria-describedby': SP_PROBLEM } : {}) }));
     // After the focus has moved on (with Tab, `change` comes first, and the re-render must not take the focus back).
     input.addEventListener('change', () => { const v = input.value; setTimeout(() => set({ spValue: v }), 0); });
-    items.push(el('label', { class: 'field' }, [el('span', {}, ['Value shown']), input]));
+    items.push(el('label', { class: 'field target' }, [el('span', {}, ['Value shown']), input]));
   } else if (state.view === 'table') {
-    items.push(el('span', { class: 'shape-field' }, [segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) })), shapeHelp('shape-ranges')]));
+    items.push(el('span', { class: 'shape-field' }, [segmented('Shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) }), undefined, undefined, undefined, { names: shapeName }), shapeHelp('shape-ranges')]));
   } else {
     const opts = statOpts;
     items.push(statPicker('Stat', opts, state.statId, v => { touched.statId = true; set({ statId: v }); }));
@@ -213,17 +214,29 @@ function compareView() {
  * spliced stat takes the better of its two parents' rolls, so with the other parent unknown it
  * is at least this roll's value, up to the best roll.
  */
+/** The id of the lookup's warning, which the value box points to (aria-describedby) while the value is wrong. */
+const SP_PROBLEM = 'sp-problem';
+
+/** Whether the value typed in the lookup is wrong for the stat and shape (the view then shows a warning). */
+function spProblem() {
+  const shown = parseShown(state.spValue);
+  if (shown === null) return false;
+  const stat = STAT_BY_ID[state.spStat];
+  const sign = /** @type {Sign} */ (shown < 0 ? '-' : '+');
+  return !canRoll(stat, state.cls, state.shape, sign) || !gradeRoll(stat, state.cls, state.shape, sign, shown, state.rank).possible;
+}
+
 function spliceView() {
   const stat = STAT_BY_ID[state.spStat];
   const { cls, shape, rank } = state;
   const shown = parseShown(state.spValue);
   if (shown === null) return isBlankSplice({ spValue: state.spValue, spStatTouched: touched.spStat }) ? el('div') : el('p', { class: 'note' }, [LEAD.rSplice]);
   const sign = /** @type {Sign} */ (shown < 0 ? '-' : '+');
-  if (!canRoll(stat, cls, shape, sign)) return el('p', { class: 'note warn' }, [`${statName(stat, cls)} can't be ${sign === '+' ? 'positive' : 'negative'} on a ${shape} riven.`]);
+  if (!canRoll(stat, cls, shape, sign)) return el('p', { class: 'note warn', id: SP_PROBLEM }, [`${statName(stat, cls)} can't be ${sign === '+' ? 'positive' : 'negative'} on a ${shape} riven.`]);
   const g = gradeRoll(stat, cls, shape, sign, shown, rank);
   if (!g.possible) {
     const r = range(stat, cls, shape, sign, rank);
-    return el('p', { class: 'note warn' }, [`${format(stat, shown)} is outside ${format(stat, r.at0)} to ${format(stat, r.at1)} (${shape}, rank ${rank}).`]);
+    return el('p', { class: 'note warn', id: SP_PROBLEM }, [`${format(stat, shown)} is outside ${format(stat, r.at0)} to ${format(stat, r.at1)} (${shape}, rank ${rank}).`]);
   }
   const rows = splicesOf(stat.id, cls).map(s => {
     const partners = partnersOf(s, stat.id).map(id => statName(STAT_BY_ID[id], cls));

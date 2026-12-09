@@ -17,7 +17,7 @@ import { refreshTables } from './table-scroll.js';
 import { BUFFS, BUFF_GROUPS } from '../data/buffs.js';
 import { buildOf, buildSlug, buildsFor } from '../buffs.js';
 import { picksFor, communityFit } from '../picks.js';
-import { el, statName, segmented, select, tableWrap } from './dom.js';
+import { el, statName, segmented, select, tableWrap, shapeName } from './dom.js';
 import { loadTargetIntoPlanner } from './planner.js';
 import { isOpen, setOpen } from './open-parts.js';
 
@@ -262,7 +262,7 @@ export function modelBlock(weapon, cls, rerender) {
   };
   const roles = ROLES.filter(([id]) => id !== 'slam' || isMelee);
   const controls = el('div', { class: 'controls model-controls' }, [
-    el('div', { class: 'field' }, [el('span', {}, ['Shape']), segmented('Shape', SHAPE_ORDER, s.shape, v => set({ shape: /** @type {Shape} */ (v) }))]),
+    el('div', { class: 'field' }, [el('span', {}, ['Shape']), segmented('Shape', SHAPE_ORDER, s.shape, v => set({ shape: /** @type {Shape} */ (v) }), undefined, undefined, undefined, { names: shapeName })]),
     ...(evolutions.length ? [el('div', { class: 'field' }, [el('span', {}, ['Incarnon']), segmented('Incarnon', takesAdapter(weapon) ? ['normal', 'off', 'on'] : ['off', 'on'], incarnon,
       v => set({ incarnon: /** @type {'normal' | 'off' | 'on'} */ (v), mode: -1 }), v => ({ normal: 'No adapter', off: takesAdapter(weapon) ? 'Adapter, normal fire' : 'Normal fire', on: 'Incarnon' })[v] ?? v,
       v => ({ normal: 'The plain gun, no Incarnon Genesis adapter: no perks', off: 'The evolutions’ perks, never transforming', on: 'The evolutions’ perks: charge the gauge, transform, fire the form dry, again' })[v] ?? v)])] : []),

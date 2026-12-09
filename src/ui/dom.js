@@ -2,6 +2,7 @@
 // Small DOM helpers shared by the UI views.
 
 import { WEAPONS } from '../data/weapons.js';
+import { SHAPES } from '../data/stats.js';
 import { weaponCanRoll } from '../engine.js';
 import { linkTo } from './hash.js';
 import { weaponLabel } from './binding.js';
@@ -33,6 +34,14 @@ export function tableWrap(kids) {
   const frag = document.createDocumentFragment();
   frag.append(el('div', { class: 'strip-wrap table-cues' }, [wrap]), proxy);
   return frag;
+}
+
+/** A shape button's spoken name: the symbols alone can be skipped by a screen reader. "++-: 2 positives, 1 negative".
+ * @param {string} sh */
+export function shapeName(sh) {
+  const s = SHAPES[/** @type {keyof typeof SHAPES} */ (sh)];
+  if (!s) return sh;
+  return `${sh}: ${s.positives} positives${s.negatives ? `, ${s.negatives} negative` : ''}`;
 }
 
 /** @param {Stat} stat @param {WeaponClass} cls */
@@ -84,7 +93,7 @@ export function shapeBanner(id, shapes, value, onChange, disabled = () => false,
   const buttons = shapes.map((sh, i) => {
     const b = el('button', {
       type: 'button', role: 'radio', 'aria-checked': String(sh === value), 'data-key': `Shape|${sh}`,
-      tabindex: i === tabbable ? '0' : '-1', title: `A ${sh} riven`, ...(stop[i] ? { disabled: '' } : {}),
+      tabindex: i === tabbable ? '0' : '-1', title: `A ${sh} riven`, 'aria-label': shapeName(sh), ...(stop[i] ? { disabled: '' } : {}),
     }, [sh]);
     b.addEventListener('click', () => onChange(sh));
     b.addEventListener('keydown', e => {
@@ -229,6 +238,17 @@ export function helpTip(key, name, content) {
   return d;
 }
 
+/** An open help floats beside its "?": shift it left as far as needed to stay inside the window (on a narrow
+ * screen it sits in the text flow and needs nothing). @param {HTMLDetailsElement} d */
+function keepOnScreen(d) {
+  const body = /** @type {HTMLElement | null} */ (d.querySelector('.help-body'));
+  if (!body) return;
+  body.style.left = '';
+  if (getComputedStyle(body).position !== 'absolute') return;
+  const over = body.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+  if (over > 0) body.style.left = `${-over}px`;
+}
+
 /** Once, at load: Esc closes the open help and puts focus back on its "?", a click outside closes it, and only one is open at a time. */
 export function setupHelp() {
   const opened = () => /** @type {HTMLDetailsElement[]} */ ([...document.querySelectorAll('details.help[open]')]);
@@ -251,6 +271,7 @@ export function setupHelp() {
     const d = /** @type {HTMLDetailsElement} */ (e.target);
     if (!d.matches?.('details.help') || !d.open) return;
     for (const o of opened()) if (o !== d) o.open = false;
+    keepOnScreen(d);
   }, true);
 }
 
