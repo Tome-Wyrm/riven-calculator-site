@@ -88,11 +88,11 @@ export function solveU(stat, cls, shape, sign, target, rank = MAX_RANK) {
 }
 
 /**
- * Formats a display value the way the game does: signed, 1 decimal (faction: ×, 2 decimals).
+ * Formats a display value: signed, 1 decimal (faction: ×, 2 decimals; the game writes an "x").
  * @param {Stat} stat @param {number} display @param {number} [decimals]
  */
 export function format(stat, display, decimals) {
-  if (stat.unit === 'mult') return `x${display.toFixed(decimals ?? 2)}`;
+  if (stat.unit === 'mult') return `×${display.toFixed(decimals ?? 2)}`;
   const sign = display < 0 ? '-' : '+';
   const n = Math.abs(display).toFixed(decimals ?? 1);
   const unit = { pct: '%', pctNeg: '%', sec: 's', m: 'm', flat: '' }[stat.unit];

@@ -48,8 +48,8 @@ const pct = (/** @type {number} */ x) => `${(x * 100).toFixed(x > 0 && x < 0.01 
 
 const roll = rollText;
 
-/** A value as the calculator shows it: engine `format` with the ASCII "x" of a multiplier as "×". Display only. @param {import('../data/stats.js').Stat} stat @param {number} v */
-const shown = (stat, v) => format(stat, v).replace(/^x/, '×');
+/** A value as the calculator shows it (engine `format`). */
+const shown = format;
 
 /** "Roll ≥ 74%" style description of the u-interval that meets the goal. @param {ShapeResult} r */
 const rollNeeded = r => rollNeededText(r, state.op);

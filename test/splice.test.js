@@ -195,8 +195,8 @@ test('planner golden: Viral on a +++- shotgun riven', () => {
 test('intervalText: one number inside the game rounding, else a span', () => {
   assert.equal(intervalText(S.critChance, 100.04, 100.06), '+100.1%');
   assert.equal(intervalText(S.critChance, 100, 101), '+100.0% to +101.0%');
-  assert.equal(intervalText(S.grineer, 1.5, 1.504), 'x1.50');
-  assert.equal(intervalText(S.grineer, 1.5, 1.52), 'x1.50 to x1.52');
+  assert.equal(intervalText(S.grineer, 1.5, 1.504), '×1.50');
+  assert.equal(intervalText(S.grineer, 1.5, 1.52), '×1.50 to ×1.52');
 });
 
 const GOLD = {"alone":[["corrosive",false,"toxin","+97.2%"],["gas",false,"toxin","+97.2%"],["viral",false,"toxin","+97.2%"]],"withCold":[["corrosive",false,"toxin","+97.2%"],["gas",false,"toxin","+97.2%"],["viral",true,"cold","+105.3%"]],"curse":[["weakpointCrit",false,"critChance","+389.2% to +389.6%"]],"ranges":[["ammoEfficiency",["recoil"],"+65.4% to +65.7%","+73.5%"],["reloadWhileHolstered",["reloadSpeed","magazine"],"+130.9% to +131.3%","+147.0%"]],"at":"+99.9% toxin or +99.9% cold","between":"+101.2% to +101.4% toxin or +101.2% to +101.4% cold","rollToxin100":0.4382714014413426,"rollCurse60":-1.1328619404732436,"rollRecoil130":0.3634491918033284};
