@@ -266,6 +266,9 @@ function controls() {
       'The target is the riven you want to end up with: the stats you want, the curse you want (if any), and its shape. '
       + 'Leave a box empty if you do not care about that stat. The plan finds the cheapest way to get all of it.')),
     el('p', { class: 'note' }, ['The stats you want, the curse (if any) and the shape.']),
+    // Until a shape is picked the rest of the form is hidden, so say that a riven sent here (or in the link) is waiting.
+    ...(!picked && state.from === 'mine' && current().shape
+      ? [el('p', { class: 'note' }, [`Your ${current().shape} riven is loaded. Pick the target's shape to plan from it.`])] : []),
     shapeBanner('plan-shape', SHAPE_ORDER, state.shape, v => set({ shape: /** @type {Shape} */ (v) }),
       v => v !== state.shape && !shapeFits(/** @type {Shape} */ (v), state), { help: shapeHelp('shape-plan') }),
     // The cheapest-shape search: plans every shape that can hold the target and keeps the cheapest.
