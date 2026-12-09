@@ -38,6 +38,16 @@ function weaponsFor(compat) {
   if (/ Prime$/.test(compat)) return WEAPON_STATS[compat] ? [compat] : [];
   return WEAPON_KIND.filter(([n]) => n === compat || n.match(VARIANT)?.[1] === compat).map(([n]) => n);
 }
+/** Class compats with a slice cut out: the cut is PE++'s notWith AOE tag (a beam like the Glaxion takes Mending Shot). */
+const CLASS_ALIAS = { 'Rifle (No Aoe)': 'Rifle', 'Pistol (No Aoe)': 'Pistol' };
+/** Mods whose compat names no weapon ("Unique"): their weapons, from the wiki (checked 2026-12-09). */
+const MOD_WEAPONS = {
+  'Adhesive Blast': ['Ogris', 'Penta', 'Secura Penta', 'Carmine Penta', 'Tenet Ferrox', 'Tenet Envoy', 'Tonkor', 'Torid', 'Zarr', 'Helstrum'],
+};
+const compatOf = (/** @type {any} */ m) => CLASS_ALIAS[/** @type {keyof typeof CLASS_ALIAS} */ (m.compatName)] ?? m.compatName;
+const isClass = (/** @type {any} */ m) => CLASS_COMPAT.includes(compatOf(m));
+/** @param {any} m @returns {string[]} */
+const weaponsOf = m => (MOD_WEAPONS[/** @type {keyof typeof MOD_WEAPONS} */ (m.name)] ?? []).filter(n => WEAPON_STATS[n]).concat(m.name in MOD_WEAPONS ? [] : weaponsFor(m.compatName));
 /** Melee mods' stats in the riven's ids: Melee Damage is Damage, Attack Speed is Fire Rate. */
 const MELEE_STAT = { meleeDamage: 'damage', attackSpeed: 'fireRate' };
 
@@ -69,8 +79,8 @@ const ufNames = new Set(/** @type {any[]} */ (uf.data.mods).map(m => lc(m['Local
 // under /Expert/ too (Galvanized Steel is .../Melee/Expert/WeaponCritChanceSPMod).
 /** Weapon-type and augment mods whose weapon the model doesn't have (companion weapons, Tomes…): left out. */
 const noWeapon = new Set();
-const fits = (/** @type {any} */ m) => CLASS_COMPAT.includes(m.compatName)
-  || (WEAPON_MOD_TYPES.test(m.type) && (weaponsFor(m.compatName).length > 0 || (noWeapon.add(`${m.name} (${m.compatName})`), false)));
+const fits = (/** @type {any} */ m) => isClass(m)
+  || (WEAPON_MOD_TYPES.test(m.type) && (weaponsOf(m).length > 0 || (noWeapon.add(`${m.name} (${m.compatName})`), false)));
 const candidates = /** @type {any[]} */ (wfcd.data).filter(m => m.levelStats?.length
   && !/PvP|Conclave|Beginner|Intermediate|Riven/i.test(m.uniqueName) && fits(m)
   && !(/\/Expert\//.test(m.uniqueName) && !/^(Primed|Galvanized) /.test(m.name)));
@@ -221,8 +231,8 @@ for (const m of mods) {
   const excl = (ufIncompat.get(lc(m.name)) ?? []).filter((/** @type {string} */ n) => !/^Flawed /.test(n))
     .map((/** @type {string} */ n) => ourName.get(lc(n)) ?? n);
   rows.push({
-    name: m.name, compat: m.compatName, drain: m.baseDrain, rank: m.fusionLimit,
-    ...(CLASS_COMPAT.includes(m.compatName) ? {} : { weapons: weaponsFor(m.compatName) }),
+    name: m.name, compat: compatOf(m), drain: m.baseDrain, rank: m.fusionLimit,
+    ...(isClass(m) ? {} : { weapons: weaponsOf(m) }),
     effects, ...(unread.length ? { notes: unread } : {}), ...(excl.length ? { excl } : {}),
     ...(tags.compatibilityTags?.length ? { needs: tags.compatibilityTags } : {}),
     ...(tags.incompatibilityTags?.length ? { notWith: tags.incompatibilityTags } : {}),

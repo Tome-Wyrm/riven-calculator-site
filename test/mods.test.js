@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readLine, readStats } from '../tools/lib/mod-text.mjs';
 import { GUN_MODS } from '../src/data/mods.js';
+import { WEAPON_STATS } from '../src/data/weapon-stats.js';
 
 const mod = (name, compat) => GUN_MODS.find(m => m.name === name && (!compat || m.compat === compat));
 const value = (name, stat, compat) => mod(name, compat)?.effects.find(e => e.stat === stat)?.value;
@@ -112,4 +113,14 @@ test('augments and weapon-type mods carry the weapons they fit', () => {
   // Update 45 values for Archmelee and set mods.
   assert.equal(value('Meteor Crash', 'impact'), 1.5);
   assert.equal(value("Amar's Contempt", 'slash'), 0.6);
+});
+
+test('Mending Shot and Energizing Shot fit their class but not AoE weapons; Adhesive Blast its own list', () => {
+  // The optimiser skips them (no damage), but a typed-in build needs them.
+  assert.equal(mod('Mending Shot').compat, 'Rifle');
+  assert.equal(mod('Energizing Shot').compat, 'Pistol');
+  assert.ok(mod('Mending Shot').notWith.includes('AOE') && mod('Energizing Shot').notWith.includes('AOE'));
+  assert.ok(!WEAPON_STATS.Glaxion.tags.includes('AOE')); // beams take Mending Shot
+  assert.ok(mod('Adhesive Blast').weapons.includes('Tonkor'));
+  assert.ok(!mod('Adhesive Blast').weapons.includes('Kuva Tonkor'));
 });
