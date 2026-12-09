@@ -513,6 +513,10 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 /* Stat search box (combobox) */
 .field.combo { align-items: center; }
 .combo-box { position: relative; display: inline-block; min-width: 0; }
+/* A real minimum on the box, which never shrinks below it (Chrome counts the input, with its percentage
+   max-width, as zero wide), so a squeezed row wraps the comparison buttons after it onto the next line. */
+.field.combo { flex-shrink: 0; max-width: 100%; }
+.field.combo .combo-box { min-width: 11em; }
 .combo-box input {
   font: inherit;
   width: 16em;
@@ -549,7 +553,7 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 .combo-option:hover { background: var(--border); }
 .combo-option[aria-selected="true"]:hover { background: var(--accent); }
 .combo-empty { padding: 6px 10px; color: var(--muted); font-style: italic; }
-@media (max-width: 600px) { .field.combo { flex: 1; } .combo-box { flex: 1; } .combo-box input { width: 100%; } }
+@media (max-width: 600px) { .field.combo { flex: 1 0 auto; } .combo-box { flex: 1; } .combo-box input { width: 100%; } }
 
 /* Blank state: what a section shows while it is empty */
 .blank-state { margin: 4px 0 var(--gap); padding: 12px 14px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); }
