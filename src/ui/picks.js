@@ -169,6 +169,10 @@ function rowCard(row, r, pool, title, more = []) {
   ]);
 }
 
+/** Where a numbered roll comes from, on its own card (as Brozime's card says where his is from). */
+const sheetCredit = () => ['From the ', el('a', { href: PICKS_SOURCE, target: '_blank', rel: 'noopener' }, ['Rolls & Resources sheet']),
+  ` by Megrim, Valkyrial and Lia (based on the original by 44Bananas), copied ${PICKS_UPDATED}.`];
+
 /** Brozime's roll, with what his table says around it. @param {NonNullable<ReturnType<typeof brozimePick>>} b @param {number} r @param {{positive: string[], negative: string[]}} pool */
 function brozimeCard(b, r, pool) {
   const link = (/** @type {string} */ path, /** @type {string} */ text) => el('a', { href: `${BROZIME_PICKS_SOURCE}/${path}`, target: '_blank', rel: 'noopener' }, [text]);
@@ -203,12 +207,9 @@ function render() {
           + 'Each slot lists its picks best first (› = then); picks in the same group are about as good. '
           + 'Dashed picks are spliced stats (hover for what splices into them). Click a pick to choose it, then plan that roll.']),
         ...(sheet.length ? [] : [el('p', { class: 'note' }, [`No recommendations for ${state.weapon} in the sheet yet.`])]),
-        ...sheet.map((row, r) => rowCard(row, r, pool, r === 0 ? 'Roll 1 (best)' : `Roll ${r + 1}`, [['From the Rolls & Resources sheet.']])),
+        ...sheet.map((row, r) => rowCard(row, r, pool, r === 0 ? 'Roll 1 (best)' : `Roll ${r + 1}`, [sheetCredit()])),
         ...(brozime ? [brozimeCard(brozime, sheet.length, pool)] : []),
       ];
-  const credit = el('p', { class: 'note' }, ['Numbered rolls from the ',
-    el('a', { href: PICKS_SOURCE, target: '_blank', rel: 'noopener' }, ['Rolls & Resources sheet']),
-    ` by Megrim, Valkyrial and Lia (based on the original by 44Bananas), copied ${PICKS_UPDATED}.`]);
   const warning = el('p', { class: 'note warn picks-warning' }, [
     'This section is unfinished. Its numbers may be wrong and their accuracy is not guaranteed: use it at your own risk.']);
   // The damage model is the costly part: build it only while the section is open (see mountPicks).
@@ -219,7 +220,7 @@ function render() {
     ...(isBlankPicks(state.weapon) ? [blankState({ lead: LEAD.a })] : []),
     el('div', { class: 'controls' }, [weaponPicker(WEAPONS, state.weapon, (weapon, cls) => bind.pick(weapon, cls)), onlyHereToggle(bind)]),
     ...[overrideLine(bind)].filter(x => x !== null),
-    ...body, credit,
+    ...body,
     ...(state.weapon && !isBlankPicks(state.weapon) ? [el('p', { class: 'note' }, [ANALYSIS_LEAD]), analysisBlock(state.weapon, state.cls)] : []),
     copyLinkButton('a')]);
   saveFields('a', state.weapon ? encodeModel(modelState) : {});
