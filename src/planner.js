@@ -39,6 +39,8 @@ export const FLAT_COST = cycleCost(99);          // 3,500
 export const OP_TEXT = { gte: '≥', lte: '≤', eq: '=' };
 /** The most wanted stats (alternatives and splice parents included) a plan follows: states double with each. */
 export const MAX_TRACKED = 6;
+/** The most cycles the quantiles are stepped through exactly; past that the tail is extrapolated. */
+const QUANTILE_STEPS = 200000;
 const binom = (/** @type {number} */ n, /** @type {number} */ k) => {
   if (k < 0 || k > n) return 0;
   let r = 1;
@@ -594,38 +596,61 @@ export function planBuild(t, current = null) {
   let done = 0, cycles = 0, cur = dist;
   const doneIdx = best.keys.map((/** @type {string} */ k) => best.isDone(best.states.get(k)));
   const absorb = () => cur.reduce((s, p, i) => s + (doneIdx[i] ? p : 0), 0);
+  // The policy's moves as flat arrays (state i goes to to[k] with odds pr[k], k from off[i] to
+  // off[i+1]): a rare target is stepped through tens of thousands of cycles.
+  const n = cur.length;
+  const flatten = (/** @type {(a: any) => boolean} */ moves) => {
+    const off = new Int32Array(n + 1), to = [], pr = [];
+    for (let i = 0; i < n; i++) {
+      const a = best.table[i][best.policy[i]];
+      if (a && moves(a)) for (const [j, q] of a.next) { to.push(j); pr.push(q); }
+      else { to.push(i); pr.push(1); }
+      off[i + 1] = to.length;
+    }
+    return { off, to: Int32Array.from(to), pr: Float64Array.from(pr) };
+  };
+  const cycleMoves = flatten(() => true), spliceMoves = flatten(a => a.lock === 'SPLICE');
+  let spare = new Float64Array(n);
+  const move = (/** @type {{off: Int32Array, to: Int32Array, pr: Float64Array}} */ { off, to, pr }) => {
+    const next = spare.fill(0);
+    for (let i = 0; i < n; i++) {
+      const p = cur[i];
+      if (p) for (let k = off[i]; k < off[i + 1]; k++) next[to[k]] += p * pr[k];
+    }
+    spare = cur;
+    cur = next;
+  };
   // Splices are free: apply them without counting a cycle (a riven that can splice into the
   // target right away needs 0 cycles).
-  const splice = () => {
-    for (let pass = 0; pass < 2; pass++) {
-      const next = new Float64Array(cur.length);
-      cur.forEach((p, i) => {
-        if (!p) return;
-        const a = best.table[i][best.policy[i]];
-        if (!a || a.lock !== 'SPLICE') { next[i] += p; return; }
-        for (const [j, q] of a.next) next[j] += p * q;
-      });
-      cur = next;
-    }
-  };
+  const splice = () => { move(spliceMoves); move(spliceMoves); };
   splice();
   done = absorb();
   if (done >= 0.5) quantile.median = 0;
-  while (cycles < 200000 && done < 0.9) {
-    const next = new Float64Array(cur.length);
-    cur.forEach((p, i) => {
-      if (!p) return;
-      const a = best.table[i][best.policy[i]];
-      if (!a) { next[i] += p; return; }
-      for (const [j, q] of a.next) next[j] += p * q;
-    });
-    cur = next;
+  let before = done, hazard = 0;
+  while (cycles < QUANTILE_STEPS && done < 0.9) {
+    before = done;
+    move(cycleMoves);
     cycles++;
     splice();
     done = absorb();
     if (quantile.median < 0 && done >= 0.5) quantile.median = cycles;
+    // Once the start has washed out, each cycle finishes the same share h of the runs still going.
+    // Check h at 1024, 2048, 4096… cycles: when it hasn't moved since the last check, stop stepping.
+    if (cycles >= 1024 && (cycles & (cycles - 1)) === 0) {
+      const h = (done - before) / (1 - before);
+      if (h > 0 && Math.abs(h - hazard) <= 1e-3 * h) break;
+      hazard = h;
+    }
   }
   quantile.likely = cycles;
+  if (done < 0.9) {
+    // A rare target, not 90% done when stepping stopped: with h steady the rest of the distribution
+    // is geometric, so from `done`, reaching q takes ln((1-q)/(1-done)) / ln(1-h) more cycles.
+    const h = (done - before) / (1 - before);
+    const more = (/** @type {number} */ q) => (h > 0 ? Math.ceil(Math.log((1 - q) / (1 - done)) / Math.log1p(-h)) : Infinity);
+    if (quantile.median < 0) quantile.median = cycles + more(0.5);
+    quantile.likely = cycles + more(0.9);
+  }
   const kuvaPerCycle = best.cyclesExp > 0 ? best.kuva / best.cyclesExp : FLAT_COST;
 
   /** @type {Step[]} */

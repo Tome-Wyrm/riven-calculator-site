@@ -1538,3 +1538,12 @@ deferred a tick so Tab is not undone. Empty sections show a plain lead (src/blan
 Load example button (src/examples.js, section-only weapon, test/examples.test.js). The pinned table scrollbar
 now refreshes after OCR, importer and worker results. Design details: docs/ux-redesign.md, "What was built".
 Browser behaviour was checked by code review only.
+
+## Planner quantiles for rare targets (2026-12-09)
+
+A target rarer than the quantile walk's 200,000-cycle cap (Felarx with every goal at its best roll: about 39M
+cycles on average) showed "Half of runs within -7,000 Kuva" (the median's -1 placeholder) and the cap as "9 in
+10". Now the walk stops once the per-cycle finish rate h holds steady (checked at 1024, 2048, 4096… cycles) and
+the rest is extrapolated as geometric, so the median ≈ mean·ln 2 and 9 in 10 ≈ mean·ln 10 for such targets.
+Cut short at 300 cycles on a 400-cycle target, the extrapolation matched the exact figures. The walk also runs
+on flat typed arrays now: the Felarx case dropped from 11 s to 2 s.
