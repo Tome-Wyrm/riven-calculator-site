@@ -32,6 +32,8 @@ const pepp = await cachedJson('pepp-upgrades', 'https://raw.githubusercontent.co
 });
 /** @type {{mods: Record<string, {checked: string, exists: boolean, stats?: 'confirmed' | 'unconfirmed', note?: string}>}} */
 const inGame = JSON.parse(await readFile(new URL('./data/in-game-checks.json', import.meta.url), 'utf8'));
+/** A game update's new stats, ahead of upstream (tools/data/patch-overrides.json). @type {{mods: Record<string, {effects: any[], notes?: string[]}>}} */
+const patched = JSON.parse(await readFile(new URL('./data/patch-overrides.json', import.meta.url), 'utf8'));
 
 /** Underframe's mods by "name|compat", and incompatibilities by name. */
 // Names are matched ignoring case: DE writes "Bane Of Grineer", Underframe "Bane of Grineer".
@@ -133,14 +135,18 @@ for (const m of mods) {
   if (seen.has(key)) continue;
   seen.add(key);
   // levelStats can run past the mod's max rank: take the max rank's entry, not the last.
-  const { effects, notes: unread } = readStats(m.levelStats[Math.min(m.fusionLimit, m.levelStats.length - 1)].stats);
-  if (unread.length) notes.push(`${m.name}: ${unread.join(' / ')}`);
+  let { effects, notes: unread } = readStats(m.levelStats[Math.min(m.fusionLimit, m.levelStats.length - 1)].stats);
   // Melee Condition Overload ("+80% Melee Damage per Status Type…") adds to Melee Damage per status type,
   // which is what the gun Galvanized mods' Direct Damage does: the model treats them alike.
   if (m.compatName === 'Melee') for (const e of effects) e.stat = e.per === 'status type' && e.stat === 'meleeDamage' ? 'directDamage' : MELEE_STAT[/** @type {keyof typeof MELEE_STAT} */ (e.stat)] ?? e.stat;
+  // Changed by an update upstream hasn't caught up with: its new stats, and no Underframe check (it has the old ones).
+  const patch = patched.mods[m.name];
+  if (patch) { effects = patch.effects.map(e => ({ ...e })); unread = patch.notes ?? []; }
+  if (unread.length) notes.push(`${m.name}: ${unread.join(' / ')}`);
 
-  const other = ufMods.get(lc(key));
-  if (!other) { if (inGame.mods[m.name]?.stats !== 'confirmed') unchecked.push(m.name); }
+  const other = patch ? undefined : ufMods.get(lc(key));
+  if (patch) { /* checked against the patch notes instead */ }
+  else if (!other) { if (inGame.mods[m.name]?.stats !== 'confirmed') unchecked.push(m.name); }
   else {
     const { out, unknown } = ufStats(other);
     const plainFx = effects.filter(e => !e.on && !e.aim);

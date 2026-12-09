@@ -29,3 +29,6 @@ eng.traineddata
 # Precomputed riven studies (tools/precompute-studies.mjs): kept out until the damage model settles;
 # committed then, and re-run on releases where the game changed things.
 src/data/studies/
+
+# Full game patch notes, kept locally as a source
+docs/PatchNotes/

@@ -11,6 +11,8 @@ const cached = (/** @type {string} */ name) => JSON.parse(fs.readFileSync(path.j
 const unwrap = (/** @type {any} */ d) => d.data ?? d;
 const underframe = unwrap(cached('underframe'));
 const wfcd = /** @type {any[]} */ (Object.values(unwrap(cached('wfcd-mods'))));
+// Frames and mods a game update added before the cached Underframe data has them (tools/data/patch-overrides.json).
+const patched = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/data/patch-overrides.json'), 'utf8'));
 
 /** Always on, in words the reader below doesn't take. */
 const WORDED = {
@@ -32,8 +34,8 @@ for (const m of wfcd) {
 }
 
 const sorted = (/** @type {string[]} */ names) => [...new Set(names)].sort();
-const frames = sorted(underframe.warframes.map((/** @type {any} */ f) => f.name));
-const mods = sorted(underframe.mods.filter((/** @type {any} */ m) => ['WARFRAME', 'AURA'].includes(m.Type)).map((/** @type {any} */ m) => m['Local Name']));
+const frames = sorted([...underframe.warframes.map((/** @type {any} */ f) => f.name), ...patched.frames]);
+const mods = sorted(underframe.mods.filter((/** @type {any} */ m) => ['WARFRAME', 'AURA'].includes(m.Type)).map((/** @type {any} */ m) => m['Local Name']).concat(patched.frameMods));
 const wrapped = (/** @type {string[]} */ names) => names.map(n => JSON.stringify(n)).join(',').replace(/(.{1,110},)/g, '$1\n  ');
 
 fs.writeFileSync(path.join(ROOT, 'src/data/frame-power.js'), `// @ts-check

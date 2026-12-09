@@ -52,10 +52,11 @@ test('splice recipes match the wiki Riven Splicer table (22 rows)', () => {
 });
 
 // Independent transcription check: recompute the spreadsheet's lowest positive ++- roll (u = 0)
+// (the sheet predates Update 45: Impact, Puncture and Slash at their old coefficients, then x1.5 below)
 // for every stat and class. The math engine (Phase 2) gets its own full golden suite.
 function sheetMin(stat, cls) {
   const f = Math.fround;
-  const v = f(f(f(f(f(stat.b[cls] * 10) * (MAX_RANK + 1)) * DISPOSITION) * SHAPES['++-'].bonus) * 0.9);
+  const v = f(f(f(f(f((stat.pre45 ?? stat.b)[cls] * 10) * (MAX_RANK + 1)) * DISPOSITION) * SHAPES['++-'].bonus) * 0.9);
   switch (stat.unit) {
     case 'pct': return v * 100;
     case 'pctNeg': return -v * 100;
@@ -116,5 +117,12 @@ test('coefficients reproduce every positive ++- spreadsheet cell', () => {
       // 0.006 absorbs display rounding without hiding a mistyped coefficient.
       assert.ok(Math.abs(got - expected) < 0.006, `${id}/${cls}: got ${got.toFixed(4)}, sheet ${expected}`);
     });
+  }
+});
+
+test('Update 45: Impact, Puncture and Slash are x1.5 their old coefficients, nothing else moved', () => {
+  for (const s of STATS) {
+    if (!['impact', 'puncture', 'slash'].includes(s.id)) { assert.equal(s.pre45, undefined, s.id); continue; }
+    for (const cls of CLASSES) assert.ok(Math.abs(s.b[cls] - s.pre45[cls] * 1.5) < 1e-12, `${s.id}/${cls}`);
   }
 });

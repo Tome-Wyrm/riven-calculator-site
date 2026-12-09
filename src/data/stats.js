@@ -27,6 +27,7 @@
  * @property {string | null} prefix
  * @property {string | null} suffix
  * @property {Partial<Record<WeaponClass, number>>} b   base coefficient; missing = can't roll
+ * @property {Partial<Record<WeaponClass, number>>} [pre45]   Impact / Puncture / Slash only: b before Update 45 (x1.5)
  * @property {Unit} unit
  * @property {Polarity} polarity
  * @property {Polarity} [meleePolarity]   on melee rivens, when it differs
@@ -83,6 +84,13 @@ function stat(id, name, prefix, suffix, row, unit, polarity, extra = {}) {
 
 const ALL5 = (/** @type {number} */ x) => [x, x, x, x, x];
 const ELEMENT = [0.01, 0.01, 0.01, 0.0133, 0.01];
+/**
+ * Update 45: Tau (2026-12-09) raised riven Impact, Puncture and Slash x1.5. Their rows below are the values from
+ * before it, which in-game screenshots pinned down (0.01333 against 0.013333); each keeps them as `pre45`.
+ * Not yet checked in game: whether the x1.5 lands on the coefficient (as here) or on the shown value.
+ */
+export const IPS_U45 = 1.5;
+const ips = (/** @type {number[]} */ row) => ({ b: perClass(row.map(x => x * IPS_U45)), pre45: perClass(row) });
 
 /** The 32 ordinary (rollable) stats. */
 export const ORDINARY = [
@@ -94,9 +102,9 @@ export const ORDINARY = [
   stat('heat',              'Heat',                            'Igni',   'Pha',   ELEMENT,                                                 'pct',    'posOnly'),
   stat('toxin',             'Toxin',                           'Toxi',   'Tox',   ELEMENT,                                                 'pct',    'posOnly'),
   // Physical damage
-  stat('impact',            'Impact',                          'Magna',  'Ton',   [0.013333, 0.013333,  0.013333,  0.01,      0.0133],   'pct',    'both'),
-  stat('puncture',          'Puncture',                        'Insi',   'Cak',   [0.01333,  0.01333,   0.01333,   0.01,      0.0133],   'pct',    'both'),
-  stat('slash',             'Slash',                           'Sci',    'Sus',   [0.013333, 0.013333,  0.013333,  0.01,      0.0133],   'pct',    'both'),
+  stat('impact',            'Impact',                          'Magna',  'Ton',   [],   'pct',    'both', ips([0.013333, 0.013333,  0.013333,  0.01,      0.0133])),
+  stat('puncture',          'Puncture',                        'Insi',   'Cak',   [],   'pct',    'both', ips([0.01333,  0.01333,   0.01333,   0.01,      0.0133])),
+  stat('slash',             'Slash',                           'Sci',    'Sus',   [],   'pct',    'both', ips([0.013333, 0.013333,  0.013333,  0.01,      0.0133])),
   // Faction damage
   stat('corpus',            'Damage to Corpus',                'Manti',  'Tron',  ALL5(0.005),                                             'mult',   'both'),
   stat('grineer',           'Damage to Grineer',               'Argi',   'Con',   ALL5(0.005),                                             'mult',   'both'),

@@ -5,6 +5,9 @@ import {
   range, displayValue, format, solveU, canRoll, evaluateGoal, fingerprintToU, probability, quirks, weaponCanRoll, gradeRoll, shapeFor, rollScore, letterGrade,
 } from '../src/engine.js';
 
+// Screenshots from before Update 45 show Impact, Puncture and Slash at their old coefficients.
+const pre45 = (/** @type {any} */ stat) => (stat.pre45 ? { ...stat, b: stat.pre45 } : stat);
+
 const near = (got, want, tol, msg) =>
   assert.ok(Math.abs(got - want) < tol, `${msg}: got ${got.toFixed(4)}, want ${want}`);
 
@@ -88,7 +91,7 @@ const INGAME_SHAPES = [
 
 test('more in-game rivens across shapes match the display text', () => {
   for (const [id, cls, shape, sign, value, text] of INGAME_SHAPES) {
-    const d = displayValue(S[id], cls, shape, sign, fingerprintToU(value));
+    const d = displayValue(pre45(S[id]), cls, shape, sign, fingerprintToU(value));
     assert.equal(format(S[id], d), text, `${id} ${cls} ${shape}`);
   }
 });
@@ -114,7 +117,7 @@ test('gradeRoll: the true roll from each fingerprint lies inside the interval fr
     ...INGAME_SHAPES.map(([id, cls, shape, sign, value, text]) => [id, cls, shape, sign, value, 8, text]),
   ];
   for (const [id, cls, shape, sign, value, rank, text] of cases) {
-    const g = gradeRoll(S[id], cls, shape, sign, parseFloat(text), rank);
+    const g = gradeRoll(pre45(S[id]), cls, shape, sign, parseFloat(text), rank);
     const u = fingerprintToU(value);
     assert.ok(g.possible, `${id} ${text} possible`);
     assert.ok(g.lo - 1e-6 <= u && u <= g.hi + 1e-6, `${id} ${text}: u=${u.toFixed(4)} not in [${g.lo.toFixed(4)}, ${g.hi.toFixed(4)}]`);

@@ -2,7 +2,7 @@
 // Riven grader: enter a riven's stats as the game shows them → each stat's roll on the community
 // ±10% scale, with a letter grade.
 
-import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
+import { CLASSES, IPS_U45, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
 import { canRoll, weaponCanRoll, format, gradeRoll, letterGrade, range, rollScore } from '../engine.js';
 import { betterRoll, partnersOf, splicedValue, splicesOf } from '../splice.js';
 import { averageScore, chooseShape, parseShown, readRows, statScore } from '../ui-math.js';
@@ -157,6 +157,8 @@ function results() {
   const scores = [];
   /** @type {string[]} things worth reporting: impossible values, IPS stats the data rules out */
   const oddities = [];
+  /** An Impact, Puncture or Slash value too low now that would fit x1.5: what Update 45 did to rivens. */
+  let preTau = false;
   const rows = parsed.map(({ stat, shown, sign }) => {
     const can = state.weapon ? weaponCanRoll(stat, ipsOf(state.weapon)) : 'y';
     if (can === 'n' || can === '?') {
@@ -175,6 +177,8 @@ function results() {
     const g = gradeRoll(stat, cls, shape, sign, /** @type {number} */ (shown), rank);
     const rangeCell = el('td', {}, [`${format(stat, r.at0)} to ${format(stat, r.at1)}`]);
     if (!g.possible) {
+      if (['impact', 'puncture', 'slash'].includes(stat.id)
+        && gradeRoll(stat, cls, shape, sign, /** @type {number} */ (shown) * IPS_U45, rank).possible) preTau = true;
       oddities.push(`${format(stat, /** @type {number} */ (shown))} ${statName(stat, cls)} is outside the range ${format(stat, r.at0)} to ${format(stat, r.at1)} (${shape}, rank ${rank})`);
       return el('tr', {}, [name, shownCell, rangeCell, el('td', { class: 'miss', colspan: '2' }, ['Outside the range: check the value or the rank']), ...comm]);
     }
@@ -209,7 +213,7 @@ function results() {
     ...(blanks ? [el('p', { class: 'note' }, [`${blanks} stat${blanks > 1 ? "s have" : " has"} no value yet: it still counts toward the shape (as whichever sign fits the other values), but isn't graded.`])] : []),
     el('p', { class: 'note' }, ['Roll: from −10% (worst) to +10% (best). The ? above has the grade scale.']),
     tableWrap([el('table', { class: 'ranges goals' }, [head, el('tbody', {}, rows)])]),
-    ...(oddities.length ? [reportLink(oddities)] : []),
+    ...(oddities.length ? [reportLink(oddities, preTau)] : []),
   ]);
 }
 
@@ -322,8 +326,9 @@ const ISSUES_URL = 'https://github.com/Tome-Wyrm/riven-calculator-site/issues/ne
  * "Is this riven real?" A link to a pre-filled GitHub issue (form: .github/ISSUE_TEMPLATE/riven-report.yml).
  * A real riven the site can't explain is the best way to correct its data.
  * @param {string[]} oddities
+ * @param {boolean} [preTau]  an IPS value fits the ranges from before Update 45
  */
-function reportLink(oddities) {
+function reportLink(oddities, preTau = false) {
   // In the game's own format ("+267.2%", "x0.58"), whatever was typed.
   const stats = state.rows.filter(r => parseShown(r.value) !== null).map(r => {
     const stat = STAT_BY_ID[r.statId];
@@ -340,7 +345,9 @@ function reportLink(oddities) {
   const a = el('a', { href: `${ISSUES_URL}?${params}`, target: '_blank', rel: 'noopener' }, ['report it on GitHub']);
   return el('div', { class: 'note warn big' }, [
     el('p', {}, [el('strong', {}, ['Currently invalid riven. Please check the shape and stat values.'])]),
-    el('p', {}, ['Any riven rolled before October 22nd, 2026 (The Icebind Hotfix in the Iceblade of Narin patch) will have frozen at the old disposition values, and cannot be accurately graded by this tool.']),
+    ...(preTau ? [el('p', {}, [el('strong', {}, ['Your riven looks like it was rolled before Update 45: Tau (December 9th, 2026).']),
+      ' That update raised Impact, Puncture and Slash on rivens x1.5, and these values fit the old ranges.'])] : []),
+    el('p', {}, ['Any riven rolled before October 22nd, 2026 (The Icebind Hotfix in the Iceblade of Narin patch) will have frozen at the old disposition values, and cannot be accurately graded by this tool. Nor can Impact, Puncture or Slash values from before Update 45: Tau (December 9th, 2026), which raised them x1.5.']),
     el('p', {}, ["If these are the real values from a riven rolled since then, the site's data may be wrong: please ", a, ' with a screenshot of the riven.'])]);
 }
 

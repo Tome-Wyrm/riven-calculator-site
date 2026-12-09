@@ -6,6 +6,15 @@ names given in brackets here.
 
 ## 1. In progress
 
+- [ ] **Tau in the gun and melee model** (Update 45): the Sensate mods (+90% Tau; +120% on archguns and
+      Archmelee) once upstream has their drain, Tau as a damage type, Bind / Marrow / Rend from IPS + Tau mods (and
+      the chat claim about negative IPS under -100%), and Tau stacks raising status chance in the fight model.
+      Mechanics in docs/history.md, "Update 45: Tau".
+- [ ] **Update 45's new gun mods** once WFCD / Underframe have them: the Caustic corrosive mods, Focus Fire /
+      Overkill / Crack Shot, the mercy-kill weak point mods, Kinbound Hornet Strike / Gunslinger (x1.33 to Sentients).
+      Re-run `node tools/build-mods.mjs`, and drop `tools/data/patch-overrides.json` entries upstream now agrees with.
+- [ ] **Check in game** (Update 45): a riven's Impact / Puncture / Slash at x1.5 (coefficient or shown value?),
+      and whether Piercing Caliber, Breach Loader, Bore and Auger Strike give +180% Puncture or Impact.
 - [ ] **Multi-card screens in the review page and `expected.json`.** The reader already splits an unveil, splice or
       cycle ("roll") screen into cards (`cards` in `src/ocr-read.js`), but the review page can only flag the image as
       `twoCards`, so those images give no answers to test. Review each card from the reader's split, store a list of

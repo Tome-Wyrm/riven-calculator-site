@@ -1547,3 +1547,28 @@ cycles on average) showed "Half of runs within -7,000 Kuva" (the median's -1 pla
 the rest is extrapolated as geometric, so the median ≈ mean·ln 2 and 9 in 10 ≈ mean·ln 10 for such targets.
 Cut short at 300 cycles on a 400-cycle target, the extrapolation matched the exact figures. The walk also runs
 on flat typed arrays now: the Felarx case dropped from 11 s to 2 s.
+
+## Update 45: Tau (2026-12-09)
+
+Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from the forum post's HTML).
+
+- **Riven Impact, Puncture and Slash x1.5.** `src/data/stats.js` keeps the old coefficients as `pre45` and
+  multiplies them (`IPS_U45`). The in-game screenshot tests check the old screenshots against `pre45`. Not yet
+  checked in game: whether the game multiplies the coefficient (as we do) or the shown value; the two can
+  differ by 0.1 in the display. A ++- curse at rank 8 now runs -96.2% to -117.6%, which matches stream chat's
+  "min negative on a ++- is 97" (unconfirmed).
+- **Grader:** an Impact, Puncture or Slash value outside the range that would fit at x1.5 shows "Your riven looks
+  like it was rolled before Update 45: Tau". The general note now names Update 45 beside the Icebind hotfix.
+- **IPS mod rework:** 36 mods' new stats in `tools/data/patch-overrides.json`, which `tools/build-mods.mjs` puts
+  in place of the upstream numbers (WFCD and Underframe still have the old ones). Those 36 skip the Underframe check.
+  Piercing Caliber, Breach Loader, Bore and Auger Strike say "+180% Impact" in the notes, which looks like a copy
+  slip for Puncture. They're taken as Puncture until someone checks in game. Their "+1 max Puncture stacks" is a note only.
+  Meteor Crash, Nebula Bore, Astral Slash and Amar's Contempt aren't in our mod list (Archmelee / set mods).
+- **Frames:** Brysko and Kullervo Prime, and the new Warframe, aura and augment mods, go into `FRAME_NAMES` /
+  `FRAME_MOD_NAMES` via the same file, so Underframe links with them decode.
+- **Tau status** (from the wiki): Status Chance Vulnerability, x(1 + 0.1 per stack) on incoming status chance
+  from other sources, multiplicative with the source's chance. Up to 10 stacks, 8 s each on its own timer, and a
+  new stack past 10 replaces the oldest. Forced procs don't gain extra procs from it. New combined types: Bind
+  (Tau + Impact), Marrow (Tau + Puncture), Rend (Tau + Slash). These need an IPS mod and a Tau mod on the weapon,
+  and the weapon needs base physical damage. Tau can't roll on a riven. From stream chat (unconfirmed): IPS
+  combines with Tau only while a negative IPS is above -100%.

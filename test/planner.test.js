@@ -289,7 +289,7 @@ test('planBuild golden: the Felarx Viral plan, number for number', () => {
 test('a target rarer than the quantile steps: median and 9 in 10 extrapolated, not -1 and the cap', () => {
   // Every goal at its best roll: tens of millions of cycles on average.
   const p = planBuild({ ...VIRAL, ipsCode: 'nyy', positives: ['multishot', 'slash'], spliced: 'ammoEfficiency',
-    goals: { ammoEfficiency: { op: 'gte', value: 55.7 }, multishot: { op: 'gte', value: 148.1 }, slash: { op: 'gte', value: 148.5 } },
+    goals: { ammoEfficiency: { op: 'gte', value: 55.7 }, multishot: { op: 'gte', value: 148.1 }, slash: { op: 'gte', value: 222.7 } },   // 148.5 before Update 45's x1.5
     negGoal: { op: 'gte', value: 89.1 } });
   assert.ok(p.expectedCycles > 1e7, String(p.expectedCycles));
   // The tail is geometric: median ≈ mean·ln 2, 9 in 10 ≈ mean·ln 10.
