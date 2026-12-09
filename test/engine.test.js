@@ -96,16 +96,33 @@ test('more in-game rivens across shapes match the display text', () => {
   }
 });
 
-// After Update 45: Magistar (PaladinMaceWeapon), +++-, rank 8, read 2026-12-09 without a reroll since the patch.
+// After Update 45, rivens not rerolled since. Magistar (PaladinMaceWeapon), +++-, rank 8, read 2026-12-09 without a reroll since the patch.
 // Decides melee IPS = 0.02 (1.5 x 0.0133 would show +190.0%).
 const INGAME_U45 = [
   ['impact',      'melee', '+++-', '+', 219338343, '+190.5%'],
   ['critDamage',  'melee', '+++-', '+', 640401523, '+103.2%'],
   ['electricity', 'melee', '+++-', '+', 579044215, '+102.0%'], // the game drops the .0: +102%
   ['infested',    'melee', '+++-', '-', 628512642, '×0.59'],
+  // Sobek, ++-, rank 8, 2026-12-09: can't tell 1.5 x 0.013333 (267.078) from 0.02 (267.084).
+  ['impact',      'shotgun', '++-', '+', 532539773, '+267.1%'],
+  ['multishot',   'shotgun', '++-', '+',  48522873, '+161.6%'],
+  ['ammoMax',     'shotgun', '++-', '-', 643378851, '-54.5%'],
+  // Sporothrix, +++, rank 8: like the Sobek, fits either.
+  ['impact',      'rifle', '+++', '+', 181927173, '+151.3%'],
+  ['recoil',      'rifle', '+++', '+', 700359527, '-83.5%'],
+  ['corpus',      'rifle', '+++', '+', 851606784, '×1.43'],
+  // Vinquibus rifle (TnBayonetRifleWeapon), +++-, rank 8: decides gun IPS = 0.02 (1.5 x 0.01333 would show +195.1%).
+  ['statusChance', 'rifle', '+++-', '+', 691947666, '+104.2%'],
+  ['puncture',     'rifle', '+++-', '+', 343166119, '+195.2%'],
+  ['cold',         'rifle', '+++-', '+', 397983968, '+98.6%'],
+  ['recoil',       'rifle', '+++-', '-', 420713326, '+79.2%'],
+  // Zenith, ++-, rank 8: gun Slash 0.02 too (1.5 x 0.013333 would show +292.5%).
+  ['slash',        'rifle', '++-', '+', 1044033197, '+292.6%'],
+  ['corpus',       'rifle', '++-', '+',  840080981, '×1.71'],
+  ['multishot',    'rifle', '++-', '-',  218061326, '-50.3%'],
 ];
 
-test('an in-game riven after Update 45 matches the display text', () => {
+test('in-game rivens after Update 45 match the display text', () => {
   for (const [id, cls, shape, sign, value, text] of INGAME_U45) {
     const d = displayValue(S[id], cls, shape, sign, fingerprintToU(value));
     assert.equal(format(S[id], d), text, `${id} ${cls} ${shape}`);

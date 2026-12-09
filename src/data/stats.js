@@ -85,18 +85,15 @@ function stat(id, name, prefix, suffix, row, unit, polarity, extra = {}) {
 const ALL5 = (/** @type {number} */ x) => [x, x, x, x, x];
 const ELEMENT = [0.01, 0.01, 0.01, 0.0133, 0.01];
 /**
- * Update 45: Tau (2026-12-09) raised riven Impact, Puncture and Slash x1.5. Their rows below are the values from
+ * Update 45: Tau (2026-12-09) raised riven Impact, Puncture and Slash about x1.5. Their rows below are the values from
  * before it, which in-game screenshots pinned down (0.01333 against 0.013333); each keeps them as `pre45`.
- * Melee is 0.02, not 1.5 x 0.0133: a Magistar riven read on 2026-12-09 shows +190.5% Impact (+++-, rank 8), where
- * 0.02 gives 190.52 and 0.01995 gives 190.05. Melee Puncture and Slash take 0.02 by the same token (same old value).
- * Guns are 1.5 x their old values until a roll shows otherwise.
+ * The new values aren't 1.5 x the old ones but a flat 0.02, read off rivens in game (rank 8, not rerolled since):
+ * Magistar +190.5% Impact (1.5 x 0.0133 would show +190.0%), Vinquibus rifle +195.2% Puncture (1.5 x 0.01333:
+ * +195.1%), Zenith +292.6% Slash (1.5 x 0.013333: +292.5%). Archguns are taken as 0.015 (1.5 x 0.01) until a roll shows it.
  */
 export const IPS_U45 = 1.5;
-const IPS_U45_MELEE = 0.02;
-const ips = (/** @type {number[]} */ row) => ({
-  b: perClass(row.map((x, i) => (i === 4 ? IPS_U45_MELEE : x * IPS_U45))),
-  pre45: perClass(row),
-});
+const IPS_U45_VALUES = [0.02, 0.02, 0.02, 0.015, 0.02];
+const ips = (/** @type {number[]} */ row) => ({ b: perClass(IPS_U45_VALUES), pre45: perClass(row) });
 
 /** The 32 ordinary (rollable) stats. */
 export const ORDINARY = [

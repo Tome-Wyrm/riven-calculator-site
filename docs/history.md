@@ -1553,7 +1553,7 @@ on flat typed arrays now: the Felarx case dropped from 11 s to 2 s.
 Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from the forum post's HTML).
 
 - **Riven Impact, Puncture and Slash x1.5.** `src/data/stats.js` keeps the old coefficients as `pre45` and
-  multiplies them (`IPS_U45`; melee is 0.02, see below). The in-game screenshot tests check the old
+  puts 0.02 in their place (archgun 0.015; see below). The in-game screenshot tests check the old
   screenshots against `pre45`. A ++- curse at rank 8 now runs -96.2% to -117.6%, which matches stream chat's
   "min negative on a ++- is 97" (unconfirmed).
 - **Grader:** an Impact, Puncture or Slash value outside the range that would fit at x1.5 shows "Your riven looks
@@ -1566,9 +1566,13 @@ Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from th
 - **Checked in game (2026-12-09).** The four +1-stack mods' cards say +180% Puncture, as assumed. Meteor Crash,
   Nebula Bore, Astral Slash (+150%) and Amar's Contempt (+90% Melee Damage, +60% Slash) match the notes. A
   Magistar riven (+++-, rank 8, not rerolled since the patch, its fingerprint from a 2026-12-01 inventory) shows
-  +190.5% Impact. That decides two things: the game raised existing rivens too (it holds coefficients, not values), and
-  melee IPS is now 0.02, not 1.5 x the old 0.0133 (which would show +190.0%). Melee Puncture and Slash take
-  0.02 as well, since they shared 0.0133; guns stay at 1.5 x their old values until a gun roll is read. The grader's
+  +190.5% Impact. The game raised existing rivens too: it stores the roll, not the value. Melee IPS is now 0.02,
+  not 1.5 x the old 0.0133 (which would show +190.0%). Four more rivens from the same inventory: Sobek (+267.1%
+  Impact) and Sporothrix (+151.3%) fit either reading, but the Vinquibus rifle (+195.2% Puncture; 1.5 x 0.01333
+  would show +195.1%) and Zenith (+292.6% Slash; 1.5 x 0.013333 would show +292.5%) settle it for guns too: Impact,
+  Puncture and Slash are a flat 0.02 on every class, and the old 0.01333 / 0.013333 / 0.0133 split is gone.
+  Archguns are taken as 0.015 (1.5 x 0.01), unchecked. A scratch script that lists which inventory rivens would
+  show a different number under two candidate coefficients found these: of seven IPS rivens, five could tell. The grader's
   pre-Tau check now grades the value against `pre45` directly. The same riven's curse used the tag
   `WeaponMeleeFactionDamageInfested`, which the inventory import didn't know; it and the Grineer / Corpus
   versions now map to the faction stats.
