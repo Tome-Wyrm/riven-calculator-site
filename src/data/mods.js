@@ -273,6 +273,8 @@ export const GUN_MODS = [
   {"name":"Ice Storm","compat":"Pistol","drain":6,"rank":3,"effects":[{"stat":"magazine","value":0.4},{"stat":"cold","value":0.4}]},
   {"name":"Jolt","compat":"Pistol","drain":4,"rank":3,"effects":[{"stat":"electricity","value":0.6},{"stat":"statusChance","value":0.6}]},
   {"name":"Jugulus Spines","compat":"Pistol","drain":4,"rank":5,"effects":[{"stat":"puncture","value":1.2},{"stat":"statusChance","value":0.6}]},
+  {"name":"Kinbound Gunslinger","compat":"Pistol","drain":6,"rank":10,"effects":[{"stat":"fireRate","value":1.32},{"stat":"sentient","value":0.3}],"notes":["Kinbound set (2): with both equipped, rank 0 shows +15% Fire Rate for +12% (x1.25) and x1.3 Sentients for x1.03"],"excl":["Gunslinger"]},
+  {"name":"Kinbound Hornet Strike","compat":"Pistol","drain":6,"rank":10,"effects":[{"stat":"damage","value":2.2},{"stat":"sentient","value":0.3}],"notes":["Kinbound set (2): with both equipped, rank 0 shows +15% Fire Rate for +12% (x1.25) and x1.3 Sentients for x1.03"],"excl":["Hornet Strike"]},
   {"name":"Lethal Momentum","compat":"Pistol","drain":4,"rank":3,"effects":[{"stat":"projectileSpeed","value":0.4}],"exilus":1},
   {"name":"Lethal Torrent","compat":"Pistol","drain":6,"rank":5,"effects":[{"stat":"fireRate","value":0.6},{"stat":"multishot","value":0.6}]},
   {"name":"Magnetic Might","compat":"Pistol","drain":4,"rank":3,"effects":[{"stat":"magnetic","value":0.6},{"stat":"critDamage","value":0.4}]},

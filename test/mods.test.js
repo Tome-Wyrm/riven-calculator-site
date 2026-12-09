@@ -134,4 +134,6 @@ test("Update 45's new mods, from the cards in game", () => {
   assert.deepEqual(mod('Sensate Rounds').notes, ['+90% Tau Damage']); // until Tau is modelled
   assert.equal(mod('Sensate Barrel').drain, 4);
   assert.equal(mod('Sensate Claws'), undefined); // companions aren't modelled
+  assert.equal(value('Kinbound Hornet Strike', 'damage'), 2.2);
+  assert.deepEqual(mod('Kinbound Gunslinger').excl, ['Gunslinger']);
 });

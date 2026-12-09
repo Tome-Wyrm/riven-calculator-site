@@ -65,7 +65,9 @@
   "Exploitation":        {"compat": "Rifle", "drain": 6, "rank": 3, "effects": [], "notes": ["+300% Weakpoint Damage to enemies open to Mercy Kills"]},
   "Death Sender":        {"compat": "Shotgun", "drain": 6, "rank": 3, "effects": [], "notes": ["+300% Weakpoint Damage to enemies open to Mercy Kills"]},
   "Final Mercy":         {"compat": "Pistol", "drain": 6, "rank": 3, "effects": [], "notes": ["+300% Weakpoint Damage to enemies open to Mercy Kills"]},
-  "Point Attraction":    {"compat": "Shotgun", "drain": 6, "rank": 3, "effects": [], "notes": ["Weak Point hits apply Void Status effect with a duration of 2 sec."]}
+  "Point Attraction":    {"compat": "Shotgun", "drain": 6, "rank": 3, "effects": [], "notes": ["Weak Point hits apply Void Status effect with a duration of 2 sec."]},
+  "Kinbound Gunslinger":  {"compat": "Pistol", "drain": 6, "rank": 10, "effects": [{"stat": "fireRate", "value": 1.32}, {"stat": "sentient", "value": 0.3}], "notes": ["Kinbound set (2): with both equipped, rank 0 shows +15% Fire Rate for +12% (x1.25) and x1.3 Sentients for x1.03"], "excl": ["Gunslinger"]},
+  "Kinbound Hornet Strike": {"compat": "Pistol", "drain": 6, "rank": 10, "effects": [{"stat": "damage", "value": 2.2}, {"stat": "sentient", "value": 0.3}], "notes": ["Kinbound set (2): with both equipped, rank 0 shows +15% Fire Rate for +12% (x1.25) and x1.3 Sentients for x1.03"], "excl": ["Hornet Strike"]}
  },
  "frames": ["Brysko", "Kullervo Prime"],
  "frameMods": ["Regenerating Vitality", "Evasive Recovery", "Elemental Focus", "Sentient Training", "Rakhali's Charge", "Redline Barrage", "Undying Rampage", "Blazing Glory"]
