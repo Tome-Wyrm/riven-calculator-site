@@ -1586,11 +1586,18 @@ Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from th
   (Tau + Impact), Marrow (Tau + Puncture), Rend (Tau + Slash). These need an IPS mod and a Tau mod on the weapon,
   and the weapon needs base physical damage. Tau can't roll on a riven. From stream chat (unconfirmed): IPS
   combines with Tau only while a negative IPS is above -100%.
-  Seen in game (2026-12-09): a riven's positive Impact counts as the IPS mod. A Lenz with a +221.5% Impact riven
-  and Sensate Rounds shows Bind (Impact + Tau) 230.4 in place of Impact. It was a Prisma Lenz (56 base Impact):
-  56 x (1 + 2.215 + 0.9) = 230.44, so the IPS and Tau bonuses add up and multiply the base Impact. A negative one below -100% doesn't: a
-  Vermisplicer with a -168.7% Slash riven and Sensate Rounds shows Tau 30.6 on its own, no Rend, and no Slash (it
-  stops at 0). Whether a negative IPS above -100% (or any negative one) makes the combined type is still untested.
+  Seen in game (2026-12-09), on a Yareli loadout:
+  - Bind is the Impact damage plus the Tau damage, added like two elements combining. Tau is a share of the whole
+    base, like an element; IPS is a share of the base Impact. A Prisma Obex (105 Impact of 150) with its riven
+    (+264.5% Melee Damage, -117.1% Impact), Saxum Thorax (+20% Impact) and Sensate Strike at rank 0 (+15% Tau)
+    shows Bind 93.3: 105 x 3.645 x (1 - 0.971) + 150 x 3.645 x 0.15 = 11.2 + 82.0.
+  - A riven's positive IPS counts as the IPS mod: a Prisma Lenz (56 Impact, all of its charged shot) with a +221.5%
+    Impact riven and Sensate Rounds shows Bind 230.4 = 56 x 3.215 + 56 x 0.9.
+  - A net negative IPS combines while it's above -100%: the Obex's -97.1% Impact made Bind above.
+  - Without an IPS mod and below -100%, Tau stays on its own and the IPS stops at 0: the Obex riven alone with
+    Sensate Strike (Tau 82, no Bind, no Impact), and a Vermisplicer with a -168.7% Slash riven and Sensate Rounds
+    (Tau 30.6, no Rend). Which of the two stops it is untested: a riven curse above -100% with only a Tau mod
+    (the Obex riven at rank 6, -91%) would tell.
 
 ## Augments and weapon-type mods in the optimiser (2026-12-09)
 
