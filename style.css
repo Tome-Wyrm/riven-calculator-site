@@ -588,7 +588,7 @@ table.picks { border-collapse: collapse; margin: 6px 0; }
 @media (max-width: 600px) {
   .grade-rows { justify-items: stretch; }
   .grade-row { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-  .grade-row .field.target { flex: 1 1 8em; }
+  .grade-row .field.target { flex: 0 1 8em; }
   .grade-row .field.target input { width: 100%; }
 }
 @media (pointer: coarse) { .grade-row .icon-button { width: 2.75rem; height: 2.75rem; } }
