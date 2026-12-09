@@ -1562,7 +1562,7 @@ Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from th
   in place of the upstream numbers (WFCD and Underframe still have the old ones). Those 36 skip the Underframe check.
   Piercing Caliber, Breach Loader, Bore and Auger Strike say "+180% Impact" in the notes, which looks like a copy
   slip for Puncture, and the cards in game confirm Puncture. Their "+1 max Puncture stacks" is a note only.
-  Meteor Crash, Nebula Bore, Astral Slash and Amar's Contempt aren't in our mod list (Archmelee / set mods).
+  Meteor Crash, Nebula Bore, Astral Slash and Amar's Contempt weren't in our mod list then (see the next section).
 - **Checked in game (2026-12-09).** The four +1-stack mods' cards say +180% Puncture, as assumed. Meteor Crash,
   Nebula Bore, Astral Slash (+150%) and Amar's Contempt (+90% Melee Damage, +60% Slash) match the notes. A
   Magistar riven (+++-, rank 8, not rerolled since the patch, its fingerprint from a 2026-12-01 inventory) shows
@@ -1584,3 +1584,23 @@ Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from th
   (Tau + Impact), Marrow (Tau + Puncture), Rend (Tau + Slash). These need an IPS mod and a Tau mod on the weapon,
   and the weapon needs base physical damage. Tau can't roll on a riven. From stream chat (unconfirmed): IPS
   combines with Tau only while a negative IPS is above -100%.
+
+## Augments and weapon-type mods in the optimiser (2026-12-09)
+
+`tools/build-mods.mjs` used to keep only mods for a whole class (Rifle, Shotgun, Melee…), so it dropped Amar's
+Contempt (Dual Daggers), the Archmelee mods and every weapon augment, though some augments define a weapon.
+Now it also takes WFCD's Primary / Secondary / Shotgun / Melee / Arch-Gun / Arch-Melee mods for one weapon type
+or one weapon, and writes the weapons each fits into the mod as `weapons`:
+- A type compat (Dual Daggers, Polearms, Thrown Melee) is matched to the wiki's weapon `kind`, through a small
+  spelling map (Polearms → Polearm, Thrown Melee → Glaive).
+- A weapon compat (Sobek, Skana) is matched to that weapon and its variants (Kuva Sobek, Prisma Skana, Skana
+  Prime; not Dual Skana). A "… Prime" compat (Bhisaj-Bal on Paris Prime) fits only that Prime.
+- Compats that match no modelled weapon (Unique, "Pistol (No Aoe)") are left out and listed by the build.
+`modPool` (src/build.js) takes the weapon's name and offers a mod with `weapons` only to those weapons; the
+study passes it. PE++'s `needs` tags still apply on top (Amar's Contempt needs DUAL_DAGGERS_STANCE, which the
+weapon records carry). Archmelee mods are listed under their class, but no Archmelee weapons are modelled yet.
+
+Most Syndicate and set augments state plain stats (+200% Multishot on Scattered Justice), read as always on;
+their Syndicate procs ("+1 'Justice'") stay notes. "+40 Magazine Capacity" (Stinging Truth) is rounds, not
+percent: the build keeps any such line as a note. The Archmelee IPS mods and Amar's Contempt take their Update
+45 values from `tools/data/patch-overrides.json`.

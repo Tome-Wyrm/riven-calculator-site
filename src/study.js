@@ -77,7 +77,7 @@ function* studySteps(input) {
   const perks = !evolutionsOf(input.weapon).length || cls === 'melee' || input.adapter === false ? []
     : Array.isArray(input.perks) ? input.perks : bestPerks(plain, input.weapon, cls, { ...opts, valence: undefined });
   const w = withPerks(plain, input.weapon, perks);
-  const pool = withoutOutclassed(modPool(cls, w, sc, opts));
+  const pool = withoutOutclassed(modPool(cls, w, sc, opts, input.weapon));
   const arcanes = arcanePool(cls, sc, opts);
   // Each Valence element, by its best build without a riven (the elements it leaves the mods to
   // make change with it); the study goes on with the best one.

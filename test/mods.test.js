@@ -100,3 +100,16 @@ test('exilus mods are marked; none adds an element, so the exilus slot never cha
   assert.ok(exilus.length > 30, String(exilus.length));
   assert.deepEqual(exilus.filter(m => m.effects.some(e => ELEMENTS.includes(e.stat))).map(m => m.name), []);
 });
+
+test('augments and weapon-type mods carry the weapons they fit', () => {
+  assert.deepEqual(mod("Amar's Contempt").weapons, ['Ether Daggers', 'Fang', 'Fang Prime', 'Nepheri', 'Okina', 'Okina Prime']);
+  assert.deepEqual(mod('Bright Purity').weapons, ['Prisma Skana', 'Skana', 'Skana Prime']); // not Dual Skana
+  assert.ok(mod('Shattering Justice').weapons.includes('Kuva Sobek'));
+  assert.deepEqual(mod('Bhisaj-Bal').weapons, ['Paris Prime']); // a Prime's augment: only the Prime
+  assert.equal(mod('Serration').weapons, undefined); // class mods fit by compat
+  // Stinging Truth's "+40 Magazine Capacity" is rounds: a note, not +4000%.
+  assert.equal(value('Stinging Truth', 'magazine'), undefined);
+  // Update 45 values for Archmelee and set mods.
+  assert.equal(value('Meteor Crash', 'impact'), 1.5);
+  assert.equal(value("Amar's Contempt", 'slash'), 0.6);
+});

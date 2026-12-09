@@ -279,3 +279,12 @@ test('Ready Steel gives Initial Combo from the Buffs section, and shares the aur
   assert.equal(buffPiece(['ready-steel'], 1, 1, 5, 0.9, {}).stats.initialCombo, 24);
   assert.equal(BUFFS.find(b => b.id === 'ready-steel').only, BUFFS.find(b => b.id === 'steel-charge').only);
 });
+
+test('an augment or weapon-type mod is offered only to its weapons, by name', () => {
+  const names = (/** @type {string} */ n) => modPool('melee', WEAPON_STATS[n], SCENARIOS.room, {}, n).map(p => p.name);
+  assert.ok(names('Fang Prime').includes("Amar's Contempt"));
+  assert.ok(!names('Skana').includes("Amar's Contempt"));
+  assert.ok(names('Skana').includes('Bright Purity'));
+  // Without a name, no augments.
+  assert.ok(!modPool('melee', WEAPON_STATS.Skana, SCENARIOS.room, {}).map(p => p.name).includes('Bright Purity'));
+});

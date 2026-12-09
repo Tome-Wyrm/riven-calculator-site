@@ -163,13 +163,15 @@ export function weaponTags(w) {
  * The mods (as pieces) that can help this weapon in this scenario: compatible (class, and the
  * weapon tags a mod needs or can't go with), and with at least one live effect on a stat the damage
  * model uses (faction mods only against their own faction).
+ * A mod with a weapon list (an augment, a weapon-type mod like Amar's Contempt) fits only those weapons.
  * @param {WeaponClass} cls @param {WeaponStats} w @param {Scenario} sc @param {SimOptions} opts
+ * @param {string} [name]  the weapon's name, for augments; without it, none are offered
  */
-export function modPool(cls, w, sc, opts) {
+export function modPool(cls, w, sc, opts, name = '') {
   const fits = compatFor(cls, w.kind);
   const tags = weaponTags(w);
   const enemy = opts.enemy ?? '';
-  return GUN_MODS.filter(m => fits.includes(m.compat) && (!m.needs || m.needs.some(t => tags.has(t)))
+  return GUN_MODS.filter(m => (m.weapons ? m.weapons.includes(name) : fits.includes(m.compat)) && (!m.needs || m.needs.some(t => tags.has(t)))
     && !(m.notWith ?? []).some(t => tags.has(t))).map(m => ({ m, p: piece(m.name, m.effects, sc, opts, m.excl ?? []) }))
     .filter(({ p }) => Object.keys(p.stats).some(k => DPS_STATS.has(k.replace(/Stacked$/, '')) || k === enemy || ((opts.melee?.heavy || opts.melee?.heavySlam) && HEAVY_STATS.has(k) && !(opts.melee?.heavySlam && k === 'heavyWindup')) || (k === 'slamDamage' && hasSlam([...(opts.melee?.attacks ?? []), opts.melee?.heavySlam ?? []])) || (opts.crowd && k === 'punchThrough')) || p.elements.length)
     .map(({ p }) => p);
@@ -469,10 +471,11 @@ export const optimiseEach = (w, pool, arcanes, settings) => runSteps(optimiseEac
  * riven slot: the seven other mods are re-chosen each time).
  * @param {WeaponStats} w @param {WeaponClass} cls @param {Scenario} sc @param {SimOptions} opts
  * @param {Record<string, number>[]} rolls  riven rolls to value (stat id → raw value)
+ * @param {string} [name]  the weapon's name, for its augments
  */
-export function rivenWorth(w, cls, sc, opts, rolls) {
+export function rivenWorth(w, cls, sc, opts, rolls, name = '') {
   opts = { ...opts, weakpoint: sc.weakpoint, targets: sc.kills ? 20 : 1 };
-  const pool = modPool(cls, w, sc, opts);
+  const pool = modPool(cls, w, sc, opts, name);
   const arcanes = arcanePool(cls, sc, opts);
   const none = optimise(w, pool, arcanes, opts);
   const empty = optimise(w, pool, arcanes, opts, { riven: rivenPiece({}), start: none.slots });

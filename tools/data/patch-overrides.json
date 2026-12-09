@@ -39,7 +39,11 @@
   "Jagged Edge":         {"effects": [{"stat": "slash", "value": 1.5}]},
   "Buzz Kill":           {"effects": [{"stat": "slash", "value": 1.8}, {"stat": "statusDuration", "value": 0.45}]},
   "Carnis Mandible":     {"effects": [{"stat": "slash", "value": 1.2}, {"stat": "statusChance", "value": 0.6}]},
-  "Zodiac Shred":        {"effects": [{"stat": "slash", "value": 1.5}]}
+  "Zodiac Shred":        {"effects": [{"stat": "slash", "value": 1.5}]},
+  "Meteor Crash":        {"effects": [{"stat": "impact", "value": 1.5}]},
+  "Nebula Bore":         {"effects": [{"stat": "puncture", "value": 1.5}]},
+  "Astral Slash":        {"effects": [{"stat": "slash", "value": 1.5}]},
+  "Amar's Contempt":     {"effects": [{"stat": "damage", "value": 0.9}, {"stat": "slash", "value": 0.6}]}
  },
  "frames": ["Brysko", "Kullervo Prime"],
  "frameMods": ["Regenerating Vitality", "Evasive Recovery", "Elemental Focus", "Sentient Training", "Rakhali's Charge", "Redline Barrage", "Undying Rampage", "Blazing Glory"]

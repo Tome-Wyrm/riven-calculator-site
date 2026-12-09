@@ -1,4 +1,4 @@
-// Regenerates src/data/mods.js: the gun mods the build simulator can use, at max rank, as effects.
+// Regenerates src/data/mods.js: the gun and melee mods (augments too) the build simulator can use, at max rank, as effects.
 //   node tools/build-mods.mjs [--offline]
 //
 // Sources (each cached locally by tools/lib/cache.mjs, in case it changes or goes away):
@@ -14,9 +14,30 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { cachedJson } from './lib/cache.mjs';
 import { readStats } from './lib/mod-text.mjs';
+import { WEAPON_STATS } from '../src/data/weapon-stats.js';
 
-/** Mods for these compat names apply to a whole class (or a slice of one: snipers, bows…). */
-const CLASS_COMPAT = ['Rifle', 'Assault Rifle', 'Sniper', 'Bow', 'PRIMARY', 'Shotgun', 'Pistol', 'Archgun', 'Melee'];
+/** Mods for these compat names apply to a whole class (or a slice of one: snipers, bows…). Archmelee has
+ * no weapons in the model yet: its mods are listed for when it does. */
+const CLASS_COMPAT = ['Rifle', 'Assault Rifle', 'Sniper', 'Bow', 'PRIMARY', 'Shotgun', 'Pistol', 'Archgun', 'Melee', 'Archmelee'];
+/** Weapon mods for one weapon type (Dual Daggers, Polearms) or one weapon (augments: Sobek, Skana), by WFCD type. */
+const WEAPON_MOD_TYPES = /^(Primary|Secondary|Shotgun|Melee|Arch-Gun|Arch-Melee) Mod$/;
+/** A family compat name → the wiki's weapon kind, where they're spelled differently. */
+const FAMILY_KIND = { 'Thrown Melee': 'Glaive', Polearms: 'Polearm', Whips: 'Whip', Daggers: 'Dagger' };
+/** Variant words: an augment for "Skana" fits Prisma Skana and Skana Prime (not Dual Skana). */
+const VARIANT = /^(?:(?:Prisma|MK1-|Kuva|Tenet|Coda|Vaykor|Telos|Synoid|Rakta|Sancti|Secura|Dex|Mara|Ceti)\s*)?(.+?)(?:\s+(?:Prime|Vandal|Wraith))?$/;
+const WEAPON_KIND = Object.entries(WEAPON_STATS).map(([name, w]) => [name, w.kind]);
+/**
+ * The weapons a weapon-type or augment compat name fits: weapons of that kind, else the weapon of
+ * that name and its variants (a "… Prime" name only itself). Empty when the model has none.
+ * @param {string} compat @returns {string[]}
+ */
+function weaponsFor(compat) {
+  const kind = FAMILY_KIND[/** @type {keyof typeof FAMILY_KIND} */ (compat)] ?? compat;
+  const byKind = WEAPON_KIND.filter(([, k]) => k === kind).map(([n]) => n);
+  if (byKind.length) return byKind;
+  if (/ Prime$/.test(compat)) return WEAPON_STATS[compat] ? [compat] : [];
+  return WEAPON_KIND.filter(([n]) => n === compat || n.match(VARIANT)?.[1] === compat).map(([n]) => n);
+}
 /** Melee mods' stats in the riven's ids: Melee Damage is Damage, Attack Speed is Fire Rate. */
 const MELEE_STAT = { meleeDamage: 'damage', attackSpeed: 'fireRate' };
 
@@ -46,8 +67,12 @@ const ufNames = new Set(/** @type {any[]} */ (uf.data.mods).map(m => lc(m['Local
 // is "Split Chamber" at +165%): unreleased. Released Expert mods are named "Primed …", but not every
 // "Primed …" is released (Primed Blunderbuss isn't): see released(). The melee Galvanized mods sit
 // under /Expert/ too (Galvanized Steel is .../Melee/Expert/WeaponCritChanceSPMod).
-const candidates = /** @type {any[]} */ (wfcd.data).filter(m => CLASS_COMPAT.includes(m.compatName)
-  && !/PvP|Conclave|Beginner|Intermediate|Riven/i.test(m.uniqueName) && m.levelStats?.length
+/** Weapon-type and augment mods whose weapon the model doesn't have (companion weapons, Tomes…): left out. */
+const noWeapon = new Set();
+const fits = (/** @type {any} */ m) => CLASS_COMPAT.includes(m.compatName)
+  || (WEAPON_MOD_TYPES.test(m.type) && (weaponsFor(m.compatName).length > 0 || (noWeapon.add(`${m.name} (${m.compatName})`), false)));
+const candidates = /** @type {any[]} */ (wfcd.data).filter(m => m.levelStats?.length
+  && !/PvP|Conclave|Beginner|Intermediate|Riven/i.test(m.uniqueName) && fits(m)
   && !(/\/Expert\//.test(m.uniqueName) && !/^(Primed|Galvanized) /.test(m.name)));
 
 const unreleased = [];
@@ -135,10 +160,14 @@ for (const m of mods) {
   if (seen.has(key)) continue;
   seen.add(key);
   // levelStats can run past the mod's max rank: take the max rank's entry, not the last.
-  let { effects, notes: unread } = readStats(m.levelStats[Math.min(m.fusionLimit, m.levelStats.length - 1)].stats);
+  const maxText = m.levelStats[Math.min(m.fusionLimit, m.levelStats.length - 1)].stats;
+  let { effects, notes: unread } = readStats(maxText);
+  // "+40 Magazine Capacity" (Stinging Truth) is rounds, not percent: kept as a note, not a x41 magazine.
+  const flatMag = maxText.find((/** @type {string} */ t) => /\+\d+ Magazine Capacity/.test(t) && !/%/.test(t));
+  if (flatMag) { effects = effects.filter(e => e.stat !== 'magazine'); unread = [...unread, flatMag]; }
   // Melee Condition Overload ("+80% Melee Damage per Status Type…") adds to Melee Damage per status type,
   // which is what the gun Galvanized mods' Direct Damage does: the model treats them alike.
-  if (m.compatName === 'Melee') for (const e of effects) e.stat = e.per === 'status type' && e.stat === 'meleeDamage' ? 'directDamage' : MELEE_STAT[/** @type {keyof typeof MELEE_STAT} */ (e.stat)] ?? e.stat;
+  if (m.compatName === 'Melee' || /Melee Mod$/.test(m.type)) for (const e of effects) e.stat = e.per === 'status type' && e.stat === 'meleeDamage' ? 'directDamage' : MELEE_STAT[/** @type {keyof typeof MELEE_STAT} */ (e.stat)] ?? e.stat;
   // Changed by an update upstream hasn't caught up with: its new stats, and no Underframe check (it has the old ones).
   const patch = patched.mods[m.name];
   if (patch) { effects = patch.effects.map(e => ({ ...e })); unread = patch.notes ?? []; }
@@ -193,6 +222,7 @@ for (const m of mods) {
     .map((/** @type {string} */ n) => ourName.get(lc(n)) ?? n);
   rows.push({
     name: m.name, compat: m.compatName, drain: m.baseDrain, rank: m.fusionLimit,
+    ...(CLASS_COMPAT.includes(m.compatName) ? {} : { weapons: weaponsFor(m.compatName) }),
     effects, ...(unread.length ? { notes: unread } : {}), ...(excl.length ? { excl } : {}),
     ...(tags.compatibilityTags?.length ? { needs: tags.compatibilityTags } : {}),
     ...(tags.incompatibilityTags?.length ? { notWith: tags.incompatibilityTags } : {}),
@@ -206,6 +236,7 @@ rows.sort((a, b) => a.compat.localeCompare(b.compat) || a.name.localeCompare(b.n
 console.log(`${rows.length} mods (DE export ${wfcd.fromCache ? `cached ${wfcd.fetched}` : 'fresh'}; Underframe ${uf.fromCache ? `cached ${uf.fetched}` : 'fresh'})`);
 console.log(`Dropped as unreleased (${unreleased.length}): ${unreleased.join(', ')}`);
 console.log(`Flagged by PE++ but listed by Underframe, kept (worth a look in game) (${doubtful.length}): ${doubtful.join(', ')}`);
+console.log(`Weapon mods for weapons the model doesn't have, left out (${noWeapon.size}): ${[...noWeapon].join(', ')}`);
 console.log(`Confirmed in game: ${Object.values(inGame.mods).filter(x => x.stats === 'confirmed').length}`);
 console.log(`Not in Underframe's data and not confirmed in game (unchecked): ${unchecked.length}${unchecked.length ? `: ${unchecked.join(', ')}` : ''}`);
 console.log(`Conditional stats Underframe has nothing on (unchecked): ${condUnchecked.length}${condUnchecked.length ? `: ${condUnchecked.join(', ')}` : ''}`);
@@ -221,13 +252,14 @@ await writeFile(new URL('../src/data/mods.js', import.meta.url), `// @ts-check
 // effects: raw values (+165% → 1.65, x1.55 faction → 0.55); conditional ones say when:
 // on (trigger), aim (only while aiming), seconds, stacks, per ("status type").
 // notes: stat lines not read into effects. excl: mods it can't be equipped with. needs: weapon tags it
-// needs (any one); notWith: weapon tags it can't go on (warframe-public-export-plus).
+// needs (any one); notWith: weapon tags it can't go on (warframe-public-export-plus). weapons: the weapons a
+// weapon-type mod (Dual Daggers) or augment fits; without it, the mod fits its whole compat class.
 
 export const MODS_UPDATED = '${date}';
 
 /**
  * @typedef {import('../../tools/lib/mod-text.mjs').Effect} Effect
- * @typedef {{name: string, compat: string, drain: number, rank: number, effects: Effect[], notes?: string[], excl?: string[], exilus?: 1, ingame?: 1, needs?: string[], notWith?: string[]}} Mod
+ * @typedef {{name: string, compat: string, drain: number, rank: number, effects: Effect[], notes?: string[], excl?: string[], exilus?: 1, ingame?: 1, needs?: string[], notWith?: string[], weapons?: string[]}} Mod
  */
 
 /** @type {Mod[]} */
