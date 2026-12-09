@@ -19,6 +19,7 @@ import { buildOf, buildSlug, buildsFor } from '../buffs.js';
 import { picksFor, communityFit } from '../picks.js';
 import { el, statName, segmented, select, tableWrap } from './dom.js';
 import { loadTargetIntoPlanner } from './planner.js';
+import { isOpen, setOpen } from './open-parts.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 /** @typedef {import('../data/stats.js').Shape} Shape */
@@ -51,10 +52,6 @@ const studies = new Map();
 let worker = null;
 /** @type {() => void} */
 let onDone = () => {};
-/** Whether the buff list is open. */
-let buffsOpen = false;
-/** The model's settings sections open (Target, Arcane…), kept as the page redraws. @type {Set<string>} */
-const openSections = new Set();
 /** What became of the last link pasted under Buffs. */
 let ownNote = '';
 
@@ -223,7 +220,7 @@ export function modelBlock(weapon, cls, rerender) {
   link.addEventListener('change', take);
   link.addEventListener('paste', () => setTimeout(take));
   // Buffs, by group, each a tick box; the list stays open as the page redraws.
-  const buffList = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs', ...(buffsOpen ? { open: '' } : {}) }, [
+  const buffList = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs', ...(isOpen('model-buffs') ? { open: '' } : {}) }, [
     el('summary', {}, [`Buffs${chosenBuffs.length ? ` (${chosenBuffs.length})` : ''}`]),
     el('div', { class: 'controls' }, [num('Ability Strength %', s.strength, 999, v => set({ strength: v })), num('Ability Duration %', s.duration, 999, v => set({ duration: v })),
       ...(chosenBuffs.some(b => b.only === 'companion') ? [num('Primer stacks', s.panzer, 10, v => set({ panzer: v }))] : []),
@@ -252,15 +249,15 @@ export function modelBlock(weapon, cls, rerender) {
       ], o ? buildSlug(o) : 'x', v => set({ builds: { ...s.builds, [b.id]: v } }));
     }))] : []),
   ]));
-  buffList.addEventListener('toggle', () => { buffsOpen = buffList.open; });
+  buffList.addEventListener('toggle', () => setOpen('model-buffs', buffList.open));
   // The settings most want up front: the riven's shape, the fire mode and what the build is for. The
   // rest in sections that stay shut unless opened (each says what it's set to), open as the page redraws.
   const section = (/** @type {string} */ id, /** @type {string} */ title, /** @type {string} */ now, /** @type {HTMLElement[]} */ fields) => {
-    const d = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs model-section', ...(openSections.has(id) ? { open: '' } : {}) }, [
+    const d = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs model-section', ...(isOpen(`model-${id}`) ? { open: '' } : {}) }, [
       el('summary', {}, [title, ...(now ? [el('span', { class: 'section-now' }, [` · ${now}`])] : [])]),
       el('div', { class: 'controls' }, fields),
     ]));
-    d.addEventListener('toggle', () => { if (d.open) openSections.add(id); else openSections.delete(id); });
+    d.addEventListener('toggle', () => setOpen(`model-${id}`, d.open));
     return d;
   };
   const roles = ROLES.filter(([id]) => id !== 'slam' || isMelee);
@@ -352,8 +349,8 @@ export function modelBlock(weapon, cls, rerender) {
     + (s.armor ? ' Against full armor, Heat and Corrosive lead because their procs strip it; most squads strip armor with abilities instead.' : '')]);
 
   // How it all is judged, for those who want it.
-  const aboutBox = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs model-section', ...(openSections.has('about') ? { open: '' } : {}) }, [el('summary', {}, ['How builds are judged']), about]));
-  aboutBox.addEventListener('toggle', () => { if (aboutBox.open) openSections.add('about'); else openSections.delete('about'); });
+  const aboutBox = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs model-section', ...(isOpen('model-about') ? { open: '' } : {}) }, [el('summary', {}, ['How builds are judged']), about]));
+  aboutBox.addEventListener('toggle', () => setOpen('model-about', aboutBox.open));
   const result = studyOf(input, rerender);
   if (result === 'pending') return [head, controls, ...sections, aboutBox, el('p', { class: 'note busy' }, ['Working out the builds…'])];
   if ('error' in result) return [head, controls, ...sections, el('p', { class: 'note warn' }, [`The model failed: ${result.error}`])];

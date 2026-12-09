@@ -23,6 +23,7 @@ import { maskTarget, shapeFits, shownBoxes } from '../planner-shape.js';
 import { picksLink } from './picks.js';
 import { mirrorGroups, planRoute, ruleList } from '../plan-route.js';
 import { classifyParents, parentRoll, parentText, parentWindowText } from '../splice.js';
+import { isOpen, setOpen } from './open-parts.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 /** @typedef {import('../data/stats.js').Shape} Shape */
@@ -423,11 +424,6 @@ function orButton(i, pool, set) {
 /** A slot's stats as text: "Cold or Toxin". @param {number} i */
 const slotText = i => slot(i).map(name).join(' or ');
 
-/** Whether "Show all cases" is open (kept across re-renders). */
-let casesOpen = false;
-
-/** Whether the lock comparison is open (kept across re-renders). */
-let oddsOpen = false;
 
 /**
  * "Lock a positive or the curse?": a collapsed table under the plan, the chance one locked cycle
@@ -442,7 +438,7 @@ function lockOddsBox(target) {
   const verdict = !first ? `For this target the curse's lock stays better, even with ${rows.length} curses that would do.`
     : first.count === 1 ? 'For this target a positive\'s lock is better, even with one curse that would do.'
       : `For this target a positive's lock is better from ${first.count} curses that would do; with fewer, the curse's.`;
-  const details = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs', ...(oddsOpen ? { open: '' } : {}) }, [
+  const details = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs', ...(isOpen('plan-odds') ? { open: '' } : {}) }, [
     el('summary', {}, ['Lock a positive or the curse?']),
     el('p', { class: 'note' }, [
       `A ${T} riven with one wanted positive and a curse you'd take${state.spliced ? ` (and ${name(state.spliced)} in place)` : ''}: `
@@ -457,7 +453,7 @@ function lockOddsBox(target) {
         el('td', {}, [r.positive > r.negative ? 'A positive' : r.positive < r.negative ? 'The curse' : 'Either']),
       ])))])]),
   ]));
-  details.addEventListener('toggle', () => { oddsOpen = details.open; });
+  details.addEventListener('toggle', () => setOpen('plan-odds', details.open));
   return [details];
 }
 
@@ -669,9 +665,9 @@ function results() {
   out.push(el('p', { class: 'note' }, [`Rows are for a ${T} riven; on any other shape, cycle unlocked until it changes.`]));
   out.push(...tablesFor(false));
   if (allCount > mergedCount) {
-    const all = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs', ...(casesOpen ? { open: '' } : {}) }, [
+    const all = /** @type {HTMLDetailsElement} */ (el('details', { class: 'buffs', ...(isOpen('plan-cases') ? { open: '' } : {}) }, [
       el('summary', {}, [`Show all ${allCount} cases`]), ...tablesFor(true)]));
-    all.addEventListener('toggle', () => { casesOpen = all.open; });
+    all.addEventListener('toggle', () => setOpen('plan-cases', all.open));
     out.push(all);
   }
   out.push(...lockOddsBox(targetFor(T)));

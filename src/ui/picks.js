@@ -19,6 +19,7 @@ import { openSection } from './sections.js';
 import { loadTargetIntoPlanner } from './planner.js';
 import { modelBlock, modelState, restoreModel } from './model.js';
 import { decodeModel, encodeModel } from '../url-v1.js';
+import { isOpen, setOpen } from './open-parts.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
 /** @typedef {import('../picks.js').Pick} Pick */
@@ -37,8 +38,8 @@ const state = {
 /** @type {HTMLElement} */
 let root;
 
-/** Whether the damage analysis is open; kept as the section redraws. The model is built only while it is. */
-let analysisOpen = false;
+/** Whether the damage analysis is open; kept as the section redraws and across reloads. The model is built only while it is. */
+let analysisOpen = isOpen('analysis');
 
 const ANALYSIS_LEAD = 'Community picks are what players recommend. The damage analysis is this site’s own calculation from a model, so the two can disagree.';
 const ANALYSIS_ASSUMES = [
@@ -61,7 +62,7 @@ function analysisBlock(weapon, cls) {
       ...modelBlock(weapon, cls, render),
     ] : []),
   ]));
-  d.addEventListener('toggle', () => { if (d.open !== analysisOpen) { analysisOpen = d.open; render(); } });
+  d.addEventListener('toggle', () => { if (d.open !== analysisOpen) { analysisOpen = d.open; setOpen('analysis', d.open); render(); } });
   return d;
 }
 
