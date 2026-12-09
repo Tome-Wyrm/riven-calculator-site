@@ -1596,8 +1596,11 @@ Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from th
   - A net negative IPS combines while it's above -100%: the Obex's -97.1% Impact made Bind above.
   - Without an IPS mod and below -100%, Tau stays on its own and the IPS stops at 0: the Obex riven alone with
     Sensate Strike (Tau 82, no Bind, no Impact), and a Vermisplicer with a -168.7% Slash riven and Sensate Rounds
-    (Tau 30.6, no Rend). Which of the two stops it is untested: a riven curse above -100% with only a Tau mod
-    (the Obex riven at rank 6, -91%) would tell.
+    (Tau 30.6, no Rend). It's the -100%, not the missing mod: a Sybaris (the Arsenal shows 34 / 34 / 35, more than our
+    data has for any Sybaris: its loadout or an update) with a riven of
+    +98.1% Damage and -95.3% Slash, and only Sensate Rounds, shows Rend 186.9 = 35 x 1.981 x (1 - 0.953) +
+    103 x 1.981 x 0.9 = 3.3 + 183.6 (Nekromast's screenshot, shared in chat). So a riven's IPS, plus or minus,
+    is enough on its own, as long as the total stays above -100%.
 
 ## Augments and weapon-type mods in the optimiser (2026-12-09)
 
