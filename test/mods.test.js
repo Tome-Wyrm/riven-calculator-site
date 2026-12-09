@@ -122,5 +122,6 @@ test('Mending Shot and Energizing Shot fit their class but not AoE weapons; Adhe
   assert.ok(mod('Mending Shot').notWith.includes('AOE') && mod('Energizing Shot').notWith.includes('AOE'));
   assert.ok(!WEAPON_STATS.Glaxion.tags.includes('AOE')); // beams take Mending Shot
   assert.ok(mod('Adhesive Blast').weapons.includes('Tonkor'));
-  assert.ok(!mod('Adhesive Blast').weapons.includes('Kuva Tonkor'));
+  assert.ok(mod('Adhesive Blast').weapons.includes('Kuva Tonkor')); // seen in game; the wiki misses it
+  assert.ok(!mod('Adhesive Blast').weapons.includes('Glaxion'));
 });

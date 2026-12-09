@@ -1597,7 +1597,8 @@ or one weapon, and writes the weapons each fits into the mod as `weapons`:
   Prime; not Dual Skana). A "… Prime" compat (Bhisaj-Bal on Paris Prime) fits only that Prime.
 - "Rifle (No Aoe)" (Mending Shot) and "Pistol (No Aoe)" (Energizing Shot) are their class: PE++ already marks
   them not for AOE-tagged weapons, so a beam like the Glaxion takes Mending Shot, as it does in game.
-  Adhesive Blast's compat is "Unique": its weapons are the wiki's list, in the build.
+  Adhesive Blast's compat is "Unique": its weapons are the wiki's list, in the build, plus Kuva Tonkor and
+  Kuva Ogris, which the wiki misses (it's on a Kuva Tonkor in game).
 - A compat that still matches no modelled weapon is left out and listed by the build (none now).
   The optimiser skips mods that add no damage (these three), but a typed-in build will need them.
 `modPool` (src/build.js) takes the weapon's name and offers a mod with `weapons` only to those weapons; the
