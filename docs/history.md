@@ -1571,6 +1571,7 @@ Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from th
   Impact) and Sporothrix (+151.3%) fit either reading, but the Vinquibus rifle (+195.2% Puncture; 1.5 x 0.01333
   would show +195.1%) and Zenith (+292.6% Slash; 1.5 x 0.013333 would show +292.5%) settle it for guns too: Impact,
   Puncture and Slash are a flat 0.02 on every class, and the old 0.01333 / 0.013333 / 0.0133 split is gone.
+  The Vinquibus melee riven (+195.1% Puncture; 1.5 x 0.01333 would show +194.6%) confirms melee Puncture.
   Archguns are taken as 0.015 (1.5 x 0.01), unchecked. A scratch script that lists which inventory rivens would
   show a different number under two candidate coefficients found these: of seven IPS rivens, five could tell. The grader's
   pre-Tau check now grades the value against `pre45` directly. The same riven's curse used the tag
@@ -1598,7 +1599,7 @@ or one weapon, and writes the weapons each fits into the mod as `weapons`:
 - "Rifle (No Aoe)" (Mending Shot) and "Pistol (No Aoe)" (Energizing Shot) are their class: PE++ already marks
   them not for AOE-tagged weapons, so a beam like the Glaxion takes Mending Shot, as it does in game.
   Adhesive Blast's compat is "Unique": its weapons are the wiki's list, in the build, plus Kuva Tonkor and
-  Kuva Ogris, which the wiki misses (it's on a Kuva Tonkor in game).
+  Kuva Ogris, which the wiki misses (both seen with it in game).
 - A compat that still matches no modelled weapon is left out and listed by the build (none now).
   The optimiser skips mods that add no damage (these three), but a typed-in build will need them.
 `modPool` (src/build.js) takes the weapon's name and offers a mod with `weapons` only to those weapons; the

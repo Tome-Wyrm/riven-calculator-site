@@ -89,7 +89,7 @@ const ELEMENT = [0.01, 0.01, 0.01, 0.0133, 0.01];
  * before it, which in-game screenshots pinned down (0.01333 against 0.013333); each keeps them as `pre45`.
  * The new values aren't 1.5 x the old ones but a flat 0.02, read off rivens in game (rank 8, not rerolled since):
  * Magistar +190.5% Impact (1.5 x 0.0133 would show +190.0%), Vinquibus rifle +195.2% Puncture (1.5 x 0.01333:
- * +195.1%), Zenith +292.6% Slash (1.5 x 0.013333: +292.5%). Archguns are taken as 0.015 (1.5 x 0.01) until a roll shows it.
+ * +195.1%), Zenith +292.6% Slash (1.5 x 0.013333: +292.5%), Vinquibus melee +195.1% Puncture (+194.6%). Archguns are taken as 0.015 (1.5 x 0.01) until a roll shows it.
  */
 export const IPS_U45 = 1.5;
 const IPS_U45_VALUES = [0.02, 0.02, 0.02, 0.015, 0.02];

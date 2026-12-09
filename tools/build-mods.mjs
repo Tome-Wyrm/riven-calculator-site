@@ -41,7 +41,7 @@ function weaponsFor(compat) {
 /** Class compats with a slice cut out: the cut is PE++'s notWith AOE tag (a beam like the Glaxion takes Mending Shot). */
 const CLASS_ALIAS = { 'Rifle (No Aoe)': 'Rifle', 'Pistol (No Aoe)': 'Pistol' };
 /** Mods whose compat names no weapon ("Unique"): their weapons, from the wiki (checked 2026-12-09), plus
- * Kuva Tonkor and Kuva Ogris, which the wiki leaves out (Adhesive Blast is on a Kuva Tonkor in game). */
+ * Kuva Tonkor and Kuva Ogris, which the wiki leaves out (both seen with Adhesive Blast in game, 2026-12-09). */
 const MOD_WEAPONS = {
   'Adhesive Blast': ['Ogris', 'Penta', 'Secura Penta', 'Carmine Penta', 'Tenet Ferrox', 'Tenet Envoy', 'Tonkor', 'Torid', 'Zarr', 'Helstrum', 'Kuva Tonkor', 'Kuva Ogris'],
 };

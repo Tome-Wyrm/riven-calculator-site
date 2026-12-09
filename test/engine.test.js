@@ -120,6 +120,9 @@ const INGAME_U45 = [
   ['slash',        'rifle', '++-', '+', 1044033197, '+292.6%'],
   ['corpus',       'rifle', '++-', '+',  840080981, '×1.71'],
   ['multishot',    'rifle', '++-', '-',  218061326, '-50.3%'],
+  // Vinquibus melee, ++, rank 8: melee Puncture 0.02 too (1.5 x 0.01333 would show +194.6%).
+  ['puncture',        'melee', '++', '+',  65769889, '+195.1%'],
+  ['additionalCombo', 'melee', '++', '+', 837879988, '+73.7%'],
 ];
 
 test('in-game rivens after Update 45 match the display text', () => {
