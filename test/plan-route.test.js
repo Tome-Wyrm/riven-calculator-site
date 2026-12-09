@@ -71,3 +71,16 @@ test('mirrorGroups keeps order and merges only equal-cost mirrors', () => {
   assert.equal(groups[0][1], rules[2]);
   assert.equal(mirrorGroups(rules, r => r.c[0]).length, 3);
 });
+
+test('with a goal on the spliced stat, the step before the splice waits for a good parent roll', () => {
+  const p = planBuild({ cls: 'rifle', positives: [], spliced: 'corrosive', negative: null, shape: '++-', goals: { corrosive: { op: 'gte', value: 100 } } });
+  const route = planRoute(p.steps, p.parents, null, { stage: 'pre', total: p.expectedKuva });
+  const at = route.findIndex(r => r.kind === 'splice');
+  assert.ok(at > 0);
+  assert.equal(route[at - 1].roll, true);
+  assert.deepEqual(route.filter(r => r.roll).length, 1);
+  assert.equal(route[at].roll, false);
+  // Without a goal no step waits for a roll.
+  const plain = planBuild({ cls: 'rifle', positives: [], spliced: 'corrosive', negative: null, shape: '++-' });
+  assert.ok(planRoute(plain.steps, plain.parents, null, { stage: 'pre', total: plain.expectedKuva }).every(r => !r.roll));
+});

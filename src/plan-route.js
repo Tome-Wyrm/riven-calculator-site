@@ -122,6 +122,8 @@ export function mirrorGroups(rules, costOf) {
  * @property {string} action     the plan's action for the situation the step starts in
  * @property {Step} from         that situation
  * @property {string[]} gain     what the step waits for: the traits that come on (empty at the end: the target itself)
+ * @property {boolean} roll      the step also waits for a splice parent's roll to be good enough (a goal on the
+ *                               spliced stat): the situation it leads to has a good parent roll it didn't have
  * @property {number} kuva       this step's share of the average cost (the drop in expected Kuva it brings about)
  * @property {number} running    the average cost so far, up to and including this step
  */
@@ -175,7 +177,8 @@ export function planRoute(steps, parents, start, fresh) {
     }
     // The route ends where no further situation is listed: the target (nothing is left to pay).
     const after = next ? (kind === 'splice' ? here.kuva : next.kuva) : 0;
-    route.push({ kind, action: here.action, from: here, gain, kuva: before - after, running: total - after });
+    const roll = kind !== 'splice' && !!next && next.good.some(g => !here.good.includes(g));
+    route.push({ kind, action: here.action, from: here, gain, roll, kuva: before - after, running: total - after });
     before = after;
     cur = next;
   }

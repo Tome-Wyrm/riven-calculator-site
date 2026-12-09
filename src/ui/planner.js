@@ -562,6 +562,8 @@ function results() {
     ...(state.negative ? [name(`-${negSlot().join('|')}`) + (ng ? ` ${OP_TEXT[ng.op]} ${ng.value}` : '')] : [])].join(', ');
   // What the spliced stat's parents must roll, in their own numbers: a muted clause on the splice step.
   let needText = '';
+  let needWith = '';   // the parents' condition alone ("one of them at least …"), for the step that waits for it
+  let needWhy = '';    // why ("For Corrosive ≥ 100; it keeps the better roll.")
   if (state.spliced) {
     // The spliced stat keeps the better parent roll: with a goal, say what the parents need.
     const win = splicedRollWindow({ cls: state.cls, positives: [], spliced: state.spliced, negative: null, shape: T, goals });
@@ -570,11 +572,13 @@ function results() {
     const at = (/** @type {number} */ u, join = ' or ') => parents.map(id => parentText(STAT_BY_ID[id], state.cls, T, '+', u) + ` ${name(id)}`).join(join);
     /** Each parent's values for a roll window: "+67.7% to +67.8% Attack Speed", or one number when they round the same. @param {number} lo @param {number} hi */
     const between = (lo, hi) => parents.map(id => `${parentWindowText(STAT_BY_ID[id], state.cls, T, lo, hi)} ${name(id)}`).join(' or ');
-    needText = win === null ? ''
-      : `With ${g.op === 'gte' ? `one of them at least ${at(win.lo)} (roll ${rollText(win.lo)})`
+    if (win !== null) {
+      needWith = g.op === 'gte' ? `one of them at least ${at(win.lo)} (roll ${rollText(win.lo)})`
         : g.op === 'lte' ? `both at most ${at(win.hi, ' and ')} (roll ${rollText(win.hi)})`
-          : `one of them at ${between(win.lo, win.hi)} (roll ${rollText(win.lo)} to ${rollText(win.hi)}) and the other no higher`}`
-        + ` (for ${name(state.spliced)} ${OP_TEXT[g.op]} ${g.value}; it keeps the better roll).`;
+          : `one of them at ${between(win.lo, win.hi)} (roll ${rollText(win.lo)} to ${rollText(win.hi)}) and the other no higher`;
+      needWhy = `For ${name(state.spliced)} ${OP_TEXT[g.op]} ${g.value}; it keeps the better roll.`;
+      needText = `With ${needWith} (for ${name(state.spliced)} ${OP_TEXT[g.op]} ${g.value}; it keeps the better roll).`;
+    }
   }
 
   // The route: the plan's own moves in the usual order, with each step's Kuva and the running total.
@@ -586,14 +590,18 @@ function results() {
       'This is the usual order: each step waits for the next stat you want to show. Luck changes the real order, and the table below covers every case. '
       + "A step's Kuva is the part of the average it accounts for: the expected Kuva still to pay before the step, less what is still to pay after it. "
       + 'So the steps add up to the average. A splice is free.')));
+    // The step that waits for a good parent roll says so; the splice then only says why.
+    const rollSaid = !!needWith && route.some(r => r.roll);
     out.push(el('ol', { class: 'route' }, route.map(r => {
       const base = actionText(r.action, parents, r.from.have, r.from.stage === 'post' && !!state.spliced);
+      const roll = r.roll && needWith ? `, with ${needWith}` : '';
       const text = r.kind === 'splice' ? base
-        : `${base} until ${r.gain.length ? `${r.gain.map(name).join(' or ')} shows` : 'the riven matches the target'}`;
+        : `${base} until ${r.gain.length ? `${r.gain.map(name).join(' or ')} shows` : 'the riven matches the target'}${roll}`;
+      const note = rollSaid ? needWhy : needText;
       return el('li', { class: `route-step route-${r.kind}` }, [
         el('span', { class: 'route-tag' }, [TAG[r.kind]]),
         el('span', { class: 'route-text' }, [text]),
-        ...(r.kind === 'splice' && needText ? [el('span', { class: 'route-note' }, [needText])] : []),
+        ...(r.kind === 'splice' && note ? [el('span', { class: 'route-note' }, [note])] : []),
         el('span', { class: 'route-cost' }, [r.kind === 'splice' ? `Free. Running total ${kuva(r.running)}` : `About ${kuva(r.kuva)}. Running total ${kuva(r.running)}`]),
       ]);
     })));
