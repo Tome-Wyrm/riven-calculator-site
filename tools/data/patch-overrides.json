@@ -45,6 +45,28 @@
   "Astral Slash":        {"effects": [{"stat": "slash", "value": 1.5}]},
   "Amar's Contempt":     {"effects": [{"stat": "damage", "value": 0.9}, {"stat": "slash", "value": 0.6}]}
  },
+ "newModsAbout": "New mods upstream doesn't have yet, read off the cards in game (2026-12-09). Stats in our ids at max rank; drain is the card's max-rank number less its rank. Tau and the Mercy Kill bonus stay notes until the model has them. The Claws mods (Sensate Claws, Caustic Furor) are left out: companions aren't modelled. tools/build-mods.mjs warns once upstream lists one.",
+ "newMods": {
+  "Sensate Rounds":      {"compat": "Rifle", "drain": 6, "rank": 5, "effects": [], "notes": ["+90% Tau Damage"]},
+  "Sensate Shell":       {"compat": "Shotgun", "drain": 6, "rank": 5, "effects": [], "notes": ["+90% Tau Damage"]},
+  "Sensate Shot":        {"compat": "Pistol", "drain": 6, "rank": 5, "effects": [], "notes": ["+90% Tau Damage"]},
+  "Sensate Strike":      {"compat": "Melee", "drain": 6, "rank": 5, "effects": [], "notes": ["+90% Tau Damage"]},
+  "Sensate Barrel":      {"compat": "Archgun", "drain": 4, "rank": 5, "effects": [], "notes": ["+120% Tau Damage"]},
+  "Sensate Edge":        {"compat": "Archmelee", "drain": 4, "rank": 5, "effects": [], "notes": ["+120% Tau Damage"]},
+  "Caustic Trigger":     {"compat": "Rifle", "drain": 4, "rank": 3, "effects": [{"stat": "corrosive", "value": 0.6}, {"stat": "fireRate", "value": 0.4}]},
+  "Caustic Ravage":      {"compat": "Shotgun", "drain": 4, "rank": 3, "effects": [{"stat": "corrosive", "value": 0.6}, {"stat": "critDamage", "value": 0.4}]},
+  "Caustic Scope":       {"compat": "Pistol", "drain": 4, "rank": 3, "effects": [{"stat": "corrosive", "value": 0.6}, {"stat": "critChance", "value": 0.4}]},
+  "Caustic Reach":       {"compat": "Melee", "drain": 4, "rank": 3, "effects": [{"stat": "corrosive", "value": 0.6}, {"stat": "range", "value": 1}]},
+  "Caustic Ammo Chain":  {"compat": "Archgun", "drain": 4, "rank": 3, "effects": [{"stat": "corrosive", "value": 0.6}, {"stat": "ammoMax", "value": 0.4}]},
+  "Caustic Edge":        {"compat": "Archmelee", "drain": 4, "rank": 3, "effects": [{"stat": "corrosive", "value": 0.6}, {"stat": "damage", "value": 0.4}]},
+  "Focus Fire":          {"compat": "Rifle", "drain": 6, "rank": 5, "effects": [{"stat": "weakpointDamage", "value": 1.8}, {"stat": "electricity", "value": 0.6}]},
+  "Overkill":            {"compat": "Shotgun", "drain": 6, "rank": 5, "effects": [{"stat": "weakpointDamage", "value": 1.8}, {"stat": "toxin", "value": 0.6}]},
+  "Crack Shot":          {"compat": "Pistol", "drain": 6, "rank": 5, "effects": [{"stat": "weakpointDamage", "value": 1.8}, {"stat": "cold", "value": 0.6}]},
+  "Exploitation":        {"compat": "Rifle", "drain": 6, "rank": 3, "effects": [], "notes": ["+300% Weakpoint Damage to enemies open to Mercy Kills"]},
+  "Death Sender":        {"compat": "Shotgun", "drain": 6, "rank": 3, "effects": [], "notes": ["+300% Weakpoint Damage to enemies open to Mercy Kills"]},
+  "Final Mercy":         {"compat": "Pistol", "drain": 6, "rank": 3, "effects": [], "notes": ["+300% Weakpoint Damage to enemies open to Mercy Kills"]},
+  "Point Attraction":    {"compat": "Shotgun", "drain": 6, "rank": 3, "effects": [], "notes": ["Weak Point hits apply Void Status effect with a duration of 2 sec."]}
+ },
  "frames": ["Brysko", "Kullervo Prime"],
  "frameMods": ["Regenerating Vitality", "Evasive Recovery", "Elemental Focus", "Sentient Training", "Rakhali's Charge", "Redline Barrage", "Undying Rampage", "Blazing Glory"]
 }

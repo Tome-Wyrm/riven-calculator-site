@@ -1610,3 +1610,14 @@ Most Syndicate and set augments state plain stats (+200% Multishot on Scattered 
 their Syndicate procs ("+1 'Justice'") stay notes. "+40 Magazine Capacity" (Stinging Truth) is rounds, not
 percent: the build keeps any such line as a note. The Archmelee IPS mods and Amar's Contempt take their Update
 45 values from `tools/data/patch-overrides.json`.
+
+## Update 45's new mods from the cards (2026-12-09)
+
+WFCD and Underframe don't have Update 45's new mods yet, so `tools/data/patch-overrides.json` gained `newMods`:
+whole rows read off the user's cards in game, which `tools/build-mods.mjs` adds (and warns once upstream lists
+one). Nineteen: the Sensate Tau mods (+90%; +120% on Archgun and Archmelee), the Caustic mods (+60% Corrosive and
+a second stat), Focus Fire / Overkill / Crack Shot (+180% Weak Point Damage and +60% of an element), the Mercy Kill
+mods (Exploitation, Death Sender, Final Mercy: +300% Weakpoint Damage to enemies open to Mercy Kills) and Point
+Attraction (weak point hits apply Void for 2 s). Drain is the card's max-rank number less the rank (5 for the
+Sensate and the +180% weak point mods, 3 for the rest, read off the dots). Tau, the Mercy Kill bonus and Void stay
+notes until the model has them. Sensate Claws and Caustic Furor are left out: companions aren't modelled.

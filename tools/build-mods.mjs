@@ -64,7 +64,7 @@ const pepp = await cachedJson('pepp-upgrades', 'https://raw.githubusercontent.co
 });
 /** @type {{mods: Record<string, {checked: string, exists: boolean, stats?: 'confirmed' | 'unconfirmed', note?: string}>}} */
 const inGame = JSON.parse(await readFile(new URL('./data/in-game-checks.json', import.meta.url), 'utf8'));
-/** A game update's new stats, ahead of upstream (tools/data/patch-overrides.json). @type {{mods: Record<string, {effects: any[], notes?: string[]}>}} */
+/** A game update's new stats, ahead of upstream (tools/data/patch-overrides.json). @type {{mods: Record<string, {effects: any[], notes?: string[]}>, newMods?: Record<string, any>}} */
 const patched = JSON.parse(await readFile(new URL('./data/patch-overrides.json', import.meta.url), 'utf8'));
 
 /** Underframe's mods by "name|compat", and incompatibilities by name. */
@@ -241,6 +241,12 @@ for (const m of mods) {
     ...(m.isUtility ? { exilus: 1 } : {}),
     ...(inGame.mods[m.name]?.stats === 'confirmed' ? { ingame: 1 } : {}),
   });
+}
+// New mods upstream doesn't have yet, from the cards in game (patch-overrides.json newMods).
+const upstreamNames = new Set(/** @type {any[]} */ (wfcd.data).map(m => m.name));
+for (const [name, row] of Object.entries(/** @type {Record<string, any>} */ (patched.newMods ?? {}))) {
+  if (upstreamNames.has(name)) console.log(`  ${name}: upstream has it now: drop it from newMods`);
+  rows.push({ name, ...row });
 }
 rows.sort((a, b) => a.compat.localeCompare(b.compat) || a.name.localeCompare(b.name));
 

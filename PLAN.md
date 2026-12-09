@@ -6,13 +6,13 @@ names given in brackets here.
 
 ## 1. In progress
 
-- [ ] **Tau in the gun and melee model** (Update 45): the Sensate mods (+90% Tau; +120% on archguns and
-      Archmelee) once upstream has their drain, Tau as a damage type, Bind / Marrow / Rend from IPS + Tau mods (and
-      the chat claim about negative IPS under -100%), and Tau stacks raising status chance in the fight model.
-      Mechanics in docs/history.md, "Update 45: Tau".
-- [ ] **Update 45's new gun mods** once WFCD / Underframe have them: the Caustic corrosive mods, Focus Fire /
-      Overkill / Crack Shot, the mercy-kill weak point mods, Kinbound Hornet Strike / Gunslinger (x1.33 to Sentients).
-      Re-run `node tools/build-mods.mjs`, and drop `tools/data/patch-overrides.json` entries upstream now agrees with.
+- [ ] **Tau in the gun and melee model** (Update 45): Tau as a damage type (the Sensate mods are in the mod list
+      with Tau as a note), Bind / Marrow / Rend from IPS + Tau mods (and the chat claim about negative IPS under
+      -100%), and Tau stacks raising status chance in the fight model. Mechanics in docs/history.md, "Update 45: Tau".
+- [ ] **Update 45's new gun mods, the rest**: Kinbound Hornet Strike / Gunslinger (x1.33 to Sentients) need their
+      cards; the Mercy Kill weak point mods and Point Attraction are notes. Once WFCD / Underframe have the new mods,
+      re-run `node tools/build-mods.mjs` and drop the `tools/data/patch-overrides.json` entries upstream agrees with
+      (`mods` and `newMods`).
 - [ ] **Check in game** (Update 45): an archgun riven with Impact / Puncture / Slash (taken as 0.015). Gun and
       melee IPS are confirmed at 0.02.
 - [ ] **Multi-card screens in the review page and `expected.json`.** The reader already splits an unveil, splice or
@@ -90,8 +90,6 @@ Builds on the gun fight (15).
 - [ ] Gladiator set bonus, melee Incarnons, Dark Split-Sword.
 - [ ] Melee buffs: Valkyr, and Voruna's (needs combo modelling).
 - [ ] Speed: pre-screen the mechanic arcanes' searches and the riven candidates; parallel workers.
-- [ ] **Mods the builder leaves out**: it takes class mods only. Thrown Melee (glaives, 11), the weapon-only ones by
-      compat (some 100: Amalgam, augments, the Polearms / Whips / Daggers set mods), Pistol and Rifle (No Aoe).
 - [ ] Melee Assimilation's +150% Melee Damage on Heavy Attack (on shield break) isn't read.
 
 ## 6. Kitguns and zaws

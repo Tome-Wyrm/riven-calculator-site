@@ -126,3 +126,12 @@ test('Mending Shot and Energizing Shot fit their class but not AoE weapons; Adhe
   assert.ok(mod('Adhesive Blast').weapons.includes('Kuva Ogris'));
   assert.ok(!mod('Adhesive Blast').weapons.includes('Glaxion'));
 });
+
+test("Update 45's new mods, from the cards in game", () => {
+  assert.deepEqual(mod('Caustic Trigger').effects, [{ stat: 'corrosive', value: 0.6 }, { stat: 'fireRate', value: 0.4 }]);
+  assert.equal(value('Focus Fire', 'weakpointDamage'), 1.8);
+  assert.equal(value('Caustic Edge', 'damage'), 0.4); // Melee Damage in our ids
+  assert.deepEqual(mod('Sensate Rounds').notes, ['+90% Tau Damage']); // until Tau is modelled
+  assert.equal(mod('Sensate Barrel').drain, 4);
+  assert.equal(mod('Sensate Claws'), undefined); // companions aren't modelled
+});
