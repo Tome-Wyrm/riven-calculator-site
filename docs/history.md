@@ -1587,7 +1587,8 @@ Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from th
   and the weapon needs base physical damage. Tau can't roll on a riven. From stream chat (unconfirmed): IPS
   combines with Tau only while a negative IPS is above -100%.
   Seen in game (2026-12-09): a riven's positive Impact counts as the IPS mod. A Lenz with a +221.5% Impact riven
-  and Sensate Rounds shows Bind (Impact + Tau) 230.4 in place of Impact. A negative one below -100% doesn't: a
+  and Sensate Rounds shows Bind (Impact + Tau) 230.4 in place of Impact. It was a Prisma Lenz (56 base Impact):
+  56 x (1 + 2.215 + 0.9) = 230.44, so the IPS and Tau bonuses add up and multiply the base Impact. A negative one below -100% doesn't: a
   Vermisplicer with a -168.7% Slash riven and Sensate Rounds shows Tau 30.6 on its own, no Rend, and no Slash (it
   stops at 0). Whether a negative IPS above -100% (or any negative one) makes the combined type is still untested.
 
