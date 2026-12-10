@@ -1601,6 +1601,24 @@ Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from th
     +98.1% Damage and -95.3% Slash, and only Sensate Rounds, shows Rend 186.9 = 35 x 1.981 x (1 - 0.953) +
     103 x 1.981 x 0.9 = 3.3 + 183.6 (Nekromast's screenshot, shared in chat). So a riven's IPS, plus or minus,
     is enough on its own, as long as the total stays above -100%.
+  Seen in game (2026-12-10), a Prisma Obex (105 Impact, 22.5 Puncture, 22.5 Slash) with Sensate Strike at max
+  (+90% Tau, 135):
+  - Only one combined type forms, and the first IPS mod in slot order picks it, whatever its size. Primed Heavy
+    Trauma (+275% Impact) before Jagged Edge (+150% Slash) makes Bind 528.8 = 105 x 3.75 + 135, with Slash 56.2
+    on its own; Jagged Edge first makes Rend 191.2 = 22.5 x 2.5 + 135, with Impact 393.8 on its own.
+  - The combined type takes all of that physical type, base included: the Arsenal shows "Impact 105 > -".
+  - One mod with two IPS stats: Rending Strike (+90% Slash, +110% Puncture; the card and our data list Slash
+    first) makes Marrow 182.2 = 22.5 x 2.1 + 135, with Slash 42.7 on its own. Puncture won inside the mod: by size,
+    or Puncture before Slash, unknown.
+  - Volcanic Edge (+60% Heat) in any of the four slots leaves Bind alone, with Heat 90 on its own.
+  - Not seen yet: Sensate Strike in a slot before every IPS mod (it sat between or after them above), and two
+    elements combining next to it.
+  - Tau procs count as a status type for Galvanized and Condition Overload (in game, from the user).
+  - Base Tau can't be checked yet: Venato Prime's Tau is a passive, not base damage, and Haalvu removes base IPS.
+  - New factions' weaknesses, from the mission screens: Fornax Drowners take more from Cold and Electricity, less
+    from Toxin; Sump Dazannah take more from Impact and Tau, less from Radiation. The wiki's Module:DamageTypes/data
+    lists both factions (Update 45) with no weaknesses yet, and Underframe has no units for them, so
+    `tools/build-enemies.mjs` adds nothing.
 
 ## Augments and weapon-type mods in the optimiser (2026-12-09)
 
