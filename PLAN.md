@@ -8,10 +8,8 @@ names given in brackets here.
 
 - [ ] **Tau in the gun and melee model** (Update 45): Tau as a damage type (the Sensate mods are in the mod list
       with Tau as a note), Bind / Marrow / Rend (one per build, from the first IPS mod in slot order; it takes
-      that physical type's procs away), Tau stacks raising status chance in the fight model, and Tau as a status
-      type for Galvanized. Mechanics in docs/history.md, "Update 45: Tau". Still to see in game: Tau before every
-      IPS mod, two elements beside it, and which stat wins inside a two-IPS mod (Rending Strike gave Puncture).
-      Fornax Drowners and Sump Dazannah weaknesses are in history.md but have no units to put them on yet.
+      that physical type's procs away; a mod's stats count bottom to top), Tau stacks raising status chance in the
+      fight model, and Tau as a status type for Galvanized. Mechanics in docs/history.md, "Update 45: Tau". Fornax Drowners and Sump Dazannah weaknesses are in history.md but have no units to put them on yet.
 - [ ] **Update 45's new gun mods, the rest**: the Kinbound set bonus (x1.25 with both) and their Sentient damage (no
       Sentient enemy in the model); the Mercy Kill weak point mods and Point Attraction are notes. Once WFCD / Underframe have the new mods,
       re-run `node tools/build-mods.mjs` and drop the `tools/data/patch-overrides.json` entries upstream agrees with

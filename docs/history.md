@@ -1608,11 +1608,14 @@ Patch notes: `docs/PatchNotes/U45-Tau.md` (local, git-ignored; converted from th
     on its own; Jagged Edge first makes Rend 191.2 = 22.5 x 2.5 + 135, with Impact 393.8 on its own.
   - The combined type takes all of that physical type, base included: the Arsenal shows "Impact 105 > -".
   - One mod with two IPS stats: Rending Strike (+90% Slash, +110% Puncture; the card and our data list Slash
-    first) makes Marrow 182.2 = 22.5 x 2.1 + 135, with Slash 42.7 on its own. Puncture won inside the mod: by size,
-    or Puncture before Slash, unknown.
-  - Volcanic Edge (+60% Heat) in any of the four slots leaves Bind alone, with Heat 90 on its own.
-  - Not seen yet: Sensate Strike in a slot before every IPS mod (it sat between or after them above), and two
-    elements combining next to it.
+    first) makes Marrow 182.2 = 22.5 x 2.1 + 135, with Slash 42.7 on its own. A mod's stats are read bottom to
+    top, as on a riven, so its last IPS stat comes first (the user's reading).
+  - Volcanic Edge (+60% Heat) in any of the four slots leaves Bind alone, with Heat 90 on its own. Two elements
+    combining won't change that either, since a single one didn't.
+  - Sensate Strike's own slot doesn't matter: in the first slot, before a lone IPS mod, it still makes Rend 191.2
+    (Jagged Edge), Marrow 182.2 (Rending Strike), Marrow 191.2 (Sundering Strike, +150% Puncture) and Bind 528.8
+    (Primed Heavy Trauma).
+  - So Tau only takes the physical type you mod: a Slash weapon with Tau and no Slash mod keeps its Slash procs.
   - Tau procs count as a status type for Galvanized and Condition Overload (in game, from the user).
   - Base Tau can't be checked yet: Venato Prime's Tau is a passive, not base damage, and Haalvu removes base IPS.
   - New factions' weaknesses, from the mission screens: Fornax Drowners take more from Cold and Electricity, less
