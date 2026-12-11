@@ -1657,7 +1657,7 @@ a second stat), Focus Fire / Overkill / Crack Shot (+180% Weak Point Damage and 
 mods (Exploitation, Death Sender, Final Mercy: +300% Weakpoint Damage to enemies open to Mercy Kills) and Point
 Attraction (weak point hits apply Void for 2 s). Drain is the card's max-rank number less the rank (5 for the
 Sensate and the +180% weak point mods, 3 for the rest, read off the dots). Tau, the Mercy Kill bonus and Void stay
-notes until the model has them. Sensate Claws and Caustic Furor are left out: companions aren't modelled.
+notes until the model has them. Sensate Claws and Caustic Furor (now Caustic Bloodlust) are left out: companions aren't modelled.
 
 Then Kinbound Gunslinger and Kinbound Hornet Strike (Pistol set mods, drain 6 at rank 0 to 16 at rank 10): +132% Fire
 Rate and +220% Damage, each x1.3 to Sentients. The rank-0 cards show the set bonus: with both equipped, +12% Fire
