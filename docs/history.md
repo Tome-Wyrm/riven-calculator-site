@@ -1665,3 +1665,7 @@ Rate reads +15% (x1.25) and the Sentient bonus x1.03 reads x1.3. The model has n
 enemy, so it counts the plain max-rank stats. The set checks only those two mods, so a weapon set doesn't depend
 on frame pieces, as the Augur and Umbral sets do. Each is taken to exclude its plain mod (Gunslinger, Hornet
 Strike), as Primed and Umbral copies do; not checked in game.
+
+The splice lookup took a value's sign as the stat's sign, so a Recoil buff (which shows negative) read as a
+curse and was "outside" its range either way. It now asks `inferSign`, as the grader and the rest of the site do
+(reported in chat: -128.2% Recoil on a ++- riven).

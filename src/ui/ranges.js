@@ -4,7 +4,7 @@
 //   compare — one stat across all four shapes
 
 import { CLASSES, MAX_RANK, ORDINARY, SPLICED, STAT_BY_ID } from '../data/stats.js';
-import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, displayValue, rollScore, letterGrade } from '../engine.js';
+import { SHAPE_ORDER, canRoll, range, format, quirks, weaponCanRoll, gradeRoll, displayValue, rollScore, letterGrade, inferSign } from '../engine.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CLASS_LABEL, shapeName, shapeHelp, helpTip, el, statName, segmented, select, statOptions, weaponPicker, copyLinkButton, rerender, blankState, focusSummary, ipsOf, isBow, recipeText, onlyHereToggle, overrideLine, tableWrap } from './dom.js';
 import { loadFields, saveFields } from './hash.js';
@@ -222,7 +222,7 @@ function spProblem() {
   const shown = parseShown(state.spValue);
   if (shown === null) return false;
   const stat = STAT_BY_ID[state.spStat];
-  const sign = /** @type {Sign} */ (shown < 0 ? '-' : '+');
+  const sign = /** @type {Sign} */ (inferSign(stat, state.cls, shown));
   return !canRoll(stat, state.cls, state.shape, sign) || !gradeRoll(stat, state.cls, state.shape, sign, shown, state.rank).possible;
 }
 
@@ -231,7 +231,7 @@ function spliceView() {
   const { cls, shape, rank } = state;
   const shown = parseShown(state.spValue);
   if (shown === null) return isBlankSplice({ spValue: state.spValue, spStatTouched: touched.spStat }) ? el('div') : el('p', { class: 'note' }, [LEAD.rSplice]);
-  const sign = /** @type {Sign} */ (shown < 0 ? '-' : '+');
+  const sign = /** @type {Sign} */ (inferSign(stat, cls, shown));
   if (!canRoll(stat, cls, shape, sign)) return el('p', { class: 'note warn', id: SP_PROBLEM }, [`${statName(stat, cls)} can't be ${sign === '+' ? 'positive' : 'negative'} on a ${shape} riven.`]);
   const g = gradeRoll(stat, cls, shape, sign, shown, rank);
   if (!g.possible) {
