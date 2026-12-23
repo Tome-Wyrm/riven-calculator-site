@@ -213,6 +213,7 @@ function spliceTables(stat, res) {
       : 'One parent at this, the other no higher:';
   return recipes.flatMap(pair => {
     const parents = pair.map(id => STAT_BY_ID[id]);
+    let spread = false;   // set when a cell shows a bracket, so the note explains it
     const rows = res.results.filter(r => r.possible && r.uInterval).map(r => {
       const show = (/** @type {import('../data/stats.js').Stat} */ p, /** @type {'+' | '-'} */ sign, /** @type {number} */ u) =>
         parentText(p, cls, r.shape, sign, u, state.rank);
@@ -226,20 +227,20 @@ function spliceTables(stat, res) {
       const cell = (/** @type {import('../data/stats.js').Stat} */ p) => {
         if (state.op === 'near' ? (r.delta ?? 1) >= 0.05 : !r.feasible) return el('td', { class: 'na' }, ['—']);
         const curse = SHAPES[r.shape].negatives > 0 && canRoll(p, cls, r.shape, '-');
-        // A rounded number like -1.2m covers many rolls: say what it can really give.
-        const gives = (/** @type {'+' | '-'} */ sign) => {
+        // A rounded number like -1.2m covers many rolls: what it can really give goes in brackets.
+        const cellText = (/** @type {'+' | '-'} */ sign) => {
           const text = need(p, sign) === 'Any' ? null
             : roundedSpread(stat, p, cls, r.shape, sign, state.op === 'near' ? r.closestU ?? 0 : state.op === 'gte' ? a : b, state.rank);
-          return text ? [el('span', { class: 'sub' }, [`rounded, so it can give ${text}`])] : [];
+          if (text) spread = true;
+          return need(p, sign) + (text ? ` (${text})` : '');
         };
-        return el('td', {}, [need(p, '+'), ...gives('+'),
-          ...(curse ? [el('span', { class: 'sub' }, [`as the curse: ${need(p, '-')}`]), ...gives('-')] : [])]);
+        return el('td', {}, [cellText('+'), ...(curse ? [el('span', { class: 'sub' }, [`as the curse: ${cellText('-')}`])] : [])]);
       };
       return el('tr', {}, [el('th', { scope: 'row' }, [r.shape]), ...parents.map(cell)]);
     });
     return [
       el('h3', { class: 'plan-stage' }, [`Splice from ${parents.map(p => statName(p, cls)).join(' + ')}`]),
-      el('p', { class: 'note' }, [rule]),
+      el('p', { class: 'note' }, [spread ? `${rule.slice(0, -1)}. In brackets: the ${statName(stat, cls)} that rounded number can give.` : rule]),
       tableWrap([el('table', { class: 'ranges goals compact' }, [
         el('thead', {}, [el('tr', {}, ['Shape', ...parents.map(p => statName(p, cls))].map(h => el('th', { scope: 'col' }, [h])))]),
         el('tbody', {}, rows)])]),

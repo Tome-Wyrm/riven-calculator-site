@@ -195,8 +195,9 @@ test('planner golden: Viral on a +++- shotgun riven', () => {
 test('roundedSpread: a Praedos -1.2 Range curse spliced to +127.9 Parry Angle', () => {
   const cls = 'melee', T = '++-', u = solveU(S.parryAngle, cls, T, '+', 120);
   assert.equal(parentText(S.range, cls, T, '-', u), '-1.2m');
-  assert.equal(roundedSpread(S.parryAngle, S.range, cls, T, '-', u), '+119.9% to +130.3%');
+  assert.equal(roundedSpread(S.parryAngle, S.range, cls, T, '-', u), '119.9–130.3%');
   assert.equal(roundedSpread(S.parryAngle, S.fireRate, cls, T, '+', u), null);   // +81.3% pins the roll
+  for (const s of SPLICED) for (const c of CLASSES) if (s.b[c] !== undefined) assert.ok(range(s, c, T, '+').lo > 0, s.id);   // no signs needed
   // The in-game result: the bigger roll is the bigger curse (the +77.3% Attack Speed gives only +114%).
   const best = betterRoll(gradeRoll(S.fireRate, cls, T, '+', 77.3), [gradeRoll(S.range, cls, T, '-', -1.2)]);
   const v = splicedValue(S.parryAngle, cls, T, best);
