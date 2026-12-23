@@ -13,7 +13,7 @@ import { decodeExample } from '../examples.js';
 import { sectionBinding } from './binding.js';
 import { fitUntouched } from '../choices.js';
 import { decodeCalc, encodeCalc } from '../url-v1.js';
-import { parentText } from '../splice.js';
+import { parentText, roundedSpread } from '../splice.js';
 import { factionDisplay, rollOfValue, valueOfScore, rollText, rollNeededText, targetGradeText } from '../ui-math.js';
 
 /** @typedef {import('../data/stats.js').WeaponClass} WeaponClass */
@@ -226,7 +226,14 @@ function spliceTables(stat, res) {
       const cell = (/** @type {import('../data/stats.js').Stat} */ p) => {
         if (state.op === 'near' ? (r.delta ?? 1) >= 0.05 : !r.feasible) return el('td', { class: 'na' }, ['—']);
         const curse = SHAPES[r.shape].negatives > 0 && canRoll(p, cls, r.shape, '-');
-        return el('td', {}, [need(p, '+'), ...(curse ? [el('span', { class: 'sub' }, [`as the curse: ${need(p, '-')}`])] : [])]);
+        // A rounded number like -1.2m covers many rolls: say what it can really give.
+        const gives = (/** @type {'+' | '-'} */ sign) => {
+          const text = need(p, sign) === 'Any' ? null
+            : roundedSpread(stat, p, cls, r.shape, sign, state.op === 'near' ? r.closestU ?? 0 : state.op === 'gte' ? a : b, state.rank);
+          return text ? [el('span', { class: 'sub' }, [`rounded, so it can give ${text}`])] : [];
+        };
+        return el('td', {}, [need(p, '+'), ...gives('+'),
+          ...(curse ? [el('span', { class: 'sub' }, [`as the curse: ${need(p, '-')}`]), ...gives('-')] : [])]);
       };
       return el('tr', {}, [el('th', { scope: 'row' }, [r.shape]), ...parents.map(cell)]);
     });

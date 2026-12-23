@@ -297,9 +297,11 @@ Answer "which traits do I splice, and how good must they be, to get spliced stat
       the displayed value each parent would need (the spliced trait keeps the *higher* parent roll,
       so either parent reaching it is enough)
 - [x] Shape is locked by splicing, so show results per shape and note that the riven keeps its layout
-- [ ] Negative parents: the wiki says the "true" u of a curse is used. Confirm the direction in game with
-      one splice (predict first, then compare, as we did for curses). Still open: the page ranks a curse parent by
-      its size.
+- [x] Negative parents: a curse counts by its size, a bigger curse being the higher roll. Confirmed from a
+      Praedos ++- splice screen (2026-12-22): +77.3% Attack Speed (u 0.24) and -1.2 Range (u 0.48-0.92) gave
+      +127.9 Parry Angle (u 0.82). The opposite reading puts the curse at u 0.08-0.52, too low for that. The
+      player had aimed for 120: "-1.2" covers +119.9 to +130.3, so the goal calculator's splice table now
+      gives the possible results where a parent's rounded number covers more than 5% of the rolls.
 - [x] Odds of a target spliced value from fresh parents (max-of-two), reusing `probability(…, spliced)`
 
 ### Phase 10 — Build planner (replaced the cycle planner)

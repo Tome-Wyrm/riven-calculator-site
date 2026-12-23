@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { CLASSES, ORDINARY, SPLICED, STAT_BY_ID as S } from '../src/data/stats.js';
 import { SHAPE_ORDER, canRoll, displayValue, format, gradeRoll, range, solveU } from '../src/engine.js';
 import {
-  splicesOf, partnersOf, betterRoll, intervalText, splicedValue, parentText, parentWindowText, parentRoll, classifyParents,
+  splicesOf, partnersOf, betterRoll, intervalText, splicedValue, parentText, parentWindowText, parentRoll, classifyParents, roundedSpread,
 } from '../src/splice.js';
 
 // Phase 0.3: the splice-inheritance math was written out four times (ui/grader.js, ui/ranges.js,
@@ -190,6 +190,17 @@ test('planner golden: Viral on a +++- shotgun riven', () => {
   near(parentRoll(S.toxin, cls, T, '+', 100), GOLD.rollToxin100, 1e-12);
   near(parentRoll(S.critChance, 'rifle', '++-', '-', 60), GOLD.rollCurse60, 1e-12);
   near(parentRoll(S.recoil, 'rifle', '++-', '+', 130), GOLD.rollRecoil130, 1e-12);   // recoil: a buff shows negative
+});
+
+test('roundedSpread: a Praedos -1.2 Range curse spliced to +127.9 Parry Angle', () => {
+  const cls = 'melee', T = '++-', u = solveU(S.parryAngle, cls, T, '+', 120);
+  assert.equal(parentText(S.range, cls, T, '-', u), '-1.2m');
+  assert.equal(roundedSpread(S.parryAngle, S.range, cls, T, '-', u), '+119.9% to +130.3%');
+  assert.equal(roundedSpread(S.parryAngle, S.fireRate, cls, T, '+', u), null);   // +81.3% pins the roll
+  // The in-game result: the bigger roll is the bigger curse (the +77.3% Attack Speed gives only +114%).
+  const best = betterRoll(gradeRoll(S.fireRate, cls, T, '+', 77.3), [gradeRoll(S.range, cls, T, '-', -1.2)]);
+  const v = splicedValue(S.parryAngle, cls, T, best);
+  assert.ok(v.lo <= 127.9 && v.hi >= 127.9, v.text);
 });
 
 test('intervalText: one number inside the game rounding, else a span', () => {

@@ -201,7 +201,5 @@ Melee:
   type (none modelled).
 
 Rivens:
-- [ ] **Splicing a curse parent.** The wiki says a curse's "true" roll is used. Predict one splice, then compare;
-  the page ranks a curse parent by its size, and the odds may change with it.
 - [ ] **Slash and Range on Lacera.** Neither came up as a positive in 48 cycles (about a 0.2% chance if draws are
   even). More cycles on it, or another melee riven, would settle whether they're rarer.

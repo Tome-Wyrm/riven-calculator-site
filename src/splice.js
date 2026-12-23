@@ -9,7 +9,7 @@
 // shown), so this does not make them behave alike.
 
 import { MAX_RANK, SPLICED } from './data/stats.js';
-import { displayValue, format, range, solveU } from './engine.js';
+import { displayValue, format, gradeRoll, range, solveU } from './engine.js';
 
 /** @typedef {import('./data/stats.js').Stat} Stat */
 /** @typedef {import('./data/stats.js').WeaponClass} WeaponClass */
@@ -68,6 +68,19 @@ export function splicedValue(s, cls, shape, roll, rank = MAX_RANK) {
  * @param {number} u @param {number} [rank]
  */
 export const parentText = (p, cls, shape, sign, u, rank = MAX_RANK) => format(p, displayValue(p, cls, shape, sign, u, rank));
+
+/**
+ * What the spliced stat can come out as when it keeps parent `p`'s roll and only the number `p`
+ * shows at u is known. The game rounds to one decimal, so on a stat with small numbers (Range:
+ * -1.2m) that number covers a wide span of rolls. Null when it covers 5% of the rolls or less.
+ * @param {Stat} s the spliced stat @param {Stat} p @param {WeaponClass} cls @param {Shape} shape
+ * @param {Sign} sign the parent's @param {number} u @param {number} [rank]
+ */
+export function roundedSpread(s, p, cls, shape, sign, u, rank = MAX_RANK) {
+  const shown = Number(displayValue(p, cls, shape, sign, u, rank).toFixed(p.unit === 'mult' ? 2 : 1));
+  const g = gradeRoll(p, cls, shape, sign, shown, rank);
+  return g.hi - g.lo > 0.05 ? splicedValue(s, cls, shape, g, rank).text : null;
+}
 
 /**
  * A parent's numbers for a roll window: one text when both ends show the same, else "x to y".
